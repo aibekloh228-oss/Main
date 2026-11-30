@@ -7,3 +7,6 @@ out/silent-bed-version.mp4
 out/last-cylinder-audio-*.mp4
 out/last-cylinder-novoice-*.mp4
 out/last-cylinder-novoice-*-v2.mp4
+voices/
+out/voice.wav
+out/*-vo.mp4
