@@ -41,10 +41,19 @@ spawnSync('ffmpeg', ['-y', '-v', 'error',
   '-filter_complex', `[0]lowpass=f=260,volume=.55[a];[1]volume=1[b];[a][b]amix=inputs=2:normalize=0,afade=t=in:d=0.5,afade=t=out:st=${DURATION - 1.5}:d=1.5`,
   '-ac', '2', audio], { stdio: 'inherit' });
 
+// 1b) музыка (python3 music.py out/music.wav) поверх подложки
+let audioFinal = audio;
+if (!fs.existsSync('out/music.wav')) spawnSync('python3', ['music.py', 'out/music.wav'], { stdio: 'inherit' });
+if (fs.existsSync('out/music.wav')) {
+  audioFinal = 'out/mix.wav';
+  spawnSync('ffmpeg', ['-y', '-v', 'error', '-i', 'out/music.wav', '-i', audio, '-filter_complex',
+    '[1]volume=0.3[b];[0][b]amix=inputs=2:normalize=0,alimiter=limit=0.95', audioFinal], { stdio: 'inherit' });
+}
+
 // 2) кадры → ffmpeg
 const total = Math.round(DURATION * FPS);
 const ff = spawn('ffmpeg', ['-y', '-v', 'error', '-f', 'image2pipe', '-framerate', String(FPS), '-c:v', 'mjpeg', '-i', '-',
-  '-i', audio, '-c:v', 'libx264', '-preset', 'medium', '-crf', '18', '-pix_fmt', 'yuv420p', '-r', String(FPS),
+  '-i', audioFinal, '-c:v', 'libx264', '-preset', 'medium', '-crf', '18', '-pix_fmt', 'yuv420p', '-r', String(FPS),
   '-c:a', 'aac', '-b:a', '192k', '-shortest', '-movflags', '+faststart', out], { stdio: ['pipe', 'inherit', 'inherit'] });
 for (let i = 0; i < total; i++) {
   const buf = Buffer.from(await grab(i / FPS), 'base64');

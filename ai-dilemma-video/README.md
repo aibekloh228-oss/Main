@@ -8,4 +8,4 @@
     node render.mjs           # → out/last-cylinder.mp4
     node render.mjs --frames  # контрольные кадры в out/preview/
 
-Текст озвучки — поле `vo` в `script.js`. В MP4 только звуковая подложка (тревога, гул, пульс).
+Текст озвучки — поле `vo` в `script.js`. Музыка синтезируется `music.py` (оригинальная, без сэмплов; нужен python3 + numpy + scipy), поверх — тревога и пульс. Озвучки нет.
