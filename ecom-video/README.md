@@ -12,3 +12,9 @@
 5. Сборка: `node assemble.mjs` → `out/final.mp4` (склейка с переходами, ч/б для сцены денег, субтитры, музыка + озвучка с приглушением музыки).
 
 `scene.js` + `render.mjs` — 2D-аниматик на Canvas, только для проверки тайминга, не финальное видео (`node render.mjs --out out/animatic.mp4`).
+
+## Музыка
+`music/heroic-age.mp3` — «Heroic Age» by Kevin MacLeod (incompetech.com), лицензия CC BY 4.0:
+http://creativecommons.org/licenses/by/4.0/ — **при публикации укажите авторство** в описании:
+`Music: "Heroic Age" by Kevin MacLeod (incompetech.com) — Licensed under CC BY 4.0`.
+В ролике используется фрагмент с 0:19 (так пик трека совпадает с моментом вручения ключей).
