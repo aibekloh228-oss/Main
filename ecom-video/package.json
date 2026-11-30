@@ -1,0 +1,2 @@
+{ "name": "ecom-video", "private": true, "type": "module",
+  "scripts": { "start": "node server.mjs", "render": "node render.mjs", "frames": "node render.mjs --frames" } }

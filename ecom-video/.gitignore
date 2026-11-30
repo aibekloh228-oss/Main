@@ -1,0 +1,10 @@
+out/*.wav
+out/preview/
+out/vo/
+out/sheet.png
+scenes/
+out/final.mp4
+out/tmp/
+out/*.mp4
+out/lines.json
+out/mix.wav
