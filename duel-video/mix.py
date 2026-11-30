@@ -1,8 +1,7 @@
 # Звуковая дорожка: музыка (Kevin MacLeod, CC BY 4.0) + эффекты (всплывашки, смена дня, финальный «дзынь») + озвучка с приглушением музыки → out/mix.wav
 import json, subprocess, numpy as np, soundfile as sf
 SR = 44100
-subprocess.run(['node', '-e', "import('./script.js').then(m=>require('fs').writeFileSync('out/events.json',JSON.stringify({d:m.DURATION,popups:m.POPUPS,days:m.DAY_AT})))"], check=True)
-ev = json.load(open('out/events.json')); D = ev['d']; N = int(D * SR); sfx = np.zeros(N, dtype=np.float32); rng = np.random.default_rng(3)
+ev = json.load(open('out/events.json')); D = ev['duration']; N = int(D * SR); sfx = np.zeros(N, dtype=np.float32); rng = np.random.default_rng(3)
 def add(sig, t, g=1.0):
     i = int(t * SR); j = min(N, i + len(sig))
     if 0 <= i < N: sfx[i:j] += sig[:j - i] * g
@@ -17,7 +16,7 @@ for a, b, icon, label, where in ev['popups']:
     if icon in ('plateRed', 'plateDark'): ding(a, 880)
 for t0, day in ev['days'][1:]: flip(t0); ding(t0 + .25, 1568 if day is not None else 660)
 sf.write('out/sfx.wav', np.stack([np.clip(sfx, -1, 1)] * 2, 1), SR)
-subprocess.run(['ffmpeg', '-v', 'error', '-y', '-stream_loop', '-1', '-i', 'music/fluffing-a-duck.mp3', '-i', 'out/sfx.wav', '-i', 'out/voice.wav', '-filter_complex',
-  f'[0:a]atrim=0:{D},asetpts=PTS-STARTPTS,loudnorm=I=-24:TP=-3,afade=t=in:d=1,afade=t=out:st={D-2}:d=2[m];[2:a]asplit=2[v][vk];[m][vk]sidechaincompress=threshold=0.02:ratio=6:attack=15:release=400[md];[md][1:a][v]amix=inputs=3:normalize=0:weights=1 0.9 1.3,alimiter=limit=0.95,atrim=0:{D}',
+subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', 'music/fluffing-a-duck.mp3', '-i', 'music/fluffing-a-duck.mp3', '-i', 'out/sfx.wav', '-i', 'out/voice.wav', '-filter_complex',
+  f'[0:a][1:a]acrossfade=d=4:c1=tri:c2=tri,atrim=0:{D},asetpts=PTS-STARTPTS,loudnorm=I=-24:TP=-3,afade=t=in:d=1,afade=t=out:st={D-2}:d=2[m];[3:a]asplit=2[v][vk];[m][vk]sidechaincompress=threshold=0.02:ratio=6:attack=15:release=400[md];[md][2:a][v]amix=inputs=3:normalize=0:weights=1 0.9 1.3,alimiter=limit=0.89,atrim=0:{D}',
   'out/mix.wav'], check=True)
 print('ok')

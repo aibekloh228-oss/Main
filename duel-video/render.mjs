@@ -3,7 +3,8 @@
 import { spawn, spawnSync } from 'node:child_process';
 import fs from 'node:fs'; import path from 'node:path'; import { createRequire } from 'node:module';
 import { startServer } from './server.mjs';
-import { W, H, FPS, DURATION } from './script.js';
+import { W, H, FPS } from './script.js';
+const DURATION = JSON.parse(fs.readFileSync('out/events.json', 'utf8')).duration;
 const require = createRequire(import.meta.url);
 let chromium;
 try { ({ chromium } = require('playwright')); }
@@ -19,7 +20,7 @@ await page.waitForFunction(() => typeof window.renderFrame === 'function'); awai
 const grab = t => page.evaluate(t => { renderFrame(t); return document.getElementById('c').toDataURL('image/jpeg', 0.93).slice(23); }, t);
 if (framesOnly) {
   fs.mkdirSync('out/preview', { recursive: true });
-  for (const t of [1, 10, 13, 17, 26, 31, 37, 42, 47, 52, 58, 62, 67, 71, 76, 83]) fs.writeFileSync(`out/preview/t${String(t).padStart(2, '0')}.jpg`, Buffer.from(await grab(t), 'base64'));
+  for (const t of [1, 5, 9, 12, 16, 22, 26, 33, 38, 44, 50, 56, 60, 66, 70, 75]) fs.writeFileSync(`out/preview/t${String(t).padStart(2, '0')}.jpg`, Buffer.from(await grab(t), 'base64'));
   console.log('Кадры: out/preview/'); await browser.close(); server.close(); process.exit(0);
 }
 const audio = fs.existsSync('out/mix.wav') ? 'out/mix.wav' : (fs.existsSync('out/voice.wav') ? 'out/voice.wav' : null);

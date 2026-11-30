@@ -1,4 +1,4 @@
-import { W, H, DURATION, RULE, CHARS, LINES, POPUPS, MOOD, DAY_AT, growth, fmt } from './script.js';
+import { W, H, RULE, CHARS, growth, fmt } from './script.js';
 
 const cv = document.getElementById('c');
 const ctx = cv.getContext('2d');
@@ -11,17 +11,17 @@ const eo = k => 1 - Math.pow(1 - clamp(k), 3);
 const back = k => { k = clamp(k); const c = 1.9; return 1 + (c + 1) * Math.pow(k - 1, 3) + c * Math.pow(k - 1, 2); };
 const seg = (t, a, b) => clamp((t - a) / (b - a));
 
-// реальные длительности реплик (после озвучки)
-let TIMING = [];
-try { TIMING = await (await fetch('./out/timing.json')).json(); } catch (e) { TIMING = LINES.map((l, i) => ({ i, who: l.who, t: l.t, dur: 2.5 })); }
-
+// раскладка по реальным длительностям озвучки (out/events.json ← voiceover.py)
+const EV = await (await fetch('./out/events.json')).json();
+const DURATION = EV.duration, POPUPS = EV.popups, DAY_AT = EV.days;
 // субтитры: фразы делят реальное время реплики пропорционально длине
-const CHUNKS = TIMING.flatMap(tm => {
-  const l = LINES[tm.i], parts = l.sub.split('|'), tot = parts.reduce((a, p) => a + p.length + 4, 0); let c = tm.t;
-  return parts.map((p, k) => { const d = tm.dur * (p.length + 4) / tot, o = { text: p, t: c, end: c + d + (k === parts.length - 1 ? .35 : 0), who: tm.who }; c += d; return o; });
+const CHUNKS = EV.lines.flatMap(l => {
+  const parts = l.sub.split('|'), tot = parts.reduce((a, p) => a + p.length + 4, 0); let c = l.t;
+  return parts.map((p, k) => { const d = l.dur * (p.length + 4) / tot, o = { text: p, t: c, end: c + d + (k === parts.length - 1 ? .3 : 0), who: l.who }; c += d; return o; });
 });
-const speaking = (who, t) => TIMING.some(x => x.who === who && t >= x.t && t < x.t + x.dur) ? .5 + .5 * Math.sin(t * 19) : 0;
-const moodAt = (who, t) => { const m = (MOOD[who] || []).find(([a, b]) => t >= a && t < b); return m ? m[2] : 'smile'; };
+const activeLine = (who, t) => EV.lines.find(x => x.who === who && t >= x.t && t < x.end);
+const speaking = (who, t) => activeLine(who, t) ? .5 + .5 * Math.sin(t * 19) : 0;
+const moodAt = (who, t) => { const m = (EV.mood[who] || []).find(([a, b]) => t >= a && t < b); return m ? { expr: m[2], since: t - m[0] } : { expr: 'smile', since: t }; };
 
 // ---------- помощники рисования ----------
 function outline(g, w = 7) { g.lineJoin = 'round'; g.lineCap = 'round'; g.strokeStyle = INK; g.lineWidth = w; }
@@ -36,10 +36,15 @@ const LOOKS = {
   lyosha: { skin: '#f6c9a0', hair: '#5a3420', style: 'curly', hoodie: '#ffc83d', hoodie2: '#e8a91f', pants: '#3a3f5c', shoes: '#f4f4f4', dir: 1 },
   danil: { skin: '#f6c9a0', hair: '#f2c34a', style: 'spiky', hoodie: '#e8504d', hoodie2: '#c63a38', pants: '#2f4a7a', shoes: '#f4f4f4', dir: -1, shades: true },
 };
-function kid(who, x, y, t, expr, mouth) {
-  const g = ctx, L = LOOKS[who], d = L.dir;
-  const laugh = expr === 'laugh', bob = Math.sin(t * (laugh ? 18 : 2.4)) * (laugh ? 9 : 4);
-  g.save(); g.translate(x, y + bob * .6); g.scale(.9, .9);
+function kid(who, x, y, t, mood, mouth) {
+  const g = ctx, L = LOOKS[who], d = L.dir, expr = mood.expr, since = mood.since, talking = !!activeLine(who, t);
+  const laugh = expr === 'laugh', excited = expr === 'excited', bob = Math.sin(t * (laugh ? 18 : 2.4)) * (laugh ? 9 : 4);
+  // въезд героев + реакции
+  const ent = back(t / .7), enterX = -d * (1 - Math.min(ent, 1)) * 420;
+  const jump = excited ? -Math.abs(Math.sin(since * 9)) * Math.exp(-since * 1.4) * 60 : 0;
+  const recoil = expr === 'shock' ? -d * Math.exp(-since * 6) * -46 : 0;
+  const sy = 1 + .06 * Math.exp(-since * 6) * Math.cos(since * 22), sx = 1 / sy;
+  g.save(); g.translate(x + enterX + recoil, y + bob * .6 + jump); g.scale(.9 * sx, .9 * sy);
   // тень
   g.fillStyle = 'rgba(40,30,80,.14)'; g.beginPath(); g.ellipse(0, 6 - bob * .6, 190, 26, 0, 0, 7); g.fill();
   // ноги + кроссовки
@@ -47,11 +52,13 @@ function kid(who, x, y, t, expr, mouth) {
   // руки позади
   const arms = (() => {
     const S = [[-128, -480], [128, -480]];
-    let pose = 'pocket'; if (laugh) pose = 'belly'; else if (expr === 'shock') pose = 'up'; else if (expr === 'angry' || expr === 'flustered') pose = 'hips'; else if (expr === 'determined') pose = 'fist';
+    let pose = 'pocket'; if (laugh) pose = 'belly'; else if (excited) pose = 'cheer'; else if (expr === 'shock') pose = 'up'; else if (talking && expr !== 'angry' && expr !== 'flustered') pose = 'talk'; else if (expr === 'angry' || expr === 'flustered') pose = 'hips'; else if (expr === 'determined') pose = 'fist';
     const w = Math.sin(t * 14) * 14;
     const P = { pocket: [[[-185, -400], [-96, -300]], [[185, -400], [96, -300]]], belly: [[[-190, -360 + w], [-50, -330]], [[190, -360 - w], [50, -330]]],
       up: [[[-220, -470], [-250, -640 + w]], [[220, -470], [250, -640 - w]]], hips: [[[-250, -420], [-120, -320]], [[250, -420], [120, -320]]],
-      fist: [[[-190, -380], [-96, -300]], [[230, -470], [210, -610]]] };
+      fist: [[[-190, -380], [-96, -300]], [[230, -470], [210, -610]]],
+      cheer: [[[-230, -470], [-262, -650 + w]], [[230, -470], [262, -650 - w]]],
+      talk: d === 1 ? [[[-185, -400], [-96, -300]], [[235, -440], [250, -560 + w * 1.6]]] : [[[-235, -440], [-250, -560 + w * 1.6]], [[185, -400], [96, -300]]] };
     return { S, P: P[pose], pose };
   })();
   // торс
@@ -62,7 +69,9 @@ function kid(who, x, y, t, expr, mouth) {
   // руки
   [0, 1].forEach(i => { const S = arms.S[i], [E, Hd] = arms.P[i]; limb(g, [S, E, Hd], 70, L.hoodie);
     if (arms.pose !== 'pocket') { g.fillStyle = L.skin; g.beginPath(); g.arc(Hd[0], Hd[1], 38, 0, 7); g.fill(); outline(g, 6); g.stroke(); } });
-  // голова
+  // голова (наклон вокруг шеи)
+  const tilt = Math.sin(t * 1.3 + d) * .025 + (talking ? Math.sin(t * 8) * .03 : 0) + (laugh ? -d * .1 * Math.sin(t * 16) : 0) + (excited ? d * .06 * Math.sin(t * 12) : 0);
+  g.save(); g.translate(0, -520); g.rotate(tilt); g.translate(0, 520);
   g.fillStyle = L.skin; [-1, 1].forEach(s => { g.beginPath(); g.arc(s * 166, -640, 36, 0, 7); g.fill(); outline(g); g.stroke(); });
   g.beginPath(); g.ellipse(0, -650, 172, 152, 0, 0, 7); g.fillStyle = L.skin; g.fill(); outline(g); g.stroke();
   // волосы
@@ -77,11 +86,12 @@ function kid(who, x, y, t, expr, mouth) {
     if (L.shades) { g.fillStyle = '#23233a'; [-1, 1].forEach(s => { g.beginPath(); g.roundRect(s * 62 - 48, -820, 96, 46, 18); g.fill(); outline(g, 5); g.stroke(); }); g.strokeStyle = INK; g.lineWidth = 6; g.beginPath(); g.moveTo(-14, -800); g.lineTo(14, -800); g.stroke(); }
   }
   // лицо
-  const lookx = -d * 8, ey = -640, closed = laugh || expr === 'smug' && false;
-  const wideEye = expr === 'shock' ? 1.25 : 1, lid = expr === 'smug' || expr === 'bored' ? .45 : 0;
+  const lookx = -d * 8, ey = -640, blink = ((t + (d > 0 ? 0 : 1.3)) % 3.4) < .13;
+  const wideEye = expr === 'shock' ? 1.25 : excited ? 1.12 : 1, lid = expr === 'smug' || expr === 'bored' ? .45 : 0;
   [-1, 1].forEach(s => {
     const ex = s * 62;
     if (laugh) { g.strokeStyle = INK; g.lineWidth = 9; g.beginPath(); g.arc(ex, ey + 8, 28, 1.15 * Math.PI, 1.85 * Math.PI); g.stroke(); }
+    else if (blink) { g.strokeStyle = INK; g.lineWidth = 9; g.beginPath(); g.arc(ex, ey - 6, 26, .15 * Math.PI, .85 * Math.PI); g.stroke(); }
     else {
       g.fillStyle = '#fff'; g.beginPath(); g.ellipse(ex, ey, 34 * wideEye, 42 * wideEye, 0, 0, 7); g.fill(); outline(g, 6); g.stroke();
       g.fillStyle = INK; g.beginPath(); g.arc(ex + lookx, ey + 4, expr === 'shock' ? 11 : 17, 0, 7); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.arc(ex + lookx + 6, ey - 4, 5, 0, 7); g.fill();
@@ -97,7 +107,8 @@ function kid(who, x, y, t, expr, mouth) {
   // рот
   const my = -552, mo = Math.max(mouth, 0);
   g.fillStyle = '#7a1f2b'; g.strokeStyle = INK; g.lineWidth = 7;
-  if (laugh) { g.beginPath(); g.moveTo(-70, my - 14); g.quadraticCurveTo(0, my + 40 + 40 * (.5 + .5 * Math.sin(t * 18)), 70, my - 14); g.closePath(); g.fill(); g.stroke(); g.fillStyle = '#ff7a8a'; g.beginPath(); g.ellipse(0, my + 26, 34, 18, 0, 0, 7); g.fill(); }
+  if (excited) { g.beginPath(); g.moveTo(-62, my - 16); g.quadraticCurveTo(0, my + 64, 62, my - 16); g.closePath(); g.fill(); g.stroke(); g.fillStyle = '#ff7a8a'; g.beginPath(); g.ellipse(0, my + 18, 28, 14, 0, 0, 7); g.fill(); }
+  else if (laugh) { g.beginPath(); g.moveTo(-70, my - 14); g.quadraticCurveTo(0, my + 40 + 40 * (.5 + .5 * Math.sin(t * 18)), 70, my - 14); g.closePath(); g.fill(); g.stroke(); g.fillStyle = '#ff7a8a'; g.beginPath(); g.ellipse(0, my + 26, 34, 18, 0, 0, 7); g.fill(); }
   else if (expr === 'shock') { g.beginPath(); g.ellipse(0, my + 6, 26, 36, 0, 0, 7); g.fill(); g.stroke(); }
   else if (mo > .05) { g.beginPath(); g.ellipse(0, my, 38, 8 + 30 * mo, 0, 0, 7); g.fill(); g.stroke(); }
   else if (expr === 'smug') { g.beginPath(); g.moveTo(-44, my + 4); g.quadraticCurveTo(10, my + 34, 56, my - 10); g.stroke(); }
@@ -105,6 +116,7 @@ function kid(who, x, y, t, expr, mouth) {
   else if (expr === 'angry' || expr === 'flustered') { g.beginPath(); g.moveTo(-44, my + 16); g.quadraticCurveTo(0, my - 14, 44, my + 16); g.stroke(); }
   else if (expr === 'bored') { g.beginPath(); g.moveTo(-34, my + 6); g.lineTo(34, my + 6); g.stroke(); }
   else { g.beginPath(); g.arc(0, my - 24, 56, .2 * Math.PI, .8 * Math.PI); g.stroke(); }
+  g.restore();
   if (expr === 'nervous' || expr === 'flustered') { const sy = ((t * 120) % 90); g.fillStyle = '#8fd8ff'; g.beginPath(); g.moveTo(d * -150, -770 + sy * .5); g.quadraticCurveTo(d * -178, -730 + sy * .5, d * -150, -716 + sy * .5); g.quadraticCurveTo(d * -122, -730 + sy * .5, d * -150, -770 + sy * .5); g.fill(); outline(g, 5); g.stroke(); }
   g.restore();
 }
@@ -125,7 +137,7 @@ const ICONS = {
 function popup(p, t) {
   const [a, b, icon, label, where] = p; if (t < a || t > b) return;
   const g = ctx, k = back((t - a) / .28) * (1 - eo((t - (b - .18)) / .18)), bob = Math.sin(t * 5) * 6;
-  const x = where === 'left' ? 272 : where === 'right' ? 808 : 540, y = icon === 'plateRed' ? 450 : 600;
+  const x = where === 'left' ? 272 : where === 'right' ? 808 : 540, y = icon === 'plateRed' ? 520 : icon === 'plate' || icon === 'plateDark' ? 600 : 690;
   g.save(); g.translate(x, y + bob); g.scale(Math.max(k, .001), Math.max(k, .001));
   if (icon.startsWith('plate')) {
     const dark = icon === 'plateDark', red = icon === 'plateRed', yel = icon === 'plate';
@@ -155,6 +167,7 @@ function cards(t) {
     let fs = 78; g.font = `900 ${fs}px ${FONT}`; while (g.measureText(v).width > 420) { fs -= 4; g.font = `900 ${fs}px ${FONT}`; }
     g.fillStyle = '#1a1830'; g.fillText(v, 0, 32); g.font = `800 22px ${FONT}`; g.fillStyle = c.card; g.fillText(rule, 0, 62); g.restore();
   });
+  if (day !== null && dt > 0 && tween < 1) { g.save(); g.translate(36 + 235, 128); for (let i = 0; i < 7; i++) { const a = i / 7 * Math.PI * 2 + 1, r = 150 + 130 * eo(tween), sz = 16 * (1 - tween); g.fillStyle = i % 2 ? '#ffd24a' : '#5bd17f'; g.save(); g.translate(Math.cos(a) * r * 1.5, Math.sin(a) * r * .5); g.rotate(a); g.beginPath(); for (let k = 0; k < 8; k++) { const rr2 = k % 2 ? sz * .35 : sz; g.lineTo(Math.cos(k * Math.PI / 4) * rr2, Math.sin(k * Math.PI / 4) * rr2); } g.closePath(); g.fill(); g.restore(); } g.restore(); }
   // календарь по центру
   const flip = seg(t, dt, dt + .4), sy = dt === 0 ? 1 : Math.abs(Math.cos(flip * Math.PI / 2 * (flip < 1 ? 1 : 0))) * 0 + (flip < .5 ? 1 - flip * 2 : (flip - .5) * 2);
   g.save(); g.translate(540, 330); g.scale(1, dt === 0 || flip >= 1 ? 1 : Math.max(.05, sy));
@@ -163,7 +176,7 @@ function cards(t) {
   g.beginPath(); g.roundRect(-110, -90, 220, 60, [26, 26, 0, 0]); g.fillStyle = '#ff4d57'; g.fill(); outline(g, 7); g.stroke();
   [-60, 60].forEach(x => { g.beginPath(); g.roundRect(x - 9, -112, 18, 44, 9); g.fillStyle = '#e9e9f5'; g.fill(); outline(g, 5); g.stroke(); });
   g.textAlign = 'center'; g.fillStyle = '#fff'; g.font = `900 30px ${FONT}`; g.fillText('ДЕНЬ', 0, -50);
-  g.fillStyle = INK; g.font = `900 ${unk ? 100 : 116}px ${FONT}`; g.fillText(unk ? '???' : String(day), 0, 66); g.restore();
+  g.fillStyle = INK; g.font = `900 ${unk ? 100 : 106}px ${FONT}`; g.fillText(unk ? '???' : String(day), 0, 56); g.fillStyle = '#8a86a8'; g.font = `800 24px ${FONT}`; g.fillText('из ' + RULE.days, 0, 94); g.restore();
 }
 
 function subtitle(t) {
