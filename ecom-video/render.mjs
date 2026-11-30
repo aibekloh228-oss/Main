@@ -24,7 +24,7 @@ if (framesOnly) {
 }
 if (!fs.existsSync('out/music.wav')) spawnSync('python3', ['music.py', 'out/music.wav'], { stdio: 'inherit' });
 let audio = 'out/music.wav';
-if (fs.existsSync('out/voice.wav')) {
+if (!args.includes('--no-voice') && fs.existsSync('out/voice.wav')) {
   audio = 'out/mix.wav';
   spawnSync('ffmpeg', ['-y', '-v', 'error', '-i', 'out/music.wav', '-i', 'out/voice.wav', '-filter_complex',
     '[1:a]asplit=2[v][vk];[0:a][vk]sidechaincompress=threshold=0.02:ratio=6:attack=15:release=350[m];[m][v]amix=inputs=2:normalize=0:weights=1 1.2,alimiter=limit=0.95', audio], { stdio: 'inherit' });
