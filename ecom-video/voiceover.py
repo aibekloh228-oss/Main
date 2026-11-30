@@ -1,7 +1,7 @@
 # Озвучка ElevenLabs по LINES из script.js → out/voice.wav (кэш out/vo/, повторный запуск не тратит символы).
 import json, os, subprocess, wave, urllib.request, numpy as np, soundfile as sf
 VOICES = {'narr': 'onwK4e9ZLuTAKqWW03F9',   # Daniel — диктор
-          'artem': 'pNInz6obpgDQGcFmaJgB',  # Adam — Артём
+          'father': 'pNInz6obpgDQGcFmaJgB',  # Adam — отец
           'timur': 'TX3LPaxmHKxFdv7VOQHJ'}  # Liam — Тимур
 SR = 44100; D = 45; os.makedirs('out/vo', exist_ok=True)
 subprocess.run(['node', '-e', "import('./script.js').then(m=>require('fs').writeFileSync('out/lines.json',JSON.stringify(m.LINES)))"], check=True)

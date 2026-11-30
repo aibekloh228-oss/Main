@@ -1,4 +1,4 @@
-# Промпты сцен (3D Pixar-стиль, товарка: одежда)
+# Промпты сцен (3D Pixar-стиль, ресейл одежды: «Не верили»)
 
 Стиль добавляется к КАЖДОМУ промпту картинки:
 
@@ -7,85 +7,85 @@
 ## Шаг 0. Референсы героев (сначала их, дальше используйте как character reference)
 
 - **Тимур**: Timur, a 15-year-old boy, short messy brown hair, big brown eyes, plain white t-shirt, beige trousers, white sneakers. Character turnaround sheet, front / side / three-quarter view, neutral light.
-- **Артём**: Artem, a charismatic 30-year-old man, black quiff hairstyle, short stubble beard, black zip jacket with gold details, thin gold chain, white sneakers. Character turnaround sheet, front / side / three-quarter view, neutral light.
+- **Отец**: Timur's father, a stern 45-year-old man, short gray hair, gray stubble, dark red plaid shirt, navy trousers, brown shoes. Character turnaround sheet, front / side / three-quarter view, neutral light.
 
 ## s01 · 0–3.2 c
 
-**Картинка (9:16):** Timur, a 15-year-old boy, short messy brown hair, big brown eyes, plain white t-shirt, beige trousers, white sneakers stands behind a wooden table in a tiny cozy room at sunset, carefully folding and checking stitched hoodies, a small sewing machine, stacks of folded hoodies in several colors, clothing tags, polybags, a handwritten note on the wall, warm orange light through the window, medium shot. Pixar-style 3D animated film still, stylized 3D characters with big expressive eyes, soft subsurface skin scattering, cinematic volumetric lighting, warm rim light, shallow depth of field, rich cinematic color grading, vertical 9:16 composition, ultra detailed, no text, no watermark
+**Картинка (9:16):** Timur, a 15-year-old boy, short messy brown hair, big brown eyes, plain white t-shirt, beige trousers, white sneakers sits discouraged at a small table in a tiny cramped room at dusk, a calculator showing a big negative number, a bag of used clothes next to him, unsold boxes from his failed first business, cold bluish light with a warm orange window glow, medium shot. Pixar-style 3D animated film still, stylized 3D characters with big expressive eyes, soft subsurface skin scattering, cinematic volumetric lighting, warm rim light, shallow depth of field, rich cinematic color grading, vertical 9:16 composition, ultra detailed, no text, no watermark
 
-**Анимация (image-to-video, 5 c, 9:16):** Timur folds a hoodie and runs his thumb along the seam, careful hands, slow push-in, dust particles in the sunset light
+**Анимация (image-to-video, 5 c, 9:16):** Timur stares at the calculator and slowly sinks, camera slow push-in, dust in the dusk light
 
 **Камера:** slow push-in
 
 ## s02 · 3.2–5.8 c
 
-**Картинка (9:16):** extreme close-up of a boy's hands holding a folded gray hoodie with a clean woven label tag, inspecting the stitching against warm lamp light, bokeh background, macro shot. Pixar-style 3D animated film still, stylized 3D characters with big expressive eyes, soft subsurface skin scattering, cinematic volumetric lighting, warm rim light, shallow depth of field, rich cinematic color grading, vertical 9:16 composition, ultra detailed, no text, no watermark
+**Картинка (9:16):** extreme close-up of a boy's hands pulling a quality gray hoodie out of a bag of used clothes, a handwritten price tag bought for 300 rubles, sell for 3500, warm lamp light, bokeh background, macro shot. Pixar-style 3D animated film still, stylized 3D characters with big expressive eyes, soft subsurface skin scattering, cinematic volumetric lighting, warm rim light, shallow depth of field, rich cinematic color grading, vertical 9:16 composition, ultra detailed, no text, no watermark
 
-**Анимация (image-to-video, 5 c, 9:16):** hands turn the hoodie to inspect the seam and label, soft bokeh lights drift, a small green check-mark sticker is pressed on the tag
+**Анимация (image-to-video, 5 c, 9:16):** hands lift the hoodie, the price tag swings, bokeh lights drift, a green check sticker is pressed on the label
 
 **Камера:** macro static
 
 ## s03 · 5.8–8.8 c
 
-**Картинка (9:16):** apartment courtyard in the evening, panel buildings, warm sunset light, a glossy red sports car has just parked, Artem, a charismatic 30-year-old man, black quiff hairstyle, short stubble beard, black zip jacket with gold details, thin gold chain, white sneakers gets out and looks up at the lit window, cinematic wide shot. Pixar-style 3D animated film still, stylized 3D characters with big expressive eyes, soft subsurface skin scattering, cinematic volumetric lighting, warm rim light, shallow depth of field, rich cinematic color grading, vertical 9:16 composition, ultra detailed, no text, no watermark
+**Картинка (9:16):** early morning flea market with racks of second-hand clothes, Timur, a 15-year-old boy, short messy brown hair, big brown eyes, plain white t-shirt, beige trousers, white sneakers digging through a rack and finding a rare quality jacket, golden morning light, wide shot. Pixar-style 3D animated film still, stylized 3D characters with big expressive eyes, soft subsurface skin scattering, cinematic volumetric lighting, warm rim light, shallow depth of field, rich cinematic color grading, vertical 9:16 composition, ultra detailed, no text, no watermark
 
-**Анимация (image-to-video, 5 c, 9:16):** red sports car headlights sweep across the wall, Artem closes the door and walks toward the entrance, camera follows low
+**Анимация (image-to-video, 5 c, 9:16):** Timur pulls out a jacket and smiles, vendors in the background, camera follows low
 
 **Камера:** low angle follow
 
 ## s04 · 8.8–13.9 c
 
-**Картинка (9:16):** Artem, a charismatic 30-year-old man, black quiff hairstyle, short stubble beard, black zip jacket with gold details, thin gold chain, white sneakers holds a hoodie up to the window light and examines the stitching with a surprised look, Timur, a 15-year-old boy, short messy brown hair, big brown eyes, plain white t-shirt, beige trousers, white sneakers stands nervously beside him at a table full of folded hoodies, cozy small room, warm golden hour light, medium two-shot. Pixar-style 3D animated film still, stylized 3D characters with big expressive eyes, soft subsurface skin scattering, cinematic volumetric lighting, warm rim light, shallow depth of field, rich cinematic color grading, vertical 9:16 composition, ultra detailed, no text, no watermark
+**Картинка (9:16):** Timur's father, a stern 45-year-old man, short gray hair, gray stubble, dark red plaid shirt, navy trousers, brown shoes stands in the doorway of the small room with crossed arms and a skeptical frown, Timur, a 15-year-old boy, short messy brown hair, big brown eyes, plain white t-shirt, beige trousers, white sneakers with a steamer and photo tripod among clothes racks looks back at him, warm room light, two-shot. Pixar-style 3D animated film still, stylized 3D characters with big expressive eyes, soft subsurface skin scattering, cinematic volumetric lighting, warm rim light, shallow depth of field, rich cinematic color grading, vertical 9:16 composition, ultra detailed, no text, no watermark
 
-**Анимация (image-to-video, 5 c, 9:16):** Artem turns the hoodie in the light and stretches the seam, eyebrows raised, Timur shifts nervously, subtle orbit around them
+**Анимация (image-to-video, 5 c, 9:16):** father shakes his head, Timur keeps steaming a hoodie, subtle orbit
 
 **Камера:** two-shot, slow orbit
 
 ## s05 · 13.9–17.6 c
 
-**Картинка (9:16):** macro close-up of precise double stitching on a thick cotton hoodie seam, a measuring tape and a small fabric-weight scale reading 320 g next to it, quality control checklist with green check marks, warm cinematic light, shallow depth of field. Pixar-style 3D animated film still, stylized 3D characters with big expressive eyes, soft subsurface skin scattering, cinematic volumetric lighting, warm rim light, shallow depth of field, rich cinematic color grading, vertical 9:16 composition, ultra detailed, no text, no watermark
+**Картинка (9:16):** macro close-up of a clothing authenticity check: hand inspecting a brand label, checking seams and condition, phone on a tripod ready to photograph, checklist with green check marks, warm cinematic light, shallow depth of field. Pixar-style 3D animated film still, stylized 3D characters with big expressive eyes, soft subsurface skin scattering, cinematic volumetric lighting, warm rim light, shallow depth of field, rich cinematic color grading, vertical 9:16 composition, ultra detailed, no text, no watermark
 
-**Анимация (image-to-video, 5 c, 9:16):** fingers pull the seam to test it, the scale display settles on 320, green check marks tick one by one, slow push-in
+**Анимация (image-to-video, 5 c, 9:16):** fingers turn the label, the stitching, a phone shoots the item, green check marks tick one by one, slow push-in
 
 **Камера:** macro push-in
 
 ## s06 · 17.6–22 c
 
-**Картинка (9:16):** Artem, a charismatic 30-year-old man, black quiff hairstyle, short stubble beard, black zip jacket with gold details, thin gold chain, white sneakers puts a hand on Timur, a 15-year-old boy, short messy brown hair, big brown eyes, plain white t-shirt, beige trousers, white sneakers's shoulder and smiles proudly, Timur looks up amazed with shining eyes, cozy room, warm golden light, medium close-up. Pixar-style 3D animated film still, stylized 3D characters with big expressive eyes, soft subsurface skin scattering, cinematic volumetric lighting, warm rim light, shallow depth of field, rich cinematic color grading, vertical 9:16 composition, ultra detailed, no text, no watermark
+**Картинка (9:16):** Timur's father, a stern 45-year-old man, short gray hair, gray stubble, dark red plaid shirt, navy trousers, brown shoes with crossed arms turns away dismissively in a small room, Timur, a 15-year-old boy, short messy brown hair, big brown eyes, plain white t-shirt, beige trousers, white sneakers in the foreground keeps working determined at night, dim warm lamp light, medium shot. Pixar-style 3D animated film still, stylized 3D characters with big expressive eyes, soft subsurface skin scattering, cinematic volumetric lighting, warm rim light, shallow depth of field, rich cinematic color grading, vertical 9:16 composition, ultra detailed, no text, no watermark
 
-**Анимация (image-to-video, 5 c, 9:16):** Artem pats Timur's shoulder, both smile, Timur's eyes light up, slight handheld feel
+**Анимация (image-to-video, 5 c, 9:16):** father turns away, Timur packs a parcel without looking up, slight handheld feel
 
 **Камера:** medium close-up
 
 ## s07 · 22–26.3 c
 
-**Картинка (9:16):** large cargo airplane flying through dramatic orange and purple clouds at sunset, golden light, epic wide shot. Pixar-style 3D animated film still, stylized 3D characters with big expressive eyes, soft subsurface skin scattering, cinematic volumetric lighting, warm rim light, shallow depth of field, rich cinematic color grading, vertical 9:16 composition, ultra detailed, no text, no watermark
+**Картинка (9:16):** delivery van with a small clothing resale brand logo driving along a sunset road, orange and purple sky, golden light, epic wide shot. Pixar-style 3D animated film still, stylized 3D characters with big expressive eyes, soft subsurface skin scattering, cinematic volumetric lighting, warm rim light, shallow depth of field, rich cinematic color grading, vertical 9:16 composition, ultra detailed, no text, no watermark
 
-**Анимация (image-to-video, 5 c, 9:16):** airplane glides through glowing clouds, camera tracks alongside, lens flare from the setting sun
+**Анимация (image-to-video, 5 c, 9:16):** van drives along the road, camera tracks alongside, lens flare from the setting sun
 
 **Камера:** aerial tracking
 
 ## s08 · 26.3–29.5 c
 
-**Картинка (9:16):** Artem, a charismatic 30-year-old man, black quiff hairstyle, short stubble beard, black zip jacket with gold details, thin gold chain, white sneakers and Timur, a 15-year-old boy, short messy brown hair, big brown eyes, plain white t-shirt, beige trousers, white sneakers walk into a gigantic modern warehouse with endless tall shelves of cardboard boxes, bright ceiling lights, polished floor reflections, Artem gestures wide with his arm, wide shot. Pixar-style 3D animated film still, stylized 3D characters with big expressive eyes, soft subsurface skin scattering, cinematic volumetric lighting, warm rim light, shallow depth of field, rich cinematic color grading, vertical 9:16 composition, ultra detailed, no text, no watermark
+**Картинка (9:16):** Timur's father, a stern 45-year-old man, short gray hair, gray stubble, dark red plaid shirt, navy trousers, brown shoes and Timur, a 15-year-old boy, short messy brown hair, big brown eyes, plain white t-shirt, beige trousers, white sneakers in a big warehouse full of shelves of packed clothing parcels, the father looks around amazed, Timur shows him how orders are packed, bright ceiling lights, wide shot. Pixar-style 3D animated film still, stylized 3D characters with big expressive eyes, soft subsurface skin scattering, cinematic volumetric lighting, warm rim light, shallow depth of field, rich cinematic color grading, vertical 9:16 composition, ultra detailed, no text, no watermark
 
-**Анимация (image-to-video, 5 c, 9:16):** they walk forward, Artem sweeps his arm toward the shelves, camera dollies back slowly
+**Анимация (image-to-video, 5 c, 9:16):** father walks slowly through the aisle with raised eyebrows, Timur explains with gestures, camera dollies back
 
 **Камера:** wide, slow dolly
 
 ## s09 · 29.5–35 c
 
-**Картинка (9:16):** busy warehouse conveyor belt carrying hundreds of identical polybag-packed clothing parcels with white labels, workers in blue vests, Timur, a 15-year-old boy, short messy brown hair, big brown eyes, plain white t-shirt, beige trousers, white sneakers standing proudly in the foreground, dynamic cinematic light. Pixar-style 3D animated film still, stylized 3D characters with big expressive eyes, soft subsurface skin scattering, cinematic volumetric lighting, warm rim light, shallow depth of field, rich cinematic color grading, vertical 9:16 composition, ultra detailed, no text, no watermark
+**Картинка (9:16):** busy packing station with conveyor belt and hundreds of polybag-packed clothing parcels with white labels, workers in blue vests, Timur, a 15-year-old boy, short messy brown hair, big brown eyes, plain white t-shirt, beige trousers, white sneakers and Timur's father, a stern 45-year-old man, short gray hair, gray stubble, dark red plaid shirt, navy trousers, brown shoes packing together in the foreground, dynamic cinematic light. Pixar-style 3D animated film still, stylized 3D characters with big expressive eyes, soft subsurface skin scattering, cinematic volumetric lighting, warm rim light, shallow depth of field, rich cinematic color grading, vertical 9:16 composition, ultra detailed, no text, no watermark
 
-**Анимация (image-to-video, 5 c, 9:16):** parcels flow fast along the conveyor, camera tracks sideways, Timur looks around in awe
+**Анимация (image-to-video, 5 c, 9:16):** parcels flow along the conveyor, father tapes a box next to Timur, camera tracks sideways
 
 **Камера:** conveyor tracking
 
 ## s10 · 35–38.6 c
 
-**Картинка (9:16):** dark luxurious boutique with spotlights, a glowing neon sign with the brand name, racks of hoodies and a mannequin in a golden hoodie, Artem, a charismatic 30-year-old man, black quiff hairstyle, short stubble beard, black zip jacket with gold details, thin gold chain, white sneakers holds out a key toward Timur, a 15-year-old boy, short messy brown hair, big brown eyes, plain white t-shirt, beige trousers, white sneakers, moody cinematic lighting, reflections on the floor. Pixar-style 3D animated film still, stylized 3D characters with big expressive eyes, soft subsurface skin scattering, cinematic volumetric lighting, warm rim light, shallow depth of field, rich cinematic color grading, vertical 9:16 composition, ultra detailed, no text, no watermark
+**Картинка (9:16):** dark luxurious boutique with spotlights, a glowing neon sign with the brand name, racks of hoodies and a mannequin in a golden hoodie, Timur's father, a stern 45-year-old man, short gray hair, gray stubble, dark red plaid shirt, navy trousers, brown shoes proudly hands a key to Timur, a 15-year-old boy, short messy brown hair, big brown eyes, plain white t-shirt, beige trousers, white sneakers, emotional moment, moody cinematic lighting. Pixar-style 3D animated film still, stylized 3D characters with big expressive eyes, soft subsurface skin scattering, cinematic volumetric lighting, warm rim light, shallow depth of field, rich cinematic color grading, vertical 9:16 composition, ultra detailed, no text, no watermark
 
-**Анимация (image-to-video, 5 c, 9:16):** spotlights switch on one by one, the neon sign lights up, Artem extends the key, Timur reaches out slowly, light glints on the key
+**Анимация (image-to-video, 5 c, 9:16):** spotlights switch on one by one, the neon sign lights up, father extends the key with a proud smile, Timur reaches out slowly
 
 **Камера:** dark showroom reveal
 
@@ -99,9 +99,9 @@
 
 ## s12 · 41–45 c
 
-**Картинка (9:16):** Timur, a 15-year-old boy, short messy brown hair, big brown eyes, plain white t-shirt, beige trousers, white sneakers in front of his own clothing store with a glowing neon brand sign at golden hour, behind him people carrying shopping bags, confident smile, hero low-angle shot, cinematic warm light. Pixar-style 3D animated film still, stylized 3D characters with big expressive eyes, soft subsurface skin scattering, cinematic volumetric lighting, warm rim light, shallow depth of field, rich cinematic color grading, vertical 9:16 composition, ultra detailed, no text, no watermark
+**Картинка (9:16):** Timur, a 15-year-old boy, short messy brown hair, big brown eyes, plain white t-shirt, beige trousers, white sneakers and Timur's father, a stern 45-year-old man, short gray hair, gray stubble, dark red plaid shirt, navy trousers, brown shoes side by side in front of their own clothing store with a glowing neon brand sign at golden hour, father with a hand on Timur's shoulder, people with shopping bags behind, hero low-angle shot, cinematic warm light. Pixar-style 3D animated film still, stylized 3D characters with big expressive eyes, soft subsurface skin scattering, cinematic volumetric lighting, warm rim light, shallow depth of field, rich cinematic color grading, vertical 9:16 composition, ultra detailed, no text, no watermark
 
-**Анимация (image-to-video, 5 c, 9:16):** Timur looks at camera and smiles, camera slowly pulls back revealing the store front and the queue of customers, sun flare
+**Анимация (image-to-video, 5 c, 9:16):** both look at camera, camera slowly pulls back revealing the store and customers, sun flare
 
 **Камера:** hero shot, pull-back
 

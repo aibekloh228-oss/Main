@@ -2,7 +2,7 @@
   "style": "Pixar-style 3D animated film still, stylized 3D characters with big expressive eyes, soft subsurface skin scattering, cinematic volumetric lighting, warm rim light, shallow depth of field, rich cinematic color grading, vertical 9:16 composition, ultra detailed, no text, no watermark",
   "characters": {
     "TIMUR": "Timur, a 15-year-old boy, short messy brown hair, big brown eyes, plain white t-shirt, beige trousers, white sneakers",
-    "ARTEM": "Artem, a charismatic 30-year-old man, black quiff hairstyle, short stubble beard, black zip jacket with gold details, thin gold chain, white sneakers"
+    "FATHER": "Timur's father, a stern 45-year-old man, short gray hair, gray stubble, dark red plaid shirt, navy trousers, brown shoes"
   },
   "scenes": [
     {
@@ -10,80 +10,80 @@
       "t0": 0,
       "t1": 3.2,
       "move": "slow push-in",
-      "image": "{TIMUR} stands behind a wooden table in a tiny cozy room at sunset, carefully folding and checking stitched hoodies, a small sewing machine, stacks of folded hoodies in several colors, clothing tags, polybags, a handwritten note on the wall, warm orange light through the window, medium shot",
-      "video": "Timur folds a hoodie and runs his thumb along the seam, careful hands, slow push-in, dust particles in the sunset light"
+      "image": "{TIMUR} sits discouraged at a small table in a tiny cramped room at dusk, a calculator showing a big negative number, a bag of used clothes next to him, unsold boxes from his failed first business, cold bluish light with a warm orange window glow, medium shot",
+      "video": "Timur stares at the calculator and slowly sinks, camera slow push-in, dust in the dusk light"
     },
     {
       "id": "s02",
       "t0": 3.2,
       "t1": 5.8,
       "move": "macro static",
-      "image": "extreme close-up of a boy's hands holding a folded gray hoodie with a clean woven label tag, inspecting the stitching against warm lamp light, bokeh background, macro shot",
-      "video": "hands turn the hoodie to inspect the seam and label, soft bokeh lights drift, a small green check-mark sticker is pressed on the tag"
+      "image": "extreme close-up of a boy's hands pulling a quality gray hoodie out of a bag of used clothes, a handwritten price tag bought for 300 rubles, sell for 3500, warm lamp light, bokeh background, macro shot",
+      "video": "hands lift the hoodie, the price tag swings, bokeh lights drift, a green check sticker is pressed on the label"
     },
     {
       "id": "s03",
       "t0": 5.8,
       "t1": 8.8,
       "move": "low angle follow",
-      "image": "apartment courtyard in the evening, panel buildings, warm sunset light, a glossy red sports car has just parked, {ARTEM} gets out and looks up at the lit window, cinematic wide shot",
-      "video": "red sports car headlights sweep across the wall, Artem closes the door and walks toward the entrance, camera follows low"
+      "image": "early morning flea market with racks of second-hand clothes, {TIMUR} digging through a rack and finding a rare quality jacket, golden morning light, wide shot",
+      "video": "Timur pulls out a jacket and smiles, vendors in the background, camera follows low"
     },
     {
       "id": "s04",
       "t0": 8.8,
       "t1": 13.9,
       "move": "two-shot, slow orbit",
-      "image": "{ARTEM} holds a hoodie up to the window light and examines the stitching with a surprised look, {TIMUR} stands nervously beside him at a table full of folded hoodies, cozy small room, warm golden hour light, medium two-shot",
-      "video": "Artem turns the hoodie in the light and stretches the seam, eyebrows raised, Timur shifts nervously, subtle orbit around them"
+      "image": "{FATHER} stands in the doorway of the small room with crossed arms and a skeptical frown, {TIMUR} with a steamer and photo tripod among clothes racks looks back at him, warm room light, two-shot",
+      "video": "father shakes his head, Timur keeps steaming a hoodie, subtle orbit"
     },
     {
       "id": "s05",
       "t0": 13.9,
       "t1": 17.6,
       "move": "macro push-in",
-      "image": "macro close-up of precise double stitching on a thick cotton hoodie seam, a measuring tape and a small fabric-weight scale reading 320 g next to it, quality control checklist with green check marks, warm cinematic light, shallow depth of field",
-      "video": "fingers pull the seam to test it, the scale display settles on 320, green check marks tick one by one, slow push-in"
+      "image": "macro close-up of a clothing authenticity check: hand inspecting a brand label, checking seams and condition, phone on a tripod ready to photograph, checklist with green check marks, warm cinematic light, shallow depth of field",
+      "video": "fingers turn the label, the stitching, a phone shoots the item, green check marks tick one by one, slow push-in"
     },
     {
       "id": "s06",
       "t0": 17.6,
       "t1": 22,
       "move": "medium close-up",
-      "image": "{ARTEM} puts a hand on {TIMUR}'s shoulder and smiles proudly, Timur looks up amazed with shining eyes, cozy room, warm golden light, medium close-up",
-      "video": "Artem pats Timur's shoulder, both smile, Timur's eyes light up, slight handheld feel"
+      "image": "{FATHER} with crossed arms turns away dismissively in a small room, {TIMUR} in the foreground keeps working determined at night, dim warm lamp light, medium shot",
+      "video": "father turns away, Timur packs a parcel without looking up, slight handheld feel"
     },
     {
       "id": "s07",
       "t0": 22,
       "t1": 26.3,
       "move": "aerial tracking",
-      "image": "large cargo airplane flying through dramatic orange and purple clouds at sunset, golden light, epic wide shot",
-      "video": "airplane glides through glowing clouds, camera tracks alongside, lens flare from the setting sun"
+      "image": "delivery van with a small clothing resale brand logo driving along a sunset road, orange and purple sky, golden light, epic wide shot",
+      "video": "van drives along the road, camera tracks alongside, lens flare from the setting sun"
     },
     {
       "id": "s08",
       "t0": 26.3,
       "t1": 29.5,
       "move": "wide, slow dolly",
-      "image": "{ARTEM} and {TIMUR} walk into a gigantic modern warehouse with endless tall shelves of cardboard boxes, bright ceiling lights, polished floor reflections, Artem gestures wide with his arm, wide shot",
-      "video": "they walk forward, Artem sweeps his arm toward the shelves, camera dollies back slowly"
+      "image": "{FATHER} and {TIMUR} in a big warehouse full of shelves of packed clothing parcels, the father looks around amazed, Timur shows him how orders are packed, bright ceiling lights, wide shot",
+      "video": "father walks slowly through the aisle with raised eyebrows, Timur explains with gestures, camera dollies back"
     },
     {
       "id": "s09",
       "t0": 29.5,
       "t1": 35,
       "move": "conveyor tracking",
-      "image": "busy warehouse conveyor belt carrying hundreds of identical polybag-packed clothing parcels with white labels, workers in blue vests, {TIMUR} standing proudly in the foreground, dynamic cinematic light",
-      "video": "parcels flow fast along the conveyor, camera tracks sideways, Timur looks around in awe"
+      "image": "busy packing station with conveyor belt and hundreds of polybag-packed clothing parcels with white labels, workers in blue vests, {TIMUR} and {FATHER} packing together in the foreground, dynamic cinematic light",
+      "video": "parcels flow along the conveyor, father tapes a box next to Timur, camera tracks sideways"
     },
     {
       "id": "s10",
       "t0": 35,
       "t1": 38.6,
       "move": "dark showroom reveal",
-      "image": "dark luxurious boutique with spotlights, a glowing neon sign with the brand name, racks of hoodies and a mannequin in a golden hoodie, {ARTEM} holds out a key toward {TIMUR}, moody cinematic lighting, reflections on the floor",
-      "video": "spotlights switch on one by one, the neon sign lights up, Artem extends the key, Timur reaches out slowly, light glints on the key"
+      "image": "dark luxurious boutique with spotlights, a glowing neon sign with the brand name, racks of hoodies and a mannequin in a golden hoodie, {FATHER} proudly hands a key to {TIMUR}, emotional moment, moody cinematic lighting",
+      "video": "spotlights switch on one by one, the neon sign lights up, father extends the key with a proud smile, Timur reaches out slowly"
     },
     {
       "id": "s11",
@@ -99,8 +99,8 @@
       "t0": 41,
       "t1": 45,
       "move": "hero shot, pull-back",
-      "image": "{TIMUR} in front of his own clothing store with a glowing neon brand sign at golden hour, behind him people carrying shopping bags, confident smile, hero low-angle shot, cinematic warm light",
-      "video": "Timur looks at camera and smiles, camera slowly pulls back revealing the store front and the queue of customers, sun flare"
+      "image": "{TIMUR} and {FATHER} side by side in front of their own clothing store with a glowing neon brand sign at golden hour, father with a hand on Timur's shoulder, people with shopping bags behind, hero low-angle shot, cinematic warm light",
+      "video": "both look at camera, camera slowly pulls back revealing the store and customers, sun flare"
     }
   ]
 }

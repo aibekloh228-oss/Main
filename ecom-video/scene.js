@@ -71,7 +71,7 @@ function person(o) {
     g.fillStyle = '#1b1210'; g.beginPath(); g.arc(hdX + sd * ex + look, ey + 1.5 * s, 5.2 * s, 0, 7); g.fill();
     g.fillStyle = '#fff'; g.beginPath(); g.arc(hdX + sd * ex + look + 1.6 * s, ey - 1 * s, 1.7 * s, 0, 7); g.fill();
     g.strokeStyle = o.hair; g.lineWidth = 4.5 * s; g.lineCap = 'round'; g.beginPath();
-    const up = o.expr === 'surprised' ? -9 : o.expr === 'worried' ? -3 : 0, tilt = o.expr === 'worried' ? -sd * 4 : 0;
+    const up = o.expr === 'surprised' ? -9 : o.expr === 'worried' ? -3 : 0, tilt = o.expr === 'worried' ? -sd * 4 : o.expr === 'stern' ? sd * 6 : 0;
     g.moveTo(hdX + sd * (ex - 11 * s), ey - 17 * s + up * s - tilt * s); g.lineTo(hdX + sd * (ex + 11 * s), ey - 17 * s + up * s + tilt * s); g.stroke();
   });
   g.strokeStyle = 'rgba(80,40,30,.45)'; g.lineWidth = 3 * s; g.beginPath(); g.moveTo(hdX, ey + 6 * s); g.lineTo(hdX - 3 * s, ey + 18 * s); g.lineTo(hdX + 4 * s, ey + 19 * s); g.stroke();
@@ -85,7 +85,7 @@ function person(o) {
 }
 
 const TIM = { skin: '#f0c6a0', hair: '#4a2c1c', hairStyle: 'short', shirt: '#f2efe9', shirtLight: '#fff8ee', pants: '#c9b99a', sleeve: 'short', shoes: '#f2f2f2' };
-const ART = { skin: '#e2ab84', hair: '#17110f', hairStyle: 'quiff', shirt: '#15171d', shirtLight: '#2b2f3a', pants: '#1c1f27', sleeve: 'long', chain: true, beard: true, zip: '#c8a24a', shoes: '#e8e8e8' };
+const DAD = { skin: '#dfae88', hair: '#8c8c90', hairStyle: 'short', shirt: '#7a2f2a', shirtLight: '#a14a40', pants: '#2d3a52', sleeve: 'long', beard: true, shoes: '#3a3028' };
 
 // ---------- предметы ----------
 function flame(x, y, s, t, i = 0) {
@@ -148,31 +148,25 @@ function room(t) {
   g.fillStyle = '#4a2f22'; g.fillRect(600, 520, 420, 22); g.fillStyle = '#2f1d15'; g.fillRect(600, 542, 420, 8);
   [0, 1, 2, 3].forEach(i => hoodie(650 + i * 100, 520, .66, t, { label: ['S', 'M', 'L', 'XL'][i], color: ['#6d7f9a', '#a05a4a', '#4f7a62', '#c8a24a'][i] }));
   g.save(); g.translate(790, 330); g.rotate(-.05); g.fillStyle = '#fff6dc'; g.fillRect(-170, -60, 340, 120); g.fillStyle = '#d33'; g.beginPath(); g.arc(0, -64, 9, 0, 7); g.fill();
-  g.fillStyle = '#3a2a1a'; g.font = `800 36px ${FONT}`; g.textAlign = 'center'; g.fillText('ПРОВЕРЯЮ', 0, -8); g.fillText('КАЖДЫЙ ШОВ', 0, 34); g.restore();
+  g.fillStyle = '#3a2a1a'; g.font = `800 32px ${FONT}`; g.textAlign = 'center'; g.fillText('КУПИТЬ ДЁШЕВО', 0, -8); g.fillText('ПРОДАТЬ ЧЕСТНО', 0, 34); g.restore();
   // пол
   const fl = g.createLinearGradient(0, 1500, 0, H); fl.addColorStop(0, '#3a2a22'); fl.addColorStop(1, '#1a110d'); g.fillStyle = fl; g.fillRect(0, 1500, W, H - 1500);
 
   // персонажи
-  const wrap = t < 7.4;
   const bob = Math.sin(t * 2.2) * 3;
   let tim = { ...TIM, x: 700, floor: 1500, t, bob, expr: 'neutral', look: -.2 };
-  if (t < 7.4) { tim.armL = [.55 + Math.sin(t * 5) * .18, .35]; tim.armR = [-.55 - Math.sin(t * 5 + 1) * .18, -.35]; tim.look = 0; tim.lean = .05; tim.expr = 'neutral'; }
-  else if (t < 10.4) { tim.look = -.8; tim.expr = 'surprised'; tim.armL = [-.1, -.1]; tim.armR = [.1, .1]; }
-  else if (t < 17.6 || t < 19.8) { tim.look = -.8; tim.expr = t < 12.2 ? 'worried' : 'neutral'; tim.armL = [-.2, -.1]; tim.armR = [.35, .5]; }
-  if (t >= 17.6) { tim.look = -.8; tim.expr = 'smile'; tim.armL = [-.2, -.05]; tim.armR = [.25, .1]; }
+  const work = { armL: [.55 + Math.sin(t * 5) * .18, .35], armR: [-.55 - Math.sin(t * 5 + 1) * .18, -.35] };
+  if (t < 3.2) { tim.armL = [-.15, -.05]; tim.armR = [.15, .05]; tim.lean = .14; tim.expr = 'worried'; tim.look = .3; }
+  else if (t < 7.4) { Object.assign(tim, work); tim.look = 0; tim.lean = .05; }
+  else if (t < 14) { tim.look = -.8; tim.expr = t < 8.8 ? 'surprised' : 'worried'; tim.armL = [-.1, -.1]; tim.armR = [.1, .1]; }
+  else { Object.assign(tim, work); tim.look = -.2; tim.lean = .05; tim.expr = t > 19.4 ? 'neutral' : 'neutral'; }
   tim.mouth = speaking('timur', t);
   const tp = person(tim);
   const ax = t < 7.4 ? -300 : lerp(-300, 330, eo(seg(t, 7.4, 8.8)));
-  let art = null;
   if (t >= 7.4 && t < 22.2) {
-    let a = { ...ART, x: ax, floor: 1500, t, bob: Math.sin(t * 2.6) * 3, look: .7, expr: 'neutral', walk: t < 8.8, mouth: speaking('artem', t) };
-    a.armL = [-.25, -.1]; a.armR = [.2, .1];
-    if (t >= 10.1 && t < 14) { a.armR = [-1.9 + Math.min(1, seg(t, 10.1, 10.9)) * -.2, -2.6]; a.lean = -.03; a.armR = [2.4, 2.9]; }
-    if (t >= 14 && t < 17.8) { a.armR = [2.4, 2.9]; a.expr = 'smile'; }
-    if (t >= 17.8) { a.armR = [lerp(.2, 1.35, ease(seg(t, 18, 18.8))), 1.3]; a.expr = 'smile'; a.lean = .06; }
-    art = person(a);
-    if (a.armR && t >= 10.1 && t < 17.8) hoodie(art.hr.x, art.hr.y + 44, .5, t, { label: '№214' });
-    if (t >= 18.6) { const sh = tp.sh; tim.armL = tim.armL; }
+    const a = { ...DAD, x: ax, floor: 1500, t, bob: Math.sin(t * 2.6) * 3, look: .7, expr: 'stern', walk: t < 8.8, mouth: speaking('father', t) };
+    if (t < 8.8) { a.armL = [-.25, -.1]; a.armR = [.2, .1]; } else { a.armL = [.3, 1.5]; a.armR = [-.3, -1.5]; a.lean = -.03; }
+    person(a);
   }
   // стол (передний план)
   g.fillStyle = '#6f4a30'; g.fillRect(150, 1250, 880, 36); g.fillStyle = '#4e3322'; g.fillRect(150, 1286, 880, 14);
@@ -187,12 +181,13 @@ function room(t) {
   // тёплая лампа
   const lamp = g.createRadialGradient(540, 1180, 0, 540, 1180, 700); lamp.addColorStop(0, 'rgba(255,170,80,.20)'); lamp.addColorStop(1, 'rgba(255,170,80,0)');
   g.fillStyle = lamp; g.fillRect(0, 500, W, 1400);
-  // чип заказа
-  if (t < 10) {
-    const a = eo(seg(t, .3, .9)); g.save(); g.globalAlpha = a; g.fillStyle = 'rgba(10,8,12,.72)'; g.beginPath(); g.roundRect(40, 70, 460, 126, 28); g.fill();
-    g.font = `800 24px ${FONT}`; g.fillStyle = '#ffb44a'; g.textAlign = 'left'; g.fillText('ЗАКАЗ № 214', 70, 114);
-    g.font = `900 52px ${FONT}`; g.fillStyle = '#fff'; g.fillText(`${Math.min(100, Math.floor(8 + t * 9.2))} / 100`, 70, 172);
-    g.fillStyle = 'rgba(255,255,255,.18)'; g.fillRect(300, 150, 170, 10); g.fillStyle = '#5ee08a'; g.fillRect(300, 150, 170 * Math.min(1, (8 + t * 9.2) / 100), 10); g.restore();
+  // чип: баланс → прогресс проверки
+  if (t < 22) {
+    const a = eo(seg(t, .3, .9)); g.save(); g.globalAlpha = a; g.fillStyle = 'rgba(10,8,12,.72)'; g.beginPath(); g.roundRect(40, 70, 500, 126, 28); g.fill(); g.textAlign = 'left';
+    if (t < 5.8) { g.font = `800 24px ${FONT}`; g.fillStyle = '#ff6a5e'; g.fillText('БАЛАНС', 70, 114); g.font = `900 52px ${FONT}`; g.fillStyle = '#ff4d4d'; g.fillText('−40 000 ₽', 70, 172); }
+    else { const n = Math.min(100, Math.floor(6 + (t - 5.8) * 5.8)); g.font = `800 24px ${FONT}`; g.fillStyle = '#ffb44a'; g.fillText('ПРОВЕРЕНО ВЕЩЕЙ', 70, 114);
+      g.font = `900 52px ${FONT}`; g.fillStyle = '#fff'; g.fillText(`${n} / 100`, 70, 172); g.fillStyle = 'rgba(255,255,255,.18)'; g.fillRect(300, 150, 210, 10); g.fillStyle = '#5ee08a'; g.fillRect(300, 150, 210 * n / 100, 10); }
+    g.restore();
   }
 }
 
@@ -205,18 +200,19 @@ function macro(t, kind) {
   g.save(); g.translate(540, 1060);
   if (kind === 1) { // штамп ✓ OK
     const p = eo(seg(t, 4.1, 4.5)); g.globalAlpha = p; g.rotate(-.18); const sc = lerp(2, 1, p); g.scale(sc, sc);
-    g.strokeStyle = '#4de08a'; g.lineWidth = 18; g.beginPath(); g.roundRect(-200, 240, 400, 170, 24); g.stroke();
-    g.fillStyle = '#4de08a'; g.font = `900 110px ${FONT}`; g.textAlign = 'center'; g.fillText('✓ ОК', 0, 365);
+    g.strokeStyle = '#4de08a'; g.lineWidth = 16; g.beginPath(); g.roundRect(-270, 250, 540, 150, 24); g.stroke();
+    g.fillStyle = '#4de08a'; g.font = `900 72px ${FONT}`; g.textAlign = 'center'; g.fillText('✓ ОРИГИНАЛ', 0, 352);
   } else { // замеры
     g.strokeStyle = 'rgba(94,224,138,.9)'; g.lineWidth = 5; g.setLineDash([16, 12]);
     const p = eo(seg(t, 14.2, 15)); g.beginPath(); g.moveTo(-260, -250); g.lineTo(-260 + 520 * p, -250); g.stroke(); g.setLineDash([]);
     g.font = `800 34px ${FONT}`; g.fillStyle = '#5ee08a'; g.textAlign = 'center';
-    [['ШВЫ  ✓', 14.2, -330], ['ТКАНЬ 320 Г  ✓', 15.5, -280], ['БРАК 0 / 100  ✓', 16.6, -230]].forEach(([s, t0, y], i) => {
+    [['БИРКА  ✓', 14.4, -330], ['ПОДЛИННОСТЬ  ✓', 15.2, -280], ['СОСТОЯНИЕ  ✓', 16.4, -230]].forEach(([s, t0, y], i) => {
       const q = eo(seg(t, t0, t0 + .3)); g.globalAlpha = q; g.fillStyle = 'rgba(8,16,10,.8)'; g.beginPath(); g.roundRect(-250, 330 + i * 78, 500, 62, 16); g.fill();
       g.fillStyle = '#5ee08a'; g.fillText(s, 0, 372 + i * 78);
     });
   }
   g.restore();
+  if (kind === 1) { const q = eo(seg(t, 3.3, 3.8)); g.save(); g.globalAlpha = q; g.translate(540 + 300, 980); g.rotate(.22); g.fillStyle = '#f6edd2'; g.beginPath(); g.roundRect(-150, -60, 300, 120, 12); g.fill(); g.fillStyle = '#6b5a3a'; g.font = `900 40px ${FONT}`; g.textAlign = 'center'; g.fillText('куплено 300 ₽', 0, -12); g.fillStyle = '#2a8a4a'; g.fillText('продам 3 500 ₽', 0, 38); g.restore(); }
   if (kind === 1) { // руки сверху
     g.fillStyle = TIM.skin; const hy = 560 + Math.sin(t * 5) * 14; [[-1], [1]].forEach(([sd]) => { g.beginPath(); g.ellipse(540 + sd * 260, hy, 70, 110, sd * .5, 0, 7); g.fill(); });
   }
@@ -236,7 +232,7 @@ function truck(t) {
   g.fillStyle = '#f4f1ea'; g.beginPath(); g.roundRect(0, -330, 560, 330, 24); g.fill(); g.fillStyle = '#dcd6c8'; g.fillRect(0, -90, 560, 90);
   g.fillStyle = '#f4f1ea'; g.beginPath(); g.roundRect(560, -240, 190, 240, [10, 60, 10, 10]); g.fill();
   g.fillStyle = '#2b3a52'; g.beginPath(); g.roundRect(590, -215, 130, 100, [8, 46, 4, 4]); g.fill();
-  g.fillStyle = '#ffb44a'; g.beginPath(); g.roundRect(110, -270, 340, 120, 16); g.fill(); g.fillStyle = '#2a1608'; g.font = `900 78px ${FONT}`; g.textAlign = 'center'; g.fillText('ОДЕЖДА', 280, -190); g.font = `800 34px ${FONT}`; g.fillText('ТИМ · СВОЙ ПОШИВ', 280, -150);
+  g.fillStyle = '#ffb44a'; g.beginPath(); g.roundRect(110, -270, 340, 120, 16); g.fill(); g.fillStyle = '#2a1608'; g.font = `900 78px ${FONT}`; g.textAlign = 'center'; g.fillText('ОДЕЖДА', 280, -190); g.font = `800 34px ${FONT}`; g.fillText('ТИМ · РЕСЕЙЛ', 280, -150);
   [100, 640].forEach(wx => { g.fillStyle = '#111'; g.beginPath(); g.arc(wx, 0, 56, 0, 7); g.fill(); g.save(); g.translate(wx, 0); g.rotate(k * 12); g.fillStyle = '#cfcfd8'; g.beginPath(); g.arc(0, 0, 30, 0, 7); g.fill(); g.fillStyle = '#555'; for (let i = 0; i < 5; i++) { g.rotate(1.2566); g.fillRect(8, -4, 20, 8); } g.restore(); });
   g.fillStyle = 'rgba(255,230,150,.45)'; g.beginPath(); g.moveTo(750, -60); g.lineTo(1250, -150); g.lineTo(1250, 20); g.fill();
   g.restore();
@@ -258,15 +254,15 @@ function warehouse(t) {
   for (let i = 0; i < 9; i++) { const x = ((i * 180 + k * 260) % 1620) - 270; box(x, 1270, 130, 82, i % 2 ? '#b98a55' : '#c89a62'); }
   // персонажи
   const wlk = k < 2.2, x1 = lerp(-200, 330, eo(seg(k, 0, 2.2))), x2 = lerp(1300, 760, eo(seg(k, 0, 2.2)));
-  const ga = 2.2 + k * 0, gestA = t > 26.4 && t < 29.4;
-  const a = { ...ART, s: 1.55, x: x1, floor: 1700, t, walk: wlk, look: .5, expr: 'smile', mouth: speaking('artem', t), armR: gestA ? [1.2 + Math.sin(t * 3) * .2, 1.0] : [.2, .1], armL: gestA ? [-1.2, -1.0] : [-.25, -.1] };
+  const ga = 2.2 + k * 0, gestA = t > 26.4 && t < 29.4; const dadExpr = t < 27 ? 'worried' : 'smile';
+  const a = { ...DAD, s: 1.55, x: x1, floor: 1700, t, walk: wlk, look: .5, expr: dadExpr, mouth: speaking('father', t), armR: gestA ? [1.2 + Math.sin(t * 3) * .2, 1.0] : [.2, .1], armL: gestA ? [-1.2, -1.0] : [-.25, -.1] };
   const tm = { ...TIM, s: 1.55, x: x2, floor: 1700, t, walk: wlk, look: -.5, expr: 'smile', armL: [-.2, -.05], armR: [.2, .05] };
   person(a); person(tm);
   // HUD
-  const ap = eo(seg(t, 29.5, 34.5)), cnt = lerp(214, 12480, ap);
+  const ap = eo(seg(t, 29.5, 34.5)), cnt = lerp(40, 1240, ap);
   const hudA = eo(seg(t, 28.8, 29.4)); g.save(); g.globalAlpha = hudA;
   g.fillStyle = 'rgba(8,12,20,.8)'; g.beginPath(); g.roundRect(60, 80, 960, 300, 30); g.fill(); g.strokeStyle = 'rgba(94,224,138,.6)'; g.lineWidth = 3; g.stroke();
-  g.textAlign = 'left'; g.font = `800 26px ${FONT}`; g.fillStyle = '#9fb0c8'; g.fillText('ЗАКАЗОВ ЗА ДЕНЬ', 100, 130);
+  g.textAlign = 'left'; g.font = `800 26px ${FONT}`; g.fillStyle = '#9fb0c8'; g.fillText('ЗАКАЗОВ ЗА МЕСЯЦ', 100, 130);
   g.font = `900 120px ${FONT}`; g.fillStyle = '#5ee08a'; g.fillText(fmt(cnt), 100, 250);
   g.font = `800 26px ${FONT}`; g.fillStyle = '#9fb0c8'; g.fillText('РЕЙТИНГ', 640, 130); g.fillText('ВОЗВРАТЫ', 640, 260);
   g.font = `900 64px ${FONT}`; g.fillStyle = t > 32.5 ? '#ffd24a' : 'rgba(255,255,255,.2)'; g.fillText('4.9 ★', 640, 205);
@@ -283,7 +279,7 @@ function garage(t) {
   g.save(); g.globalAlpha = ap0;
   const ng = g.createRadialGradient(760, 520, 0, 760, 520, 420); ng.addColorStop(0, 'rgba(255,170,60,.45)'); ng.addColorStop(1, 'rgba(255,170,60,0)'); g.fillStyle = ng; g.fillRect(300, 150, 900, 760);
   g.font = `900 190px ${FONT}`; g.textAlign = 'center'; g.shadowColor = '#ffa23a'; g.shadowBlur = 40 + 10 * Math.sin(t * 6); g.fillStyle = '#ffd9a0'; g.fillText('ТИМ', 760, 560); g.shadowBlur = 0;
-  g.font = `800 36px ${FONT}`; g.fillStyle = '#ffb44a'; g.fillText('СВОЙ ПОШИВ', 760, 620);
+  g.font = `800 36px ${FONT}`; g.fillStyle = '#ffb44a'; g.fillText('РЕСЕЙЛ ОДЕЖДЫ', 760, 620);
   g.strokeStyle = '#555c68'; g.lineWidth = 10; g.beginPath(); g.moveTo(470, 1130); g.lineTo(1040, 1130); g.moveTo(480, 1130); g.lineTo(480, 1560); g.moveTo(1030, 1130); g.lineTo(1030, 1560); g.stroke();
   for (let i = 0; i < 7; i++) { const x = 520 + i * 78; g.strokeStyle = '#9aa3b0'; g.lineWidth = 4; g.beginPath(); g.moveTo(x, 1130); g.lineTo(x, 1148); g.stroke(); hoodie(x, 1290, .5, t, { color: ['#6d7f9a', '#a05a4a', '#4f7a62', '#c8a24a', '#7a5a9a', '#3d4a66', '#c86a4a'][i] }); }
   g.strokeStyle = '#3a414d'; g.lineWidth = 10; g.beginPath(); g.moveTo(800, 1560); g.lineTo(800, 1700); g.stroke(); g.fillStyle = '#2a303a'; g.beginPath(); g.ellipse(800, 1706, 90, 18, 0, 0, 7); g.fill();
@@ -291,7 +287,7 @@ function garage(t) {
   g.restore();
   // персонажи слева
   const hand = ease(seg(t, 36.8, 37.8));
-  const a = { ...ART, s: 1.55, x: 130, floor: 1700, t, look: .6, expr: 'smile', mouth: speaking('artem', t), armR: [lerp(.2, 1.25, hand), lerp(.1, 1.1, hand)], armL: [-.25, -.1] };
+  const a = { ...DAD, s: 1.55, x: 130, floor: 1700, t, look: .6, expr: 'smile', mouth: speaking('father', t), armR: [lerp(.2, 1.25, hand), lerp(.1, 1.1, hand)], armL: [-.25, -.1] };
   const tm = { ...TIM, s: 1.55, x: 340, floor: 1700, t, look: -.4, expr: t > 37.4 ? 'surprised' : 'smile', mouth: speaking('timur', t), armL: [-.2 + hand * -.5, -.05 + hand * -.6], armR: [.2, .05] };
   const ap = person(a); person(tm);
   if (hand > .05) { // ключи
@@ -318,8 +314,8 @@ function endcard(t) {
   const e = i => eo(seg(t, 41.2 + i * .35, 41.8 + i * .35));
   g.textAlign = 'center';
   g.save(); g.globalAlpha = e(0); g.translate(0, (1 - e(0)) * 40); g.font = `900 130px ${FONT}`; const gr = g.createLinearGradient(100, 0, 980, 0); gr.addColorStop(0, '#ffd24a'); gr.addColorStop(1, '#ff8a3a');
-  g.shadowColor = '#ff9a3a'; g.shadowBlur = 36; g.fillStyle = gr; g.fillText('КАЧЕСТВО', 540, 520); g.restore();
-  [['ТОВАР', '#ffb44a'], ['ДОВЕРИЕ', '#5ee08a'], ['МАСШТАБ', '#7aa8ff']].forEach(([s, c], i) => {
+  g.shadowColor = '#ff9a3a'; g.shadowBlur = 36; g.fillStyle = gr; g.fillText('ДОВЕРИЕ', 540, 520); g.restore();
+  [['ПРОВЕРКА', '#ffb44a'], ['ОТЗЫВЫ', '#5ee08a'], ['МАСШТАБ', '#7aa8ff']].forEach(([s, c], i) => {
     const a = e(1 + i), x = 190 + i * 350, y = 700; g.save(); g.globalAlpha = a; g.translate(0, (1 - a) * 30);
     g.fillStyle = 'rgba(255,255,255,.07)'; g.beginPath(); g.roundRect(x - 150, y - 80, 300, 160, 30); g.fill(); g.strokeStyle = c; g.lineWidth = 4; g.stroke();
     g.font = `900 40px ${FONT}`; g.fillStyle = c; g.fillText(s, x, y + 14);
