@@ -1,0 +1,2 @@
+{ "name": "duel-video", "private": true, "type": "module",
+  "scripts": { "start": "node server.mjs", "voice": "python3 voiceover.py", "render": "node render.mjs", "frames": "node render.mjs --frames" } }
