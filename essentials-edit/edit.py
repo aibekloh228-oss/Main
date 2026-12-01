@@ -2,7 +2,8 @@
 """Замена кадров с кофтой в готовом ролике (POV: открыл свой шоп).
 Берёт ролик-образец (--hero) и ваше видео кофты (--mine). Меняет ТОЛЬКО кадры с кофтой (0–5,73 с, 4 плана):
 тот же ритм склеек, та же рамка 576×648 по центру, та же подпись, та же вспышка в белый (линейно 4,93→5,73 с).
-Остальное (фильм, подпись, заставка) и ВЕСЬ звук берутся из образца без изменений.
+Из образца убирается чужая атрибуция: водяной знак «TikTok @rels.astana» (правый нижний угол на чёрной полосе под фильмом — delogo)
+и заставка TikTok с вписанным ником (всё после 12,3 с вместе с её звуковым сигналом). Фильм, его подпись и звук фильма остаются как в образце.
 Запуск: python3 -I edit.py --hero hero.mp4 --mine mine.mp4 --out out/essentials.mp4
 """
 import argparse, os, subprocess, tempfile
@@ -15,6 +16,8 @@ BOX_Y, BOX_H = 188, 648                      # зона картинки в об
 CUTS = [23, 58, 37, 55]                       # кадров на план: 0,77 / 1,93 / 1,23 / 1,83 с — как в образце (склейки на 0,77; 2,70; 3,93 с, пик вспышки 5,73 с)
 SRC = [(3.4, 0), (5.0, 0), (7.5, 0), (8.73, 0)]  # откуда брать в вашем видео (сек) — без его собственной подписи (она до ~3 с)
 N_SEG = sum(CUTS)                             # 173 кадра: 0…кадр 172 (пик белой вспышки); дальше — оригинал
+WM_BOX = (459, 768, 116, 104)                 # x,y,w,h водяного знака (занимает x 467–568, y 776–863; фон под ним — чёрная полоса)
+N_END = 369                                   # 12,3 с: дальше заставка TikTok с ником и её джингл — обрезаем
 FADE_START, FADE_LEN = 148 / FPS, 24 / FPS    # вспышка в белый как в образце: линейно с кадра 148 до 172
 
 def run(cmd): 
@@ -50,9 +53,9 @@ run(['ffmpeg', '-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', lst, '-i
 
 # --- остальное из образца с кадра 118 + весь оригинальный звук
 rest = os.path.join(tmp, 'rest.mp4')
-run(['ffmpeg', '-v', 'error', '-y', '-i', a.hero, '-an', '-vf', f'select=gte(n\\,{N_SEG}),setpts=PTS-STARTPTS,fps={FPS},format=yuv420p',
+run(['ffmpeg', '-v', 'error', '-y', '-i', a.hero, '-an', '-vf', f'select=between(n\\,{N_SEG}\\,{N_END - 1}),setpts=PTS-STARTPTS,delogo=x={WM_BOX[0]}:y={WM_BOX[1]}:w={WM_BOX[2]}:h={WM_BOX[3]},fps={FPS},format=yuv420p',
      '-c:v', 'libx264', '-crf', '14', '-preset', 'slow', rest])
 lst2 = os.path.join(tmp, 'l2.txt'); open(lst2, 'w').write(f"file '{seg}'\nfile '{rest}'\n")
 run(['ffmpeg', '-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', lst2, '-i', a.hero, '-map', '0:v', '-map', '1:a', '-c:v', 'libx264', '-crf', '16', '-preset', 'slow',
-     '-pix_fmt', 'yuv420p', '-c:a', 'copy', '-movflags', '+faststart', a.out])
+     '-pix_fmt', 'yuv420p', '-af', f'atrim=0:{N_END / FPS:.4f},afade=t=out:st={N_END / FPS - 0.1:.4f}:d=0.1', '-c:a', 'aac', '-b:a', '192k', '-shortest', '-movflags', '+faststart', a.out])
 print('Готово:', a.out)
