@@ -1,0 +1,29 @@
+<!doctype html><html><body style="margin:0;background:#000"><canvas id="c"></canvas><script>
+const c=document.getElementById('c'),g=c.getContext('2d');
+const F='Inter, "Inter Display", sans-serif';
+function sky(w,h){const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#241a4a');gr.addColorStop(.55,'#8a4f86');gr.addColorStop(.85,'#e8956b');gr.addColorStop(1,'#f7cf98');g.fillStyle=gr;g.fillRect(0,0,w,h);}
+function glow(x,y,r,col,a){const rg=g.createRadialGradient(x,y,0,x,y,r);rg.addColorStop(0,col);rg.addColorStop(1,'transparent');g.globalAlpha=a;g.fillStyle=rg;g.fillRect(x-r,y-r,2*r,2*r);g.globalAlpha=1;}
+function rnd(n){const s=Math.sin(n*127.1+311.7)*43758.5453;return s-Math.floor(s)}
+function skyline(w,base,minH,maxH,seed,col){let x=0,i=0;while(x<w){const bw=60+rnd(seed+i)*110,bh=minH+rnd(seed+i+50)**1.4*(maxH-minH);g.fillStyle=col;g.fillRect(x,base-bh,bw,bh+4);
+ for(let wy=base-bh+14;wy<base-14;wy+=26)for(let wx=x+10;wx<x+bw-14;wx+=22){if(rnd(seed+wx*3+wy)<.35){g.fillStyle='rgba(255,213,154,.8)';g.fillRect(wx,wy,8,12);}}x+=bw+4;i++;}}
+function figure(x,y,s,rot){g.save();g.translate(x,y);g.scale(s,s);g.lineCap='round';g.strokeStyle='#0b0710';g.fillStyle='#0b0710';g.lineWidth=14;
+ g.beginPath();g.arc(0,-208,26,0,7);g.fill();g.beginPath();g.moveTo(0,-174);g.lineTo(0,-100);g.stroke();
+ g.strokeStyle='#d64a33';g.lineWidth=30;g.beginPath();g.moveTo(0,-170);g.lineTo(0,-105);g.stroke();
+ g.strokeStyle='#0b0710';g.lineWidth=13;g.beginPath();g.moveTo(0,-100);g.lineTo(-10,-50);g.lineTo(-12,0);g.moveTo(0,-100);g.lineTo(14,-50);g.lineTo(26,0);g.stroke();
+ g.beginPath();g.moveTo(0,-165);g.lineTo(-24,-120);g.moveTo(0,-165);g.lineTo(26,-120);g.stroke();g.restore();}
+window.avatar=()=>{c.width=c.height=800;sky(800,800);glow(400,520,380,'#ffc68a',.45);skyline(800,800,120,300,5,'#2a1c3a');
+ g.fillStyle='#d64a33';g.beginPath();g.ellipse(400,760,300,190,0,Math.PI,2*Math.PI);g.fill();
+ g.fillStyle='#ffc68a';g.beginPath();g.arc(400,420,262,0,7);g.fill();
+ g.fillStyle='#0b0710';g.beginPath();g.arc(388,424,252,0,7);g.fill();
+ for(const x of[300,470]){g.strokeStyle='#fff';g.lineWidth=18;g.beginPath();g.arc(x,400,46,0,7);g.stroke();g.fillStyle='#fff';g.beginPath();g.arc(x+8,404,20,0,7);g.fill();}
+ g.strokeStyle='#fff';g.lineWidth=16;g.lineCap='round';g.beginPath();g.moveTo(262,318);g.lineTo(336,298);g.moveTo(508,298);g.lineTo(582,318);g.stroke();
+ g.beginPath();g.ellipse(398,540,44,56,0,0,7);g.stroke();};
+window.banner=()=>{c.width=2560;c.height=1440;sky(2560,1440);glow(1280,1080,1500,'#ffc68a',.4);
+ g.fillStyle='rgba(255,255,255,.7)';for(let i=0;i<120;i++)g.fillRect(rnd(i)*2560,rnd(i+9)*620,2+rnd(i+3)*3,2+rnd(i+3)*3);
+ skyline(2560,1440,160,520,11,'#3a2a4e');skyline(2560,1440,90,330,29,'#1d1230');
+ g.fillStyle='#0b0710';g.fillRect(0,1396,2560,60);
+ figure(2210,1400,1.9);
+ g.textAlign='center';g.textBaseline='middle';g.shadowColor='rgba(0,0,0,.55)';g.shadowBlur=36;g.shadowOffsetY=8;
+ g.font='900 220px '+F;g.fillStyle='#ffd47e';g.fillText('ТЕБЯ ИЩУТ',1280,640);
+ g.shadowBlur=24;g.font='800 70px '+F;g.fillStyle='#fff1dc';g.fillText('истории, от которых не оторваться',1280,820);};
+</script></body></html>
