@@ -1,0 +1,19 @@
+<!doctype html><html><body style="margin:0;background:#000"><canvas id="c"></canvas><script>
+const c=document.getElementById('c'),g=c.getContext('2d'),F='Inter, "Inter Display", sans-serif';
+const rnd=n=>{const s=Math.sin(n*127.1+311.7)*43758.5453;return s-Math.floor(s)};
+function cross(x,y,r,col,lw,dot){g.strokeStyle=col;g.lineWidth=lw;g.lineCap='butt';g.beginPath();g.arc(x,y,r,0,7);g.stroke();
+ for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){g.beginPath();g.moveTo(x+dx*(r*0.55),y+dy*(r*0.55));g.lineTo(x+dx*(r*1.45),y+dy*(r*1.45));g.stroke();}
+ g.fillStyle=dot;g.beginPath();g.arc(x,y,r*0.2,0,7);g.fill();}
+window.avatar=()=>{c.width=c.height=800;g.fillStyle='#050505';g.fillRect(0,0,800,800);
+ const rg=g.createRadialGradient(400,400,200,400,400,420);rg.addColorStop(0,'rgba(255,255,255,.10)');rg.addColorStop(1,'transparent');g.fillStyle=rg;g.fillRect(0,0,800,800);
+ g.shadowColor='rgba(255,255,255,.55)';g.shadowBlur=60;g.fillStyle='#fff';g.fillRect(250,250,300,300);g.shadowBlur=0;
+ cross(400,400,78,'#050505',22,'#e0302a');};
+window.banner=()=>{c.width=2560;c.height=1440;g.fillStyle='#0b0b0d';g.fillRect(0,0,2560,1440);
+ const S=140;for(let y=0;y<1440/S+1;y++)for(let x=0;x<2560/S+1;x++){for(let k=0;k<2;k++){const a=.03+rnd(x*31+y*17+k*7)*.09;g.fillStyle=`rgba(255,255,255,${a})`;g.beginPath();
+  if(k==0){g.moveTo(x*S,y*S);g.lineTo(x*S+S,y*S);g.lineTo(x*S,y*S+S);}else{g.moveTo(x*S+S,y*S);g.lineTo(x*S+S,y*S+S);g.lineTo(x*S,y*S+S);}g.fill();}}
+ const rg=g.createRadialGradient(1280,720,100,1280,720,1300);rg.addColorStop(0,'rgba(0,0,0,0)');rg.addColorStop(1,'rgba(0,0,0,.75)');g.fillStyle=rg;g.fillRect(0,0,2560,1440);
+ g.save();g.translate(1280,0);g.textAlign='center';g.textBaseline='middle';g.shadowColor='rgba(0,0,0,.6)';g.shadowBlur=30;
+ g.font='900 230px '+F;g.fillStyle='#fff';g.fillText('ТЕБЯ ИЩУТ',40,670);g.shadowBlur=0;
+ g.font='700 62px '+F;g.fillStyle='#b8b8bd';g.fillText('истории, от которых не оторваться',40,840);g.restore();
+ cross(1320,470,46,'#fff',12,'#e0302a');};
+</script></body></html>
