@@ -1,0 +1,23 @@
+[
+ {"id":"s01","text":"Два флагмана. Один лишний.","kind":"hook"},
+ {"id":"s02","text":"Четыре раунда. Победитель один.","kind":"hook2"},
+ {"id":"s03","text":"Раунд один: экран.","kind":"title","title":"ЭКРАН","round":1,"hue":190},
+ {"id":"s04","text":"На солнце читается или нет? Смотри.","kind":"sun","round":1,"hue":190},
+ {"id":"s05","text":"Очко… Samsung.","kind":"verdict","round":1,"hue":190,"win":"B"},
+ {"id":"s06","text":"Раунд два: скорость и заряд.","kind":"title","title":"СКОРОСТЬ И ЗАРЯД","round":2,"hue":275},
+ {"id":"s07","text":"Тяжёлая игра и запись видео одновременно. Кто не тормозит?","kind":"speed","round":2,"hue":275},
+ {"id":"s08","text":"А к вечеру сколько заряда осталось?","kind":"battery","round":2,"hue":275},
+ {"id":"s09","text":"Очко… iPhone.","kind":"verdict","round":2,"hue":275,"win":"A"},
+ {"id":"s10","text":"Раунд три: камера. Тут очки ×2.","kind":"title","title":"КАМЕРА ×2","round":3,"hue":45,"gold":true},
+ {"id":"s11","text":"Днём почти одинаково. А вдалеке?","kind":"zoom","round":3,"hue":45},
+ {"id":"s12","text":"Ночью свет решает. Смотри на лица и небо.","kind":"night","round":3,"hue":45},
+ {"id":"s13","text":"Видео: плавность и стабилизация.","kind":"video","round":3,"hue":45},
+ {"id":"s14","text":"Очко два… iPhone за видео.","kind":"verdict","round":3,"hue":45,"win":"A","gold":true},
+ {"id":"s15","text":"Раунд четыре: фишки в быту.","kind":"title","title":"ФИШКИ","round":4,"hue":330},
+ {"id":"s16","text":"Samsung любит кнопки и стилус.","kind":"pen","round":4,"hue":330},
+ {"id":"s17","text":"А iPhone держит всё вместе: часы, наушники, Мак.","kind":"eco","round":4,"hue":330},
+ {"id":"s18","text":"Очко… Samsung.","kind":"verdict","round":4,"hue":330,"win":"B"},
+ {"id":"s19","text":"Нужны видео и Эппл-связка? Бери iPhone.","kind":"pickA"},
+ {"id":"s20","text":"Нужны зум и свобода? Samsung.","kind":"pickB"},
+ {"id":"s21","text":"Кто победил на самом деле? Решаешь ты. Пиши в комментариях.","kind":"end"}
+]

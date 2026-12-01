@@ -1,0 +1,5 @@
+silent.mp4
+*.wav
+test/
+render.log
+durs.txt
