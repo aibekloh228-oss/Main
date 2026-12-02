@@ -1,0 +1,23 @@
+{
+ "title": "Тебя ищут 8 миллиардов. Часть 2 (Shorts)",
+ "aspect": "9:16",
+ "resolution": "1080p",
+ "fps": 24,
+ "style": "dusk",
+ "voiceover": "input/voiceover.wav",
+ "script": "input/script.txt",
+ "duration": 49.89,
+ "captions": true,
+ "bars": null,
+ "fadeIn": 0.4,
+ "fadeOut": 1.0,
+ "music": {
+  "enabled": true,
+  "gainDb": -17
+ },
+ "sfx": {
+  "enabled": true,
+  "gainDb": -6
+ },
+ "loudness": -14
+}
