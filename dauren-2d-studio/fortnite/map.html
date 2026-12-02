@@ -1,0 +1,33 @@
+<!doctype html><html><body style="margin:0"><canvas id="c" width="1600" height="1600"></canvas><script>
+const g=document.getElementById('c').getContext('2d'),F='Inter, sans-serif';
+const rnd=n=>{const s=Math.sin(n*127.1+311.7)*43758.5453;return s-Math.floor(s)};
+g.fillStyle='#1f6f9a';g.fillRect(0,0,1600,1600);
+for(let i=0;i<60;i++){g.fillStyle=`rgba(255,255,255,${0.03+rnd(i)*0.05})`;g.beginPath();g.ellipse(rnd(i+1)*1600,rnd(i+2)*1600,80+rnd(i+3)*160,10+rnd(i+4)*20,0,0,7);g.fill();}
+function blob(cx,cy,r,seed,amp){g.beginPath();for(let a=0;a<=360;a+=4){const t=a*Math.PI/180,k=1+amp*(Math.sin(t*3+seed)*0.5+Math.sin(t*5+seed*2)*0.3+Math.sin(t*9+seed*3)*0.2);const x=cx+Math.cos(t)*r*k,y=cy+Math.sin(t)*r*k;a?g.lineTo(x,y):g.moveTo(x,y);}g.closePath();}
+blob(800,800,640,1.2,0.14);g.fillStyle='#e8d8a0';g.fill();            // пляж
+blob(800,800,600,1.2,0.14);g.fillStyle='#5aa650';g.fill();            // трава
+function zone(x,y,rx,ry,col,rot=0){g.save();g.translate(x,y);g.rotate(rot);g.beginPath();g.ellipse(0,0,rx,ry,0,0,7);g.fillStyle=col;g.fill();g.restore();}
+zone(520,560,210,170,'#2f7a3c',0.3);zone(560,620,150,120,'#256a34');                 // лес
+zone(1150,520,200,160,'#8a8f98',-0.2);zone(1180,500,110,90,'#a9aeb7');               // горы
+zone(1100,1090,200,140,'#3b8fc4',0.2);                                              // озеро
+zone(780,800,190,170,'#b9b3a6');                                                    // город
+zone(470,1130,170,120,'#7a6f66',-0.3);                                              // завод
+zone(1230,860,110,80,'#9bb96a');                                                    // ферма
+g.fillStyle='#caa86a';g.fillRect(740,1340,240,70);                                   // порт-пирс
+g.strokeStyle='#6c665c';g.lineWidth=14;g.lineCap='round';
+const roads=[[[780,800],[560,600],[520,520]],[[780,800],[1150,520]],[[780,800],[1100,1090]],[[780,800],[470,1130]],[[780,800],[860,1340]],[[780,800],[1230,860]]];
+roads.forEach(r=>{g.beginPath();r.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.stroke();});
+g.strokeStyle='rgba(255,255,255,.55)';g.lineWidth=3;g.setLineDash([16,14]);roads.forEach(r=>{g.beginPath();r.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.stroke();});g.setLineDash([]);
+// здания города
+for(let i=0;i<26;i++){const x=690+rnd(i+9)*180,y=720+rnd(i+19)*160;g.fillStyle=['#d9d2c4','#c8c0b0','#b4aa98'][i%3];g.fillRect(x,y,26+rnd(i)*26,22+rnd(i+4)*22);}
+// деревья
+for(let i=0;i<70;i++){const x=380+rnd(i+31)*340,y=430+rnd(i+41)*320;g.fillStyle='#1d5a2c';g.beginPath();g.arc(x,y,12+rnd(i)*8,0,7);g.fill();}
+function label(t,x,y,sub,col='#fff'){g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';g.lineWidth=8;g.strokeStyle='rgba(0,0,0,.65)';g.font='800 44px '+F;g.strokeText(t,x,y);g.fillStyle=col;g.fillText(t,x,y);
+ if(sub){g.font='600 26px '+F;g.lineWidth=6;g.strokeText(sub,x,y+36);g.fillStyle='#e8e8e8';g.fillText(sub,x,y+36);}}
+label('ГОРОД',780,800,'центр · много лута');label('ЛЕС',520,560,'укрытия');label('СКАЛЫ',1150,520,'вышка обзора');label('ОЗЕРО',1100,1090,'лодки');label('ЗАВОД',470,1130,'ловушки');label('ФЕРМА',1230,860,'сеновалы');label('ПОРТ',860,1375,'старт охотников');
+function marker(x,y,txt,col){g.beginPath();g.arc(x,y,34,0,7);g.fillStyle=col;g.fill();g.lineWidth=6;g.strokeStyle='#fff';g.stroke();g.fillStyle='#fff';g.font='900 36px '+F;g.textAlign='center';g.textBaseline='middle';g.fillText(txt,x,y+2);}
+marker(520,300,'Б','#e0302a');marker(860,1300,'О','#2a6fe0');marker(1150,380,'B','#f2c21a');
+g.fillStyle='rgba(0,0,0,.6)';g.fillRect(40,40,520,250);g.fillStyle='#fff';g.textAlign='left';g.font='900 46px '+F;g.fillText('ТЕБЯ ИЩУТ · остров',64,86);
+g.font='600 30px '+F;g.fillText('Б — старт беглеца (север)',64,140);g.fillText('О — старт охотников (порт)',64,186);g.fillText('B — вышка / радар (скалы)',64,232);
+g.strokeStyle='#fff';g.lineWidth=6;g.beginPath();g.moveTo(1500,150);g.lineTo(1500,60);g.moveTo(1500,60);g.lineTo(1480,90);g.moveTo(1500,60);g.lineTo(1520,90);g.stroke();g.fillStyle='#fff';g.font='900 34px '+F;g.fillText('С',1486,185);
+</script></body></html>
