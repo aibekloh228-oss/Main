@@ -1,0 +1,14 @@
+[Script Info]
+ScriptType: v4.00+
+PlayResX: 1080
+PlayResY: 1920
+[V4+ Styles]
+Format: Name,Fontname,Fontsize,PrimaryColour,SecondaryColour,OutlineColour,BackColour,Bold,Italic,Underline,StrikeOut,ScaleX,ScaleY,Spacing,Angle,BorderStyle,Outline,Shadow,Alignment,MarginL,MarginR,MarginV,Encoding
+Style: Default,Inter,64,&H00FFFFFF,&H0000E6FF,&H00101010,&H80000000,-1,0,0,0,100,100,0,0,1,7,2,2,60,60,300,1
+[Events]
+Format: Layer,Start,End,Style,Name,Effect,Text
+Dialogue: 0,0:00:07.79,0:00:11.21,Default,,,{\fad(150,150)}And when I'm back in {\c&H0000E6FF&}Chicago
+Dialogue: 0,0:00:12.15,0:00:14.11,Default,,,{\fad(100,150)}I {\c&H0000E6FF&}feel{\c&HFFFFFF&} it
+Dialogue: 0,0:00:14.11,0:00:17.39,Default,,,{\fad(150,150)}Another version of me
+Dialogue: 0,0:00:17.39,0:00:19.77,Default,,,{\fad(100,150)}I was in it
+Dialogue: 0,0:00:19.77,0:00:21.9,Default,,,{\fad(150,300)}I wake up back to the{\N}end of the beginning
