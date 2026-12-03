@@ -19,14 +19,18 @@ sfx=np.zeros(N)
 t=tt(DUR)
 w=lp(nz(DUR),380)*1.6+bp(nz(DUR),500,1400)*.35
 lfo=.55+.45*np.sin(2*np.pi*.09*t+1.2)*np.sin(2*np.pi*.031*t+.3)
-lvl=np.interp(t,[0,4,6.3,7,11,13,13.2,16,16.5,19,20.5,22],[.10,.12,.2,.05,.1,.05,.03,.04,.18,.22,.16,.05])
+b=EV['b'];lvl=np.interp(t,[0,b[1],6.3,7,b[3],b[4],b[4]+.2,b[5],b[5]+.5,b[6],20.5,22],[.10,.12,.2,.05,.1,.05,.03,.04,.18,.22,.16,.05])
 sfx+=w*lfo*lvl*3.2
 # приглушение «под водой» перед сценой 3: добавим низкую тревожную гудящую подложку
 def accent(d=1.1):
     n=int(d*SR); x=np.sin(2*np.pi*55*tt(d))*.6+np.sin(2*np.pi*82.5*tt(d)+1)*.35
     x*=np.linspace(0,1,n)**1.5*np.exp(-np.linspace(0,1.6,n)); x+=lp(nz(d),700)*np.linspace(0,.5,n); 
     sting=np.sin(2*np.pi*880*tt(d))*np.exp(-tt(d)*5)*.15; return x*.9+sting
-put(sfx,accent(),EV['s2_accent'],.9)
+def riser(d):
+    n=int(d*SR);t_=np.linspace(0,1,n);f=np.linspace(70,520,n)*(1+.2*t_);ph=2*np.pi*np.cumsum(f)/SR
+    x=np.sin(ph)*t_**1.6*.5+hp(nz(d),1200)*t_**2.2*.55+lp(nz(d),400)*t_*.4
+    return x
+put(sfx,riser(EV['whip1']-EV['s2_riser']),EV['s2_riser'],.8)
 
 # ---- хруст шагов
 def crunch(a=1.0,L=.11):
@@ -83,8 +87,8 @@ def flip():
     click=hp(nz(.012),3500)*np.exp(-tt(.012)*500); paper=bp(nz(.09),900,4200)*np.exp(-tt(.09)*35)*.8
     x=np.zeros(int(.12*SR)); x[:len(click)]+=click*1.5; x[int(.008*SR):int(.008*SR)+len(paper)]+=paper; return x
 for k in range(EV['nflip']): put(sfx,flip(),EV['flip0']+k*EV['flip_dt'],.9)
-t5=np.arange(int(3*SR))/SR; put(sfx,np.sin(2*np.pi*50*t5)*.03+lp(nz(3),160)*.05,13.0,1)           # тихий комнатный низ
-put(sfx,np.abs(np.sin(2*np.pi*1.5*t5))**30*lp(nz(3),600)*.06,13.0,1)                              # тиканье
+t5=np.arange(int(3*SR))/SR; put(sfx,np.sin(2*np.pi*50*t5)*.03+lp(nz(3),160)*.05,EV['b'][4],1)           # тихий комнатный низ
+put(sfx,np.abs(np.sin(2*np.pi*1.5*t5))**30*lp(nz(3),600)*.06,EV['b'][4],1)                              # тиканье
 
 # ---- вздох героя
 def sigh(d=1.0):
