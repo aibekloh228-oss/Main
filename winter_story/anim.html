@@ -135,9 +135,9 @@ function hairFrontT(O){
     g.fillStyle='rgba(0,0,0,.14)';g.beginPath();g.moveTo(0,-186);g.bezierCurveTo(34,-186,98,-150,88,-50);g.lineTo(18,-54);g.closePath();g.fill();
     g.fillStyle=O.hatCuff;rr(-96,-78,192,40,16);g.fill();g.stroke();g.strokeStyle='rgba(0,0,0,.25)';g.lineWidth=3.5;for(let k=-80;k<=80;k+=16){g.beginPath();g.moveTo(k,-74);g.lineTo(k,-42);g.stroke();}
   }else if(O.long){
-    g.beginPath();g.moveTo(-90,-22);g.bezierCurveTo(-110,-112,-26,-134,0,-122);g.bezierCurveTo(26,-134,110,-112,90,-22);g.bezierCurveTo(78,-56,50,-80,4,-84);g.bezierCurveTo(-50,-80,-78,-56,-90,-22);g.closePath();g.fill();g.stroke();
+    g.beginPath();g.moveTo(-90,-22);g.bezierCurveTo(-110,-112,-26,-134,0,-122);g.bezierCurveTo(26,-134,110,-112,90,-22);g.bezierCurveTo(84,-30,60,-30,26,-48);g.bezierCurveTo(-4,-70,-46,-60,-72,-34);g.bezierCurveTo(-80,-30,-86,-26,-90,-22);g.closePath();g.fill();g.stroke();
     for(const sx of[-1,1]){g.beginPath();g.moveTo(sx*86,-26);g.bezierCurveTo(sx*104,40,sx*100,(O.hl||270)-120,sx*92,(O.hl||270)-20);g.quadraticCurveTo(sx*80,(O.hl||270)-4,sx*64,(O.hl||270)-24);g.bezierCurveTo(sx*74,(O.hl||270)-120,sx*72,40,sx*62,-14);g.closePath();g.fill();g.stroke();}
-    strandsT(O,[[-56,-112,-70,-80,-66,-44],[40,-116,66,-84,70,-44],[-88,0,-96,60,-86,(O.hl||270)-50],[88,0,96,60,86,(O.hl||270)-50]]);
+    strandsT(O,[[-50,-116,-68,-90,-62,-52],[44,-118,70,-86,72,-40],[0,-112,10,-84,22,-54],[-88,0,-96,60,-86,(O.hl||270)-50],[88,0,96,60,86,(O.hl||270)-50]]);
   }else{
     g.beginPath();g.moveTo(-94,-10);g.bezierCurveTo(-120,-116,-46,-156,10,-148);g.bezierCurveTo(88,-142,124,-72,96,-8);g.bezierCurveTo(90,-44,70,-66,50,-74);g.bezierCurveTo(48,-40,38,-22,22,-10);g.bezierCurveTo(14,-46,6,-70,0,-90);g.bezierCurveTo(-6,-60,-24,-34,-52,-22);g.bezierCurveTo(-66,-34,-84,-30,-94,-10);g.closePath();g.fill();g.stroke();
     for(const sx of[-1,1]){g.beginPath();g.moveTo(sx*92,-24);g.bezierCurveTo(sx*116,14,sx*108,56,sx*92,88);g.bezierCurveTo(sx*86,60,sx*84,22,sx*78,-14);g.closePath();g.fill();g.stroke();}
