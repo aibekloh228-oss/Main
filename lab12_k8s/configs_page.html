@@ -1,0 +1,363 @@
+<title>Cisco ЛР 12</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* Layout: одна колонка, вкладки-чипы сверху, под ними блоки кода с кнопкой «Копировать». */
+:root{
+  --bg:#f4f6f8; --surface:#ffffff; --fg:#14202c; --mute:#5b6b7a; --line:#dde3e9;
+  --accent:#0b6bcb; --accent-fg:#ffffff; --code-bg:#eef2f6; --ok:#12805c;
+  --font:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  --mono:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0e1319; --surface:#151c24; --fg:#e8eef4; --mute:#93a3b3; --line:#27313c;
+  --accent:#5aa9ff; --accent-fg:#06121f; --code-bg:#0b1016; --ok:#4fd1a1; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0e1319; --surface:#151c24; --fg:#e8eef4; --mute:#93a3b3; --line:#27313c;
+  --accent:#5aa9ff; --accent-fg:#06121f; --code-bg:#0b1016; --ok:#4fd1a1; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--font);font-size:15px;line-height:1.55;
+  padding-block:18px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:860px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+h1{font-size:clamp(22px,5.5vw,30px);line-height:1.15;letter-spacing:-.02em;text-wrap:balance}
+.sub{color:var(--mute);max-width:62ch}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none;position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);padding-top:6px;z-index:5}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:none;min-height:42px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--mute);font:600 14px var(--font);cursor:pointer}
+.tab[aria-selected="true"]{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+.tab:focus-visible,.copy:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.panel{display:flex;flex-direction:column;gap:14px;min-width:0}
+.panel[hidden]{display:none}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;min-width:0}
+h2{font-size:18px;letter-spacing:-.01em}
+h3{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);font-weight:600}
+p{color:var(--mute)}
+p b,li b{color:var(--fg)}
+.code-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}
+.copy{min-height:38px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--code-bg);color:var(--fg);font:600 13px var(--font);cursor:pointer}
+.copy.done{color:var(--ok);border-color:var(--ok)}
+pre{background:var(--code-bg);border-radius:10px;padding:14px;overflow-x:auto;font:400 12.5px/1.6 var(--mono);color:var(--fg);tab-size:2;margin:0}
+.tblwrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:480px;font-size:13.5px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);font-weight:600}
+td.m{font-family:var(--mono);font-size:12.5px}
+ol,ul{padding-left:20px;display:flex;flex-direction:column;gap:6px;color:var(--mute)}
+.note{border-left:3px solid var(--accent);padding:2px 0 2px 12px;color:var(--mute)}
+.theme{align-self:flex-start;min-height:36px;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--mute);font:500 13px var(--font);cursor:pointer}
+</style>
+
+<div class="wrap">
+  <div>
+    <h1>Лабораторная 12: Kubernetes в Packet Tracer</h1>
+    <p class="sub">Конфигурации устройств для вставки в CLI. Откройте вкладку, нажмите «Копировать», в Packet Tracer зайдите на вкладку CLI устройства и вставьте. Порядок: SW1, SW2, CORE1, серверы, ACL, проверки.</p>
+  </div>
+
+  <div class="tabs" role="tablist" aria-label="Устройства">
+    <button class="tab" role="tab" data-t="plan" aria-selected="true">План</button>
+    <button class="tab" role="tab" data-t="sw1" aria-selected="false">SW1</button>
+    <button class="tab" role="tab" data-t="sw2" aria-selected="false">SW2</button>
+    <button class="tab" role="tab" data-t="core" aria-selected="false">CORE1</button>
+    <button class="tab" role="tab" data-t="srv" aria-selected="false">Серверы и DNS</button>
+    <button class="tab" role="tab" data-t="acl" aria-selected="false">ACL</button>
+    <button class="tab" role="tab" data-t="chk" aria-selected="false">Проверка</button>
+  </div>
+
+  <!-- ПЛАН -->
+  <section class="panel" id="p-plan">
+    <div class="card">
+      <h2>Порты и кабели</h2>
+      <p>Между коммутаторами кабель Copper Cross-Over, к конечным устройствам Copper Straight-Through.</p>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Откуда</th><th>Куда</th><th>Режим</th><th>VLAN</th></tr></thead>
+        <tbody>
+          <tr><td class="m">CORE1 Gi0/1</td><td class="m">SW1 Gi0/1</td><td>trunk</td><td>10,20,30,40</td></tr>
+          <tr><td class="m">CORE1 Gi0/2</td><td class="m">SW2 Gi0/1</td><td>trunk</td><td>10,20,30,40</td></tr>
+          <tr><td class="m">SW1 Fa0/1</td><td>ADMIN-PC</td><td>access</td><td>10</td></tr>
+          <tr><td class="m">SW1 Fa0/2</td><td>CLIENT-PC</td><td>access</td><td>40</td></tr>
+          <tr><td class="m">SW1 Fa0/3</td><td>DNS1</td><td>access</td><td>30</td></tr>
+          <tr><td class="m">SW1 Fa0/4</td><td>INGRESS1</td><td>access</td><td>30</td></tr>
+          <tr><td class="m">SW2 Fa0/1</td><td>CP1</td><td>access</td><td>20</td></tr>
+          <tr><td class="m">SW2 Fa0/2</td><td>WORKER1</td><td>access</td><td>20</td></tr>
+          <tr><td class="m">SW2 Fa0/3</td><td>WORKER2</td><td>access</td><td>20</td></tr>
+          <tr><td class="m">SW2 Fa0/4</td><td>MONITOR1</td><td>access</td><td>20</td></tr>
+        </tbody></table></div>
+    </div>
+    <div class="card">
+      <h2>Адреса (Config → FastEthernet0, Static)</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Устройство</th><th>IP</th><th>Шлюз</th><th>DNS</th></tr></thead>
+        <tbody>
+          <tr><td>ADMIN-PC</td><td class="m">10.10.10.10</td><td class="m">10.10.10.1</td><td class="m">10.10.30.53</td></tr>
+          <tr><td>CP1</td><td class="m">10.10.20.10</td><td class="m">10.10.20.1</td><td>—</td></tr>
+          <tr><td>WORKER1</td><td class="m">10.10.20.21</td><td class="m">10.10.20.1</td><td>—</td></tr>
+          <tr><td>WORKER2</td><td class="m">10.10.20.22</td><td class="m">10.10.20.1</td><td>—</td></tr>
+          <tr><td>MONITOR1</td><td class="m">10.10.20.30</td><td class="m">10.10.20.1</td><td>—</td></tr>
+          <tr><td>INGRESS1</td><td class="m">10.10.30.10</td><td class="m">10.10.30.1</td><td>—</td></tr>
+          <tr><td>DNS1</td><td class="m">10.10.30.53</td><td class="m">10.10.30.1</td><td class="m">10.10.30.53</td></tr>
+          <tr><td>CLIENT-PC</td><td class="m">10.10.40.10</td><td class="m">10.10.40.1</td><td class="m">10.10.30.53</td></tr>
+        </tbody></table></div>
+      <p>Маска везде 255.255.255.0.</p>
+    </div>
+    <div class="card">
+      <h2>Что в каком порядке</h2>
+      <ol>
+        <li>Разместить 3560 (CORE1), два 2960 (SW1, SW2), серверы и PC, назвать как на схеме.</li>
+        <li>Соединить кабелями по таблице выше.</li>
+        <li>Вставить конфиги в SW1, SW2, CORE1.</li>
+        <li>Задать IP на устройствах, включить HTTP и DNS на серверах.</li>
+        <li>Проверить ping и сайты до ACL, затем вставить ACL и проверить заново.</li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- SW1 -->
+  <section class="panel" id="p-sw1" hidden>
+    <div class="card">
+      <div class="code-head"><h3>SW1: Cisco 2960, вкладка CLI</h3><button class="copy" data-c="c-sw1">Копировать</button></div>
+<pre id="c-sw1">enable
+configure terminal
+hostname SW1
+vlan 10
+name MGMT
+vlan 20
+name K8S-NODES
+vlan 30
+name K8S-SERVICES
+vlan 40
+name USERS
+exit
+interface fastEthernet 0/1
+switchport mode access
+switchport access vlan 10
+interface fastEthernet 0/2
+switchport mode access
+switchport access vlan 40
+interface range fastEthernet 0/3 - 4
+switchport mode access
+switchport access vlan 30
+exit
+interface gigabitEthernet 0/1
+switchport mode trunk
+switchport trunk allowed vlan 10,20,30,40
+end
+write memory</pre>
+    </div>
+  </section>
+
+  <!-- SW2 -->
+  <section class="panel" id="p-sw2" hidden>
+    <div class="card">
+      <div class="code-head"><h3>SW2: Cisco 2960, вкладка CLI</h3><button class="copy" data-c="c-sw2">Копировать</button></div>
+<pre id="c-sw2">enable
+configure terminal
+hostname SW2
+vlan 10
+name MGMT
+vlan 20
+name K8S-NODES
+vlan 30
+name K8S-SERVICES
+vlan 40
+name USERS
+exit
+interface range fastEthernet 0/1 - 4
+switchport mode access
+switchport access vlan 20
+exit
+interface gigabitEthernet 0/1
+switchport mode trunk
+switchport trunk allowed vlan 10,20,30,40
+end
+write memory</pre>
+    </div>
+  </section>
+
+  <!-- CORE1 -->
+  <section class="panel" id="p-core" hidden>
+    <div class="card">
+      <div class="code-head"><h3>CORE1: Cisco 3560, VLAN, trunk, SVI</h3><button class="copy" data-c="c-core">Копировать</button></div>
+<pre id="c-core">enable
+configure terminal
+hostname CORE1
+vlan 10
+name MGMT
+vlan 20
+name K8S-NODES
+vlan 30
+name K8S-SERVICES
+vlan 40
+name USERS
+exit
+interface gigabitEthernet 0/1
+switchport trunk encapsulation dot1q
+switchport mode trunk
+switchport trunk allowed vlan 10,20,30,40
+no shutdown
+interface gigabitEthernet 0/2
+switchport trunk encapsulation dot1q
+switchport mode trunk
+switchport trunk allowed vlan 10,20,30,40
+no shutdown
+exit
+ip routing
+interface vlan 10
+ip address 10.10.10.1 255.255.255.0
+no shutdown
+interface vlan 20
+ip address 10.10.20.1 255.255.255.0
+no shutdown
+interface vlan 30
+ip address 10.10.30.1 255.255.255.0
+no shutdown
+interface vlan 40
+ip address 10.10.40.1 255.255.255.0
+no shutdown
+end
+write memory</pre>
+      <p class="note">На 3560 команда <b>switchport trunk encapsulation dot1q</b> обязательна. Если её не вставить, trunk не включится.</p>
+    </div>
+  </section>
+
+  <!-- СЕРВЕРЫ -->
+  <section class="panel" id="p-srv" hidden>
+    <div class="card">
+      <h2>HTTP на серверах</h2>
+      <p>На каждом сервере: Services → HTTP → HTTP On → у index.html нажмите Edit, замените текст, Save.</p>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Сервер</th><th>Текст страницы</th></tr></thead>
+        <tbody>
+          <tr><td>CP1</td><td>Control Plane API model</td></tr>
+          <tr><td>WORKER1</td><td>Replica on WORKER1</td></tr>
+          <tr><td>WORKER2</td><td>Replica on WORKER2</td></tr>
+          <tr><td>MONITOR1</td><td>Kubernetes nodes are healthy</td></tr>
+          <tr><td>INGRESS1</td><td>Kubernetes Demo Application, Replicas: WORKER1 and WORKER2</td></tr>
+        </tbody></table></div>
+      <div class="code-head" style="margin-top:12px"><h3>Шаблон страницы</h3><button class="copy" data-c="c-html">Копировать</button></div>
+<pre id="c-html">&lt;html&gt;&lt;body&gt;&lt;h1&gt;Replica on WORKER1&lt;/h1&gt;&lt;/body&gt;&lt;/html&gt;</pre>
+    </div>
+    <div class="card">
+      <h2>DNS1</h2>
+      <p>Services → DNS → <b>DNS Service: On</b>. Добавьте запись и нажмите Add:</p>
+      <div class="tblwrap"><table>
+        <thead><tr><th>Поле</th><th>Значение</th></tr></thead>
+        <tbody>
+          <tr><td>Name</td><td class="m">app.k8s.local</td></tr>
+          <tr><td>Type</td><td>A Record</td></tr>
+          <tr><td>Address</td><td class="m">10.10.30.10</td></tr>
+        </tbody></table></div>
+    </div>
+  </section>
+
+  <!-- ACL -->
+  <section class="panel" id="p-acl" hidden>
+    <div class="card">
+      <div class="code-head"><h3>CORE1: ACL USERS-IN на VLAN 40</h3><button class="copy" data-c="c-acl">Копировать</button></div>
+<pre id="c-acl">configure terminal
+ip access-list extended USERS-IN
+permit udp 10.10.40.0 0.0.0.255 host 10.10.30.53 eq domain
+permit tcp 10.10.40.0 0.0.0.255 host 10.10.30.53 eq domain
+permit tcp 10.10.40.0 0.0.0.255 host 10.10.30.10 eq www
+deny ip 10.10.40.0 0.0.0.255 10.10.20.0 0.0.0.255
+deny ip 10.10.40.0 0.0.0.255 10.10.30.0 0.0.0.255
+permit ip 10.10.40.0 0.0.0.255 any
+exit
+interface vlan 40
+ip access-group USERS-IN in
+end
+write memory</pre>
+      <p class="note">ACL читается сверху вниз до первого совпадения. Разрешения DNS (53) и HTTP (80 на INGRESS1) стоят выше запретов, поэтому клиент получает только их, а к узлам VLAN 20 и остальным адресам VLAN 30 не пройдёт, в том числе ping.</p>
+    </div>
+    <div class="card">
+      <h2>Отказ worker (задание 7)</h2>
+      <div class="code-head"><h3>SW2: отключить WORKER1</h3><button class="copy" data-c="c-down">Копировать</button></div>
+<pre id="c-down">configure terminal
+interface fastEthernet 0/2
+shutdown
+end</pre>
+      <div class="code-head" style="margin-top:12px"><h3>SW2: вернуть WORKER1</h3><button class="copy" data-c="c-up">Копировать</button></div>
+<pre id="c-up">configure terminal
+interface fastEthernet 0/2
+no shutdown
+end</pre>
+      <p>После <b>no shutdown</b> подождите 20–30 секунд, пока порт включится.</p>
+    </div>
+  </section>
+
+  <!-- ПРОВЕРКА -->
+  <section class="panel" id="p-chk" hidden>
+    <div class="card">
+      <h2>Команды для вывода и скриншотов</h2>
+      <div class="code-head"><h3>На коммутаторах и CORE1</h3><button class="copy" data-c="c-show">Копировать</button></div>
+<pre id="c-show">show vlan brief
+show interfaces trunk
+show ip interface brief
+show ip route
+show access-lists
+show ip interface vlan 40</pre>
+    </div>
+    <div class="card">
+      <h2>Таблица проверок: что должно получиться</h2>
+      <div class="tblwrap"><table>
+        <thead><tr><th>№</th><th>Проверка</th><th>Результат</th></tr></thead>
+        <tbody>
+          <tr><td>1–3</td><td>ADMIN-PC ping 10.10.20.10, .21, .22</td><td>Успешно</td></tr>
+          <tr><td>4</td><td>ADMIN-PC http://10.10.30.10</td><td>Открывается</td></tr>
+          <tr><td>5</td><td>CLIENT-PC nslookup app.k8s.local</td><td>10.10.30.10, разрешено</td></tr>
+          <tr><td>6</td><td>CLIENT-PC http://app.k8s.local</td><td>Сайт открывается</td></tr>
+          <tr><td>7</td><td>CLIENT-PC ping 10.10.30.10</td><td>Заблокирован ACL</td></tr>
+          <tr><td>8</td><td>CLIENT-PC ping 10.10.20.10</td><td>Заблокирован ACL</td></tr>
+          <tr><td>9</td><td>CLIENT-PC http://10.10.20.21</td><td>Заблокирован ACL</td></tr>
+          <tr><td>10</td><td>CLIENT-PC http://10.10.30.53</td><td>Заблокирован ACL</td></tr>
+          <tr><td>11</td><td>show interfaces trunk</td><td>VLAN 10,20,30,40 разрешены</td></tr>
+          <tr><td>12</td><td>show ip route</td><td>Четыре connected-сети</td></tr>
+          <tr><td>13</td><td>show access-lists</td><td>Счётчики растут</td></tr>
+          <tr><td>14</td><td>WORKER1 отключён</td><td>WORKER2 и INGRESS1 доступны</td></tr>
+          <tr><td>15</td><td>WORKER1 восстановлен</td><td>Оба worker доступны</td></tr>
+        </tbody></table></div>
+      <p>HTTP и ICMP разные протоколы: сайт у CLIENT-PC открывается, а ping к INGRESS1 заблокирован. Так и должно быть.</p>
+    </div>
+    <div class="card">
+      <h2>Если что-то не работает</h2>
+      <ul>
+        <li><b>Шлюз не отвечает:</b> проверьте access VLAN порта и <b>show ip interface brief</b> (интерфейсы VLAN в up/up).</li>
+        <li><b>Часть VLAN не проходит:</b> смотрите <b>show interfaces trunk</b>, на 3560 нужна encapsulation dot1q.</li>
+        <li><b>По IP открывается, по имени нет:</b> проверьте DNS 10.10.30.53 на клиенте и запись app.k8s.local.</li>
+        <li><b>CLIENT-PC видит VLAN 20:</b> ACL не применён, смотрите <b>show ip interface vlan 40</b>.</li>
+      </ul>
+    </div>
+  </section>
+
+  <button class="theme" id="themeBtn" aria-label="Сменить тему">Тема: авто</button>
+</div>
+
+<script>
+(function(){
+  var tabs=[].slice.call(document.querySelectorAll('.tab')), panels={};
+  [].slice.call(document.querySelectorAll('.panel')).forEach(function(p){panels[p.id.slice(2)]=p});
+  function show(t){
+    tabs.forEach(function(b){b.setAttribute('aria-selected',String(b.dataset.t===t))});
+    Object.keys(panels).forEach(function(k){panels[k].hidden=(k!==t)});
+    window.scrollTo(0,0);
+  }
+  tabs.forEach(function(b){b.addEventListener('click',function(){show(b.dataset.t)})});
+
+  function selectText(el){var r=document.createRange();r.selectNodeContents(el);var s=window.getSelection();s.removeAllRanges();s.addRange(r)}
+  document.addEventListener('click',function(e){
+    var btn=e.target.closest('.copy'); if(!btn) return;
+    var el=document.getElementById(btn.dataset.c), text=el.innerText.replace(/ /g,' ');
+    function ok(){btn.textContent='Скопировано';btn.classList.add('done');setTimeout(function(){btn.textContent='Копировать';btn.classList.remove('done')},1600)}
+    function fail(){selectText(el);btn.textContent='Выделено: нажмите Копировать в меню';setTimeout(function(){btn.textContent='Копировать'},2600)}
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(ok,fail)}else{fail()}
+  });
+
+  var modes=['auto','light','dark'],names={auto:'авто',light:'светлая',dark:'тёмная'},i=0;
+  document.getElementById('themeBtn').addEventListener('click',function(){
+    i=(i+1)%3;var m=modes[i];
+    if(m==='auto')document.documentElement.removeAttribute('data-theme');else document.documentElement.setAttribute('data-theme',m);
+    this.textContent='Тема: '+names[m];
+  });
+})();
+</script>
