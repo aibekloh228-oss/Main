@@ -109,3 +109,11 @@ def build(brand):
 
 for b in ('dalafoam', 'baluya', 'hasmat'):
     build(b)
+
+# Многостраничная версия: папка бренда (каждая страница — отдельный html) в zip-архиве
+import shutil
+ZIP = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'zip')
+os.makedirs(ZIP, exist_ok=True)
+for b, n in (('dalafoam', 'Dala_Foam'), ('baluya', 'BALUYA'), ('hasmat', 'HASMAT')):
+    z = shutil.make_archive(os.path.join(ZIP, n + '_sait'), 'zip', OUT, b)
+    print(os.path.basename(z), os.path.getsize(z) // 1024, 'KB')
