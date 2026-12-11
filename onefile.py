@@ -15,7 +15,7 @@ BOOT = r"""
   LS.splice(0).forEach(function(a){window.removeEventListener(a[0],a[1],a[2])});
   var P=PAGES[key];window.__KEY=key;window.__Q=q;window.__L=key.split('/')[0];
   document.documentElement.lang=P.lang;document.title=P.title;document.body.className=P.cls;document.body.style.backgroundColor='';
-  app.innerHTML=P.body;window.T=window.__L==='ru'?T_RU:T_KK;
+  app.innerHTML=P.body.replace(/@@IMG:([\w.\-]+)@@/g,function(m,k){return IMGS[k]||''});window.T=window.__L==='ru'?T_RU:T_KK;
   window.scrollTo(0,0);
   if(window.__SITE)try{window.__SITE()}catch(e){console.error(e)}
  }
@@ -62,7 +62,9 @@ def build(brand):
             body = re.search(r'<body[^>]*>(.*)</body>', html, re.S).group(1)
             body = re.sub(r'<script[^>]*></script>\s*', '', body)
             body = re.sub(r'href="(\.\./)?(ru/)?([a-z\-]+)\.html(\?[^"#]*)?"', lambda m: 'href="#%s/%s%s"' % ('kk' if m.group(1) else ('ru' if m.group(2) else lang), m.group(3), m.group(4) or ''), body)
-            pages[lang + '/' + p] = {'title': title, 'cls': cls, 'lang': lang, 'body': fix_img(body)}
+            # картинки в страницах — ссылкой на общий словарь IMGS (иначе логотип дублируется 28 раз)
+            body = re.sub(r'(?:\.\./)?img/([\w.\-]+\.(?:png|jpe?g|svg|webp))', lambda m: '@@IMG:%s@@' % m.group(1), body)
+            pages[lang + '/' + p] = {'title': title, 'cls': cls, 'lang': lang, 'body': body}
             if lang == 'kk' and p == 'index':
                 head = html
     # head: keep meta + fonts, inline css
@@ -91,7 +93,7 @@ def build(brand):
 
     out = ['<!DOCTYPE html>\n<html lang="kk">\n<head>', h.strip(), '<style>', css, '</style>\n</head>\n<body>',
            '<div id="app"></div>',
-           '<script>var PAGES=' + pj + ';</script>',
+           '<script>var IMGS=' + json.dumps({k[4:]: v for k, v in imgs.items()}) + ';var PAGES=' + pj + ';</script>',
            '<script>' + t_kk + '</script>', '<script>' + t_ru + '</script>',
            '<script>' + BOOT + '</script>']
     for n in ('config.js', 'prices.js', 'engine.js', 'render.js', 'mattress3d.js'):
