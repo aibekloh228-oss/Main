@@ -117,3 +117,45 @@ os.makedirs(ZIP, exist_ok=True)
 for b, n in (('dalafoam', 'Dala_Foam'), ('baluya', 'BALUYA'), ('hasmat', 'HASMAT')):
     z = shutil.make_archive(os.path.join(ZIP, n + '_sait'), 'zip', OUT, b)
     print(os.path.basename(z), os.path.getsize(z) // 1024, 'KB')
+
+# Отдельные html-страницы «всё внутри» (без архива): одна папка на бренд, казахские — catalog.html, русские — ru_catalog.html
+FLAT = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'html')
+
+
+def flat(brand, folder):
+    d = os.path.join(OUT, brand)
+    dst = os.path.join(FLAT, folder)
+    if os.path.exists(dst):
+        shutil.rmtree(dst)
+    os.makedirs(dst)
+    imgs = {f: datauri(os.path.join(d, 'img', f)) for f in os.listdir(os.path.join(d, 'img'))}
+    css = open(os.path.join(d, 'style.css'), encoding='utf-8').read()
+    def js(name):
+        return open(os.path.join(d, name), encoding='utf-8').read().replace('</script', '<\\/script')
+    for lang in ('kk', 'ru'):
+        pre = '' if lang == 'kk' else 'ru_'
+        for p in PAGES:
+            fp = os.path.join(d, p + '.html') if lang == 'kk' else os.path.join(d, 'ru', p + '.html')
+            h = open(fp, encoding='utf-8').read()
+            h = re.sub(r'<meta http-equiv[^>]*>', '', h)
+            h = re.sub(r'<meta property="og:image"[^>]*>', '', h)
+            h = re.sub(r'<link rel="alternate"[^>]*>', '', h)
+            h = re.sub(r'<link rel="stylesheet" href="(\.\./)?style\.css">', lambda m: '<style>' + css + '</style>', h)
+            h = re.sub(r'(?:\.\./)?img/([\w.\-]+)', lambda m: imgs.get(m.group(1), m.group(0)), h)
+            def script(m):
+                code = js(m.group(1))
+                if m.group(1) == 'site.js':   # ссылки, которые собирает скрипт, ведут на страницы своего языка
+                    code = re.sub(r"'(calculator|model|catalog)\.html", lambda k: "'" + pre + k.group(1) + ".html", code)
+                return '<script>' + code + '</script>'
+            h = re.sub(r'<script src="(?:\.\./)?([\w.\-]+\.js)"></script>', script, h)
+            def href(m):
+                tl = 'kk' if m.group(1) else ('ru' if m.group(2) else lang)
+                return 'href="%s%s.html%s"' % ('' if tl == 'kk' else 'ru_', m.group(3), m.group(4) or '')
+            h = re.sub(r'href="(\.\./)?(ru/)?([a-z\-]+)\.html(\?[^"#]*)?"', href, h)
+            open(os.path.join(dst, pre + p + '.html'), 'w', encoding='utf-8').write(h)
+    n = len(os.listdir(dst))
+    print(folder, n, 'страниц,', sum(os.path.getsize(os.path.join(dst, f)) for f in os.listdir(dst)) // 1024, 'KB')
+
+
+for b, n in (('dalafoam', 'Dala_Foam'), ('baluya', 'BALUYA'), ('hasmat', 'HASMAT')):
+    flat(b, n)
