@@ -1,0 +1,25 @@
+/* ===== Dala Foam — «степь»: шалфей, лесной зелёный, Onest ===== */
+:root{
+ --f-head:"Onest",system-ui,sans-serif;--f-body:"Onest",system-ui,sans-serif;--hw:700;--hls:-.03em;
+ --bg:#f3f6f1;--ink:#14302a;--ink-2:#36514a;--mute:#5f7670;--line:#dbe3dc;--line-2:#c3cfc6;
+ --accent:#2ea873;--accent-ink:#1f7f55;--surface:#e7eee6;--surface-h:#dfe8de;--panel:#ffffff;--field:#fbfcfa;
+ --btn:#1d4436;--btn-h:#14302a;--btn-ink:#fff;
+ --res:#1d4436;--res-ink:#eef7f1;--res-btn:#2ea873;--res-btn-h:#279463;--res-btn-ink:#fff;--res-line:rgba(238,247,241,.35);
+ --inv:#1d4436;--inv-ink:#fff;--inv-btn:#2ea873;--inv-btn-h:#279463;--inv-btn-ink:#fff;
+ --mr-top1:#ffffff;--mr-top2:#e9f1ea;--mr-side1:#f6f9f6;--mr-side2:#d6e2d8;--mr-pipe:#1d4436;--mr-stitch:rgba(29,68,54,.22);--mr-q:#f7faf7;--mr-p:#d9f2c9;--mr-s:#e8efe9;--mr-spring:#3f6b5c;--mr-shadow:rgba(20,48,42,.3);
+ --r-lg:20px;--r-btn:12px;--r-opt:10px;
+}
+.hdr{--hdr-bg:#f3f6f1}
+.hero{padding:40px 0 72px}
+.hero-in{display:grid;grid-template-columns:5fr 7fr;gap:40px;align-items:center}
+.hero h1{font-size:clamp(42px,5.6vw,76px);line-height:1.02;letter-spacing:-.04em}
+.hero-pic{position:relative;background:#e3ebe2;border-radius:28px;padding:32px 24px 72px;overflow:hidden}
+.hero-pic::before{content:"";position:absolute;inset:auto -10% -45% -10%;height:70%;background:#d3e2d2;border-radius:50% 50% 0 0}
+.hero-mr{position:relative}
+.hero-tags{position:absolute;left:24px;right:24px;bottom:22px;list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.hero-tags li{background:#fff;border-radius:99px;padding:6px 14px;font-size:14px;font-weight:500;color:var(--ink-2)}
+.range-img,.pc-img{background:linear-gradient(#eef3ed,#e7eee6)}
+.p-index .sec-calc{background:#e7eee6}
+.p-index .sec-calc .cc{border-color:transparent}
+@media (max-width:1080px){.hero-in{grid-template-columns:1fr}}
+@media (max-width:640px){.hero-pic{padding:16px 12px 16px}.hero-tags{position:static;margin-top:8px;padding:0 8px}}

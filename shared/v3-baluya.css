@@ -1,0 +1,10 @@
+.hero-pic{margin-top:8px;padding-bottom:12px}
+.hero .m3d-hint{background:rgba(251,239,240,.14);color:#fbeff0}
+.dlv-clock{font-family:"Cormorant",serif;font-weight:600;letter-spacing:0}
+.inside-list h3{font-family:"Cormorant",serif;font-size:22px}
+.spr-top h3,.cov h3,.mat-list .mat h3{font-family:"Cormorant",serif;font-size:26px}
+.tag-up{background:#78061c}
+.hero{padding-top:48px}
+.hero-mono{width:56px;margin-bottom:18px}
+.hero h1{font-size:clamp(48px,6.4vw,92px)}
+.hero-pic{width:min(700px,100%);margin-top:0}

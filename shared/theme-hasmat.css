@@ -1,0 +1,36 @@
+/* ===== HASMAT — инженерный: белый, тёмно-синий, Montserrat как в логотипе ===== */
+:root{
+ --f-head:"Montserrat",system-ui,sans-serif;--f-body:"Golos Text",system-ui,sans-serif;--f-num:"Montserrat",system-ui,sans-serif;--logo-w:800;--logo-ls:.22em;
+ --hw:700;--hls:-.02em;--h1:clamp(38px,4.8vw,62px);--h2:clamp(28px,3vw,40px);--h3:18px;
+ --bg:#ffffff;--ink:#0a1f4d;--ink-2:#34466f;--mute:#62708f;--line:#e2e8f3;--line-2:#cdd6e6;
+ --accent:#2d6fe0;--accent-ink:#1f5bc4;--surface:#f1f5fb;--surface-h:#e8eef8;--panel:#ffffff;--field:#fafcff;
+ --btn:#2d6fe0;--btn-h:#1f5bc4;--btn-ink:#fff;
+ --res:#032e7c;--res-ink:#eef4ff;--res-btn:#2d6fe0;--res-btn-h:#4580ea;--res-btn-ink:#fff;--res-line:rgba(238,244,255,.32);
+ --inv:#032e7c;--inv-ink:#fff;--inv-btn:#fff;--inv-btn-h:#e9f0ff;--inv-btn-ink:#032e7c;
+ --mr-top1:#ffffff;--mr-top2:#e6edf9;--mr-side1:#f5f8fd;--mr-side2:#cfdaee;--mr-pipe:#2d6fe0;--mr-stitch:rgba(3,46,124,.18);--mr-q:#f7f9fd;--mr-p:#d7e5fb;--mr-s:#e9eef7;--mr-spring:#4a6496;--mr-shadow:rgba(3,46,124,.28);
+ --r-lg:12px;--r-btn:8px;--r-opt:8px;
+}
+.logo{font-size:18px}
+.opt[aria-pressed=true]{background:#032e7c;border-color:#032e7c}
+.hero{padding:48px 0 80px;background:linear-gradient(#fff,#f1f5fb);border-bottom:1px solid var(--line)}
+.hero-in{display:grid;grid-template-columns:5fr 7fr;gap:48px;align-items:center}
+.hero-pic{position:relative;border:1px solid var(--line-2);border-radius:12px;background:#fff linear-gradient(rgba(45,111,224,.06) 1px,transparent 1px) 0 0/24px 24px,#fff linear-gradient(90deg,rgba(45,111,224,.06) 1px,transparent 1px) 0 0/24px 24px;padding:24px 24px 0;overflow:hidden}
+.spec{display:grid;grid-template-columns:repeat(4,1fr);margin:16px -24px 0;border-top:1px solid var(--line-2);background:#fff}
+.spec div{padding:14px 18px}
+.spec div+div{border-left:1px solid var(--line-2)}
+.spec dt{font-size:13px;color:var(--mute)}
+.spec dd{margin:0;font-family:"Montserrat",sans-serif;font-weight:700;font-size:17px;color:var(--ink)}
+.facts{background:#032e7c;color:#fff;border:0;--line:rgba(255,255,255,.14);--mute:rgba(255,255,255,.7)}
+.range,.pc a,.mini-card{background:#fff;border:1px solid var(--line-2)}
+.range:hover,.pc a:hover,.mini-card:hover{background:#fff;border-color:#2d6fe0}
+.range-img,.pc-img{background:var(--surface);border-bottom:1px solid var(--line)}
+.pc-body,.range-txt{padding-top:20px}
+.steps li{border-top-color:#2d6fe0}
+.steps li::before{background:#032e7c;color:#fff;border-radius:6px}
+.cr{background-image:linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px);background-size:24px 24px}
+.cr .mr-dim{fill:#cfe0ff}
+.p-index .sec-calc{background:var(--surface);border-block:1px solid var(--line)}
+table thead th{font-family:"Montserrat",sans-serif;font-weight:600}
+.ftr{background:#071a44;color:#eef4ff;--ink:#fff;--ink-2:rgba(238,244,255,.78);--mute:rgba(238,244,255,.6);--line:rgba(238,244,255,.14)}
+@media (max-width:1080px){.hero-in{grid-template-columns:1fr}}
+@media (max-width:640px){.spec{grid-template-columns:1fr 1fr}.spec div:nth-child(3){border-left:0}.spec div:nth-child(n+3){border-top:1px solid var(--line-2)}}

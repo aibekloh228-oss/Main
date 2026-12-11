@@ -1,0 +1,48 @@
+/* ===== BALUYA — тёмное бордо, роза, антиква Cormorant как в логотипе ===== */
+:root{
+ --f-head:"Cormorant",Georgia,serif;--f-body:"Golos Text",system-ui,sans-serif;--f-num:"Golos Text",system-ui,sans-serif;--f-logo:"Cormorant",Georgia,serif;--logo-w:600;--logo-ls:.2em;
+ --hw:600;--hls:-.01em;--h1:clamp(46px,6vw,84px);--h2:clamp(34px,3.8vw,52px);--h3:24px;
+ --bg:#fbf8f8;--ink:#3a0a14;--ink-2:#5e3a40;--mute:#7d6266;--line:#ecdfe1;--line-2:#dcc6c9;
+ --accent:#921433;--accent-ink:#921433;--surface:#f4ecec;--surface-h:#efe3e4;--panel:#ffffff;--field:#fdfbfb;
+ --btn:#78061c;--btn-h:#5c0517;--btn-ink:#fff;
+ --res:#5c0517;--res-ink:#fbeff0;--res-btn:#fbeff0;--res-btn-h:#ffffff;--res-btn-ink:#5c0517;--res-line:rgba(251,239,240,.35);
+ --inv:#5c0517;--inv-ink:#fbeff0;--inv-btn:#fbeff0;--inv-btn-h:#fff;--inv-btn-ink:#5c0517;
+ --mr-top1:#fffdfd;--mr-top2:#f2e6e7;--mr-side1:#faf4f4;--mr-side2:#e3d2d4;--mr-pipe:#78061c;--mr-stitch:rgba(120,6,28,.2);--mr-q:#fbf6f6;--mr-p:#f4dcc9;--mr-s:#f1e9ea;--mr-spring:#8c5560;--mr-shadow:rgba(58,10,20,.3);
+ --r-lg:6px;--r-btn:4px;--r-opt:4px;--r-sw:50%;
+}
+body{font-size:16.5px;line-height:1.7}
+.logo{font-size:20px}
+.logo span{padding-left:2px}
+.hero{background:#5c0517;color:#fbeff0;padding:72px 0 0;text-align:center;overflow:hidden}
+.hero-in{display:flex;flex-direction:column;align-items:center}
+.hero-mono{width:72px;height:auto;filter:brightness(0) invert(1);opacity:.9;margin-bottom:28px}
+.hero h1{font-size:clamp(56px,8vw,112px);font-weight:500;letter-spacing:.01em;line-height:1}
+.hero .lead{color:rgba(251,239,240,.8);margin-inline:auto;max-width:32em}
+.hero .actions{justify-content:center}
+.hero .btn{background:#fbeff0;color:#5c0517}.hero .btn:hover{background:#fff}
+.hero .btn-line{background:transparent;color:#fbeff0;box-shadow:inset 0 0 0 1.5px rgba(251,239,240,.45)}
+.hero .btn-line:hover{background:transparent;box-shadow:inset 0 0 0 1.5px #fbeff0}
+.hero-pic{width:min(820px,100%);margin-top:28px;padding-bottom:36px;position:relative}
+.hero-pic::before{content:"";position:absolute;left:6%;right:6%;bottom:12%;height:40%;background:radial-gradient(closest-side,rgba(255,220,225,.22),transparent);}
+.hero-mr{position:relative;--mr-shadow:rgba(0,0,0,.55)}
+.hero+.facts{border-top:0}
+.facts b{font-size:22px}
+.sec-h h2,.ph h1{font-weight:500}
+.ph{text-align:center}.ph h1{margin-inline:auto}.ph .lead{margin-inline:auto}.ph .crumbs{justify-content:center}
+.p-model .ph{text-align:left}.p-model .crumbs{justify-content:flex-start}
+.range,.pc a,.mini-card{background:#fff;border:1px solid var(--line)}
+.range:hover,.pc a:hover,.mini-card:hover{background:#fff;border-color:#c9a9ae}
+.range-img,.pc-img{background:var(--surface);margin:10px;border-radius:4px}
+.range-txt h3,.pc-body h3{font-size:28px}
+.steps li{border-top-color:var(--accent)}
+.steps li::before{background:transparent;border:1px solid var(--line-2);font-family:"Cormorant",serif;font-size:18px}
+.faq summary{font-family:"Cormorant",serif;font-size:24px;font-weight:600}
+.cta{text-align:center}.cta-in{flex-direction:column;justify-content:center}.cta p{margin-inline:auto}
+.cta h2{font-weight:500}
+.mdl-price b,.cr-price{font-family:"Cormorant",serif;font-weight:600}
+.cr-price{font-size:clamp(46px,4.8vw,64px)}
+.cr{background-image:radial-gradient(600px 300px at 50% 0%,rgba(255,220,225,.12),transparent)}
+.p-index .sec-calc{background:var(--surface)}
+.p-index .sec-calc .sec-h{justify-content:center;text-align:center}
+.ftr{background:#3a0a14;color:#fbeff0;--ink:#fbeff0;--ink-2:rgba(251,239,240,.78);--mute:rgba(251,239,240,.6);--line:rgba(251,239,240,.14)}
+.ftr .logo img{filter:brightness(0) invert(1)}

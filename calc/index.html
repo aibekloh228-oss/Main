@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Прайс-калькулятор матрасов</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#2563eb">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{color-scheme:dark;--bg:#0a0c1a;--tx:#f3f4ff;--mut:#9aa2cc;--card:rgba(255,255,255,.055);--card2:rgba(255,255,255,.09);--line:rgba(255,255,255,.11);--a:#7c5cff;--b:#22d3ee;--ok:#34d399;--bad:#ff6b8b;--shadow:0 10px 40px rgba(0,0,0,.45);--field:rgba(255,255,255,.07);--sheet:#13162b;--navbg:rgba(22,25,48,.78)}
+@media(prefers-color-scheme:light){:root{color-scheme:light;--bg:#f2f0ff;--tx:#17143a;--mut:#6b6892;--card:rgba(255,255,255,.72);--card2:rgba(255,255,255,.95);--line:rgba(90,70,200,.14);--ok:#0f9d6a;--bad:#e0436b;--shadow:0 10px 36px rgba(90,70,200,.18);--field:rgba(90,70,200,.07);--sheet:#fff;--navbg:rgba(255,255,255,.85)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+.c-top{--a:#ff8a3d;--b:#ff3d8b}.c-ppu{--a:#14d9b0;--b:#2a9dff}.c-spr{--a:#8b5cff;--b:#4f7dff}
+html{background:var(--bg)}
+body{margin:0;color:var(--tx);font:16px/1.4 "Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding-bottom:calc(104px + env(safe-area-inset-bottom));min-height:100vh;
+background:radial-gradient(520px 380px at 0% -5%,rgba(124,92,255,.38),transparent 70%),radial-gradient(480px 360px at 105% 8%,rgba(34,211,238,.26),transparent 70%),radial-gradient(520px 420px at 60% 105%,rgba(255,92,168,.20),transparent 70%),var(--bg);background-attachment:fixed}
+header{position:sticky;top:0;z-index:5;padding:calc(12px + env(safe-area-inset-top)) 0 8px;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);background:linear-gradient(var(--bg),transparent)}
+h1{font-size:30px;margin:2px 0 10px;font-weight:800;letter-spacing:-.8px;background:linear-gradient(95deg,#fff 10%,#b9a8ff 50%,#4fe3f7);-webkit-background-clip:text;background-clip:text;color:transparent}
+@media(prefers-color-scheme:light){h1{background:linear-gradient(95deg,#2a1d7a,#6a46ff 55%,#10b6d6);-webkit-background-clip:text;background-clip:text}}
+input,select,button{font:inherit;color:inherit}
+.sbox{position:relative}.sbox svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);width:20px;height:20px;stroke:var(--mut);fill:none;stroke-width:2;stroke-linecap:round}
+.search{width:100%;padding:14px 16px 14px 44px;border-radius:16px;border:1px solid var(--line);background:var(--card);outline:none;transition:.2s;backdrop-filter:blur(10px)}
+.search:focus,.in:focus{border-color:var(--a);box-shadow:0 0 0 3px color-mix(in srgb,var(--a) 28%,transparent)}
+.wrap{max-width:720px;margin:0 auto;padding:0 16px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:6px 0 10px;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;padding:8px 16px;border-radius:99px;background:var(--card);border:1px solid var(--line);color:var(--mut);cursor:pointer;font-weight:500;transition:.2s}
+.chip.on{background:linear-gradient(135deg,var(--a),var(--b));border-color:transparent;color:#fff;box-shadow:0 6px 20px color-mix(in srgb,var(--a) 45%,transparent)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;margin:12px 0;overflow:hidden;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);animation:up .5s both}
+.card:nth-child(2){animation-delay:.05s}.card:nth-child(3){animation-delay:.1s}.card:nth-child(4){animation-delay:.15s}.card:nth-child(5){animation-delay:.2s}.card:nth-child(n+6){animation-delay:.25s}
+@keyframes up{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.gh{display:flex;align-items:center;gap:12px;padding:14px;cursor:pointer}
+.gh .ic{flex:none;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font-weight:800;color:#fff;background:linear-gradient(135deg,var(--a),var(--b));box-shadow:0 8px 20px color-mix(in srgb,var(--a) 40%,transparent)}
+.gh .gt{flex:1;min-width:0}.gh .gt b{display:block;font-size:17px;letter-spacing:-.2px}.gh small{color:var(--mut);font-weight:400}
+.gh .chev{color:var(--mut);transition:.2s;font-size:14px}
+.row{display:flex;justify-content:space-between;align-items:center;padding:13px 16px;border-top:1px solid var(--line);cursor:pointer;transition:background .15s}
+.row:active,.row:hover{background:var(--card2)}
+.row .sz{font-weight:600;font-size:17px}
+.row .pc{text-align:right}.row .pc b{display:block;font-size:18px;font-variant-numeric:tabular-nums;background:linear-gradient(90deg,var(--a),var(--b));-webkit-background-clip:text;background-clip:text;color:transparent}
+.row .pc i{font-style:normal;color:var(--mut);font-size:12.5px;font-variant-numeric:tabular-nums}
+.sub{color:var(--mut);font-size:13px}
+nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));width:min(92%,420px);background:var(--navbg);border:1px solid var(--line);border-radius:26px;display:flex;padding:7px;z-index:6;box-shadow:var(--shadow);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px)}
+nav button{flex:1;border:0;background:none;padding:8px 0 7px;color:var(--mut);font-size:11.5px;cursor:pointer;border-radius:20px;transition:.25s;display:flex;flex-direction:column;align-items:center;gap:3px}
+nav svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+nav button.on{color:#fff;font-weight:600;background:linear-gradient(135deg,#7c5cff,#22b8f0);box-shadow:0 6px 18px rgba(124,92,255,.5)}
+.sheet-bg{position:fixed;inset:0;background:rgba(5,6,18,.6);backdrop-filter:blur(4px);z-index:9;display:none;animation:fade .25s}
+@keyframes fade{from{opacity:0}}
+.sheet{position:fixed;left:0;right:0;bottom:0;max-height:90vh;overflow:auto;background:var(--sheet);border:1px solid var(--line);border-bottom:0;border-radius:28px 28px 0 0;z-index:10;display:none;padding:10px 18px calc(24px + env(safe-area-inset-bottom));max-width:720px;margin:0 auto;animation:slide .35s cubic-bezier(.2,.9,.3,1)}
+@keyframes slide{from{transform:translateY(60%);opacity:0}}
+.grab{width:42px;height:5px;border-radius:9px;background:var(--line);margin:0 auto 14px}
+.sheet h2{margin:0 0 12px;font-size:26px;letter-spacing:-.5px}
+.hero{position:relative;overflow:hidden;border-radius:24px;padding:20px;color:#fff;background:linear-gradient(135deg,var(--a),var(--b));box-shadow:0 14px 34px color-mix(in srgb,var(--a) 45%,transparent)}
+.hero::after{content:"";position:absolute;right:-40px;top:-50px;width:170px;height:170px;border-radius:50%;background:rgba(255,255,255,.18)}
+.hero .hl{font-size:13px;opacity:.85}.hero .hs{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;opacity:.92;margin-top:4px}
+.big{font-size:38px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-1px;line-height:1.15}
+.bar{display:flex;height:12px;border-radius:99px;overflow:hidden;gap:2px;margin:16px 0 4px}.bar i{display:block;min-width:3px}
+.kv{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 0;border-top:1px solid var(--line)}
+.kv.link{cursor:pointer}.kv.link:active{opacity:.6}
+.kv .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px}
+.kv .v{font-variant-numeric:tabular-nums;font-weight:700;white-space:nowrap}
+.f{display:block;margin:14px 0 6px;color:var(--mut);font-size:13px}
+.in{width:100%;padding:13px 14px;border-radius:14px;border:1px solid var(--line);background:var(--field);outline:none;transition:.2s}
+.btn{display:inline-block;padding:13px 20px;border-radius:14px;border:0;background:linear-gradient(135deg,#7c5cff,#22b8f0);color:#fff;font-weight:700;cursor:pointer;margin:12px 8px 0 0;box-shadow:0 8px 22px rgba(124,92,255,.4);transition:.15s}
+.btn:active{transform:scale(.97)}
+.btn.g{background:var(--card2);color:var(--tx);box-shadow:none;border:1px solid var(--line)}
+.btn.r{background:transparent;color:var(--bad);border:1px solid var(--line);box-shadow:none}
+.rawrow{display:flex;gap:10px;align-items:center;padding:11px 16px;border-top:1px solid var(--line)}
+.rawrow>div{flex:1;min-width:0}.rawrow .in{width:124px;text-align:right;font-weight:700}
+.toast{position:fixed;left:50%;bottom:104px;transform:translateX(-50%);background:linear-gradient(135deg,#7c5cff,#22b8f0);color:#fff;padding:11px 20px;border-radius:99px;font-size:14px;font-weight:600;z-index:20;display:none;box-shadow:0 10px 30px rgba(0,0,0,.4);animation:up .3s}
+.tag{display:inline-block;font-size:11px;padding:2px 8px;border-radius:99px;background:linear-gradient(135deg,var(--a),var(--b));color:#fff;margin-left:8px;font-weight:600}
+.res{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:12px}
+.res>div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px}
+.res b{display:block;font-size:16px;font-variant-numeric:tabular-nums;margin-top:2px}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.sec{padding:0 4px;margin:18px 0 -4px;font-size:13px;color:var(--mut);text-transform:uppercase;letter-spacing:1px;font-weight:600}
+.empty{padding:50px 0;text-align:center;color:var(--mut)}
+pre{white-space:pre-wrap;font:13px/1.55 inherit;color:var(--mut)}
+
+@media(min-width:900px){
+body{padding-left:250px;padding-bottom:40px}
+.wrap{max-width:1180px;padding:0 32px}
+header{padding-top:24px}
+h1{font-size:36px}
+.sbox{max-width:520px}
+nav{left:0;top:0;bottom:0;transform:none;width:250px;border-radius:0;border:0;border-right:1px solid var(--line);flex-direction:column;justify-content:flex-start;gap:6px;padding:84px 14px 14px;box-shadow:none}
+nav::before{content:"Прайс матрасов";position:absolute;top:26px;left:26px;font-weight:800;font-size:19px;letter-spacing:-.4px;background:linear-gradient(95deg,#b9a8ff,#4fe3f7);-webkit-background-clip:text;background-clip:text;color:transparent}
+nav button{flex:none;flex-direction:row;gap:14px;padding:13px 16px;font-size:15px;border-radius:14px;justify-content:flex-start}
+nav button:not(.on):hover{background:var(--card2);color:var(--tx)}
+#view{display:grid;grid-template-columns:1fr 1fr;gap:0 18px;align-items:start}
+#view>.chips,#view>.empty,#view>.sec{grid-column:1/-1}
+#view.calc{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:14px 22px}
+#view.calc>.hero{grid-column:1;grid-row:1;margin-top:12px!important}
+#view.calc>.res{grid-column:1;grid-row:2;margin-top:0}
+#view.calc>.card{grid-column:2;grid-row:1/span 3;margin-top:12px!important}
+.sheet{left:50%;top:50%;bottom:auto;right:auto;transform:translate(-50%,-50%);width:600px;max-width:92vw;max-height:88vh;border-radius:28px;border-bottom:1px solid var(--line);animation:pop .3s cubic-bezier(.2,.9,.3,1)}
+@keyframes pop{from{opacity:0;transform:translate(-50%,-47%) scale(.97)}}
+.grab{display:none}
+.toast{bottom:36px;left:calc(50% + 125px)}
+}
+</style>
+</head>
+<body>
+<header><div class="wrap"><h1 id="ttl">Прайс</h1><div class="sbox"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="q" class="search" type="search" placeholder="Поиск: например 160 стандарт" autocomplete="off"></div></div></header>
+<main class="wrap" id="view"></main>
+<nav>
+<button data-t="price"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>Прайс</button>
+<button data-t="calc"><svg viewBox="0 0 24 24"><rect x="4" y="2.5" width="16" height="19" rx="3"/><path d="M8 7h8M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01"/></svg>Расчёт</button>
+<button data-t="raw"><svg viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg>Сырьё</button>
+<button data-t="more"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/></svg>Ещё</button>
+</nav>
+<div class="sheet-bg" id="bg"></div><div class="sheet" id="sheet"></div><div class="toast" id="toast"></div>
+<input type="file" id="fx" accept=".xlsx,.xls" hidden><input type="file" id="fj" accept=".json" hidden>
+<script src="xlsx.mini.min.js"></script>
+<script src="data.js"></script>
+<script src="engine.js"></script>
+<script>
+const CATS={top:'Топперы',ppu:'ППУ',spr:'Пружинные'},ICON={top:'Т',ppu:'ППУ',spr:'П'};
+const PAL=['#7c5cff','#22d3ee','#ff5ca8','#ffb84d','#34d399','#60a5fa','#f472b6','#a78bfa','#fb923c','#2dd4bf','#facc15','#f87171'];
+const $=s=>document.querySelector(s);
+const fmt=n=>(Math.round(n)||0).toLocaleString('ru-RU').replace(/ /g,' ')+' ₸';
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let S=(()=>{try{const s=JSON.parse(localStorage.getItem('pm_state'));if(s&&s.v===1)return s}catch(e){}return{v:1,raw:{},markup:{...DATA.markup},over:{}}})();
+let saveOK=true;
+function save(){try{localStorage.setItem('pm_state',JSON.stringify(S))}catch(e){saveOK=false}}
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+const rawBy={};DATA.raw.forEach(r=>rawBy[r.id]=r);
+const V=DATA.variants;V.forEach(v=>v.key=v.group+'|'+v.size);
+const price=id=>S.raw[id]?S.raw[id].price:rawBy[id].price;
+const ov=v=>S.over[v.key]||{};
+function amt(v,i){const c=v.comps[i],o=(ov(v).comps||{})[i]||{};let s=o.c!==undefined?o.c:c.c;for(const id in c.t){const k=o.k&&o.k[id]!==undefined?o.k[id]:c.t[id];s+=k*price(id)}return s}
+function cost(v){const o=ov(v);return o.manual!=null?o.manual:v.comps.reduce((a,_,i)=>a+amt(v,i),0)}
+function mk(v){const o=ov(v);return o.mk!=null?o.mk:S.markup[v.mk]}
+const pr=v=>Math.round(cost(v)*(1+mk(v)));
+function num(s){s=String(s).trim().replace(/\s/g,'').replace(/,/g,'.');if(s==='')return null;if(!/^[\d+\-*/().]+$/.test(s))return NaN;try{const r=Function('"use strict";return ('+s+')')();return isFinite(r)?r:NaN}catch(e){return NaN}}
+function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',1800)}
+function openSheet(h){$('#sheet').innerHTML=h;$('#sheet').style.display='block';$('#bg').style.display='block'}
+function closeSheet(){$('#sheet').style.display='none';$('#bg').style.display='none';render()}
+$('#bg').onclick=closeSheet;
+let tab='price',cat='all',open={};
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;$('#q').value='';render()});
+$('#q').oninput=()=>{if(tab!=='price'){tab='price'}render()};
+function render(){
+ document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));
+ $('.sbox').style.display=tab==='price'?'':'none';
+ const m={price:price_,calc:calc_,raw:raw_,more:more_};
+ $('#ttl').textContent={price:'Прайс',calc:'Калькулятор',raw:'Сырьё',more:'Ещё'}[tab];window.scrollTo(0,0);$('#view').className='wrap '+tab;
+ m[tab]();
+}
+/* ---------- Прайс ---------- */
+function price_(){
+ const q=$('#q').value.toLowerCase().split(/\s+/).filter(Boolean).map(s=>s.replace('x','*').replace('х','*'));
+ let h='<div class="chips">'+[['all','Все'],['top','Топперы'],['ppu','ППУ'],['spr','Пружинные']].map(([k,n])=>`<div class="chip c-${k} ${cat===k?'on':''}" data-c="${k}">${n}</div>`).join('')+'</div>';
+ const list=V.filter(v=>(cat==='all'||v.cat===cat)&&q.every(t=>(v.group+' '+v.size+' '+CATS[v.cat]).toLowerCase().includes(t)));
+ if(!list.length)h+='<div class="empty">Ничего не найдено</div>';
+ const groups=[...new Set(list.map(v=>v.group))];
+ groups.forEach(g=>{
+  const items=list.filter(v=>v.group===g),isOpen=q.length>0||open[g],c0=items[0].cat;
+  h+=`<div class="card c-${c0}"><div class="gh" data-g="${esc(g)}"><span class="ic">${ICON[c0]}</span><span class="gt"><b>${esc(g)}</b><small>${CATS[c0]} · от ${fmt(Math.min(...items.map(pr)))}</small></span><span class="chev">${isOpen?'▲':'▼'}</span></div>`;
+  if(isOpen)items.forEach(v=>h+=`<div class="row" data-k="${esc(v.key)}"><span class="sz">${esc(v.size)}${ov(v).manual!=null?'<span class="tag">вручную</span>':''}</span><span class="pc"><b>${fmt(pr(v))}</b><i>себест. ${fmt(cost(v))}</i></span></div>`);
+  h+='</div>'});
+ $('#view').innerHTML=h;
+ $('#view').querySelectorAll('.chip').forEach(e=>e.onclick=()=>{cat=e.dataset.c;render()});
+ $('#view').querySelectorAll('.gh').forEach(e=>e.onclick=()=>{open[e.dataset.g]=!open[e.dataset.g];render()});
+ $('#view').querySelectorAll('.row').forEach(e=>e.onclick=()=>detail(e.dataset.k));
+}
+function detail(key){
+ const v=V.find(x=>x.key===key),o=ov(v);
+ const am=v.comps.map((_,i)=>amt(v,i));
+ let h=`<div class="grab"></div><div class="sub">${esc(v.group)}</div><h2>${esc(v.size)}</h2>
+ <div class="hero c-${v.cat}"><div class="hl">Цена оптом</div><div class="big">${fmt(pr(v))}</div><div class="hs"><span>себестоимость ${fmt(cost(v))}</span><span>наценка ${Math.round(mk(v)*1000)/10}%</span><span>прибыль ${fmt(pr(v)-cost(v))}</span></div></div>
+ <div class="bar">${am.map((a,i)=>a>0?`<i style="flex:${a};background:${PAL[i%PAL.length]}"></i>`:'').join('')}</div>
+ <div class="sub" style="margin-top:8px">Из чего складывается (нажмите, чтобы изменить):</div>`;
+ v.comps.forEach((c,i)=>{
+  const o2=(o.comps||{})[i]||{};const parts=Object.keys(c.t).map(id=>{const k=o2.k&&o2.k[id]!==undefined?o2.k[id]:c.t[id];return `${esc(rawBy[id].name)} ${fmt(price(id))} × ${Math.round(k*1000)/1000}`});
+  const cv=o2.c!==undefined?o2.c:c.c;if(cv)parts.push('+ '+fmt(cv));
+  h+=`<div class="kv link" data-i="${i}"><span><span class="dot" style="background:${PAL[i%PAL.length]}"></span>${esc(c.name)}<br><span class="sub">${parts.join(' ; ')}</span></span><span class="v">${fmt(amt(v,i))}</span></div>`});
+ h+=`<label class="f">Наценка, % (пусто — общая)</label><input class="in" id="dmk" inputmode="decimal" value="${o.mk!=null?Math.round(o.mk*1000)/10:''}" placeholder="${Math.round(S.markup[v.mk]*1000)/10}">
+ <label class="f">Своя себестоимость, ₸ (пусто — считать по составу)</label><input class="in" id="dman" inputmode="decimal" value="${o.manual!=null?o.manual:''}">
+ <button class="btn" id="ok">Готово</button><button class="btn g" id="rs">Сбросить правки</button>`;
+ openSheet(h);
+ $('#sheet').querySelectorAll('.kv.link').forEach(e=>e.onclick=()=>{apply();compEdit(key,+e.dataset.i)});
+ function apply(){const o=S.over[key]=S.over[key]||{};const a=num($('#dmk').value),b=num($('#dman').value);o.mk=(a==null||isNaN(a))?null:a/100;o.manual=(b==null||isNaN(b))?null:b;save()}
+ $('#ok').onclick=()=>{apply();closeSheet()};
+ $('#rs').onclick=()=>{delete S.over[key];save();closeSheet();toast('Сброшено')};
+}
+function compEdit(key,i){
+ const v=V.find(x=>x.key===key),c=v.comps[i],o=((S.over[key]||{}).comps||{})[i]||{};
+ let h=`<div class="grab"></div><div class="sub">${esc(v.group)} · ${esc(v.size)}</div><h2>${esc(c.name)} · ${fmt(amt(v,i))}</h2>`;
+ Object.keys(c.t).forEach(id=>{const k=o.k&&o.k[id]!==undefined?o.k[id]:c.t[id];
+  h+=`<label class="f">${esc(rawBy[id].name)} — цена за единицу (меняется везде)</label><input class="in" data-p="${id}" inputmode="decimal" value="${rawBy[id]&&(S.raw[id]&&S.raw[id].expr||price(id))}">
+  <label class="f">Сколько единиц (только для этой позиции)</label><input class="in" data-k="${id}" inputmode="decimal" value="${Math.round(k*10000)/10000}">`});
+ const cv=o.c!==undefined?o.c:c.c;
+ if(cv||!Object.keys(c.t).length)h+=`<label class="f">Фиксированная сумма, ₸</label><input class="in" id="cc" inputmode="decimal" value="${cv}">`;
+ h+=`<button class="btn" id="ok">Готово</button><button class="btn g" id="rs">Сбросить</button>`;
+ openSheet(h);
+ $('#ok').onclick=()=>{const S2=S.over[key]=S.over[key]||{};S2.comps=S2.comps||{};const oo=S2.comps[i]=S2.comps[i]||{};
+  $('#sheet').querySelectorAll('[data-p]').forEach(e=>{const n=num(e.value);if(n!=null&&!isNaN(n)&&n>=0){const id=e.dataset.p;if(n!==price(id)||(S.raw[id]&&S.raw[id].expr!==e.value))S.raw[id]={price:n,expr:/[+\-*/]/.test(e.value)?e.value:null}}});
+  $('#sheet').querySelectorAll('[data-k]').forEach(e=>{const n=num(e.value);if(n!=null&&!isNaN(n)){oo.k=oo.k||{};oo.k[e.dataset.k]=n}});
+  const cc=$('#cc');if(cc){const n=num(cc.value);if(n!=null&&!isNaN(n))oo.c=n}
+  save();detail(key);toast('Пересчитано')};
+ $('#rs').onclick=()=>{if(S.over[key]&&S.over[key].comps)delete S.over[key].comps[i];save();detail(key)};
+}
+/* ---------- Калькулятор ---------- */
+let K={cat:'spr',group:null,size:null,qty:1,mk:'',mode:'any',line:'standart',W:'160',L:'200',H:'20'};
+function modeBar(){return `<div class="chips" style="padding-top:2px"><div class="chip ${K.mode==='any'?'on':''}" data-mode="any">Любой размер</div><div class="chip ${K.mode==='list'?'on':''}" data-mode="list">Из прайса</div></div>`}
+function bindMode(){$('#view').querySelectorAll('[data-mode]').forEach(e=>e.onclick=()=>{K.mode=e.dataset.mode;render()})}
+function engSrc(){return ENGINE.fromData(amt,price,null)}
+function any_(){
+ ENGINE.use(engSrc());
+ const ls=ENGINE.lines(K.cat);if(!ls.some(l=>l.id===K.line)){K.line=ls[0].id;K.H=String(ENGINE.hRange(K.line)[2])}
+ const line=ls.find(l=>l.id===K.line),r=ENGINE.calc(K.line,num(K.W),num(K.L),num(K.H));
+ const mkv=K.mk===''?S.markup[K.cat==='top'?'top':'mat']:(+K.mk||0)/100,q=Math.max(1,+K.qty||1);
+ const seg=(arr,cur,att)=>'<div class="seg">'+arr.map(([k,n])=>`<div class="chip ${att==='data-cat'?'c-'+k:''} ${cur===k?'on':''}" ${att}="${esc(k)}">${esc(n)}</div>`).join('')+'</div>';
+ const hr=ENGINE.hRange(K.line);
+ let h=modeBar();
+ if(r.err)h+=`<div class="hero c-${K.cat}"><div class="hl">${esc(line.name)}</div><div class="big" style="font-size:22px">${esc(r.err)}</div></div>`;
+ else{const c=r.cost,p=Math.round(c*(1+mkv));
+  h+=`<div class="hero c-${K.cat}"><div class="hl">${esc(line.name)} · ${esc(K.W)}×${esc(K.L)} · ${esc(K.H)} см${q>1?' · '+q+' шт':''}</div><div class="big">${fmt(p*q)}</div><div class="hs"><span>за 1 шт ${fmt(p)}</span><span>наценка ${Math.round(mkv*1000)/10}%</span></div></div>
+  <div class="res c-${K.cat}"><div><span class="sub">Себестоимость</span><b>${fmt(c*q)}</b></div><div><span class="sub">Прибыль</span><b style="color:var(--ok)">${fmt((p-c)*q)}</b></div><div><span class="sub">Маржа</span><b>${p?Math.round((p-c)/p*100):0}%</b></div></div>`}
+ h+=`<div class="card c-${K.cat}" style="padding:16px;margin-top:14px"><label class="f" style="margin-top:0">Тип</label>${seg(Object.entries(CATS),K.cat,'data-cat')}
+ <label class="f">Модель</label>${seg(ls.map(l=>[l.id,l.name]),K.line,'data-line')}
+ <div style="display:flex;gap:10px"><div style="flex:1"><label class="f">Ширина, см</label><input class="in" id="aw" inputmode="decimal" value="${esc(K.W)}"></div><div style="flex:1"><label class="f">Длина, см</label><input class="in" id="al" inputmode="decimal" value="${esc(K.L)}"></div><div style="flex:1"><label class="f">Высота, см</label><input class="in" id="ah" inputmode="decimal" value="${esc(K.H)}"></div></div>
+ <div class="sub" style="margin-top:6px">Высота для этой модели: ${hr[0]}–${hr[1]} см</div>
+ <div style="display:flex;gap:10px"><div style="flex:1"><label class="f">Количество</label><input class="in" id="kq" inputmode="numeric" value="${esc(K.qty)}"></div>
+ <div style="flex:1"><label class="f">Наценка, %</label><input class="in" id="km" inputmode="decimal" placeholder="${Math.round(S.markup[K.cat==='top'?'top':'mat']*1000)/10}" value="${esc(K.mk)}"></div></div></div>`;
+ if(!r.err){h+=`<div class="card" style="padding:6px 0"><div class="sub" style="padding:10px 16px 4px">Состав себестоимости (${esc(r.note)})</div>`;
+  r.items.forEach((it,i)=>h+=`<div class="kv" style="padding:10px 16px"><span><span class="dot" style="background:${PAL[i%PAL.length]}"></span>${esc(it.name)}</span><span class="v">${fmt(it.sum)}</span></div>`);h+='</div>'}
+ $('#view').innerHTML=h;bindMode();
+ const v2=$('#view');
+ v2.querySelectorAll('[data-cat]').forEach(e=>e.onclick=()=>{K.cat=e.dataset.cat;K.line=null;render()});
+ v2.querySelectorAll('[data-line]').forEach(e=>e.onclick=()=>{K.line=e.dataset.line;const r2=ENGINE.hRange(K.line);const hv=num(K.H);if(!(hv>=r2[0]&&hv<=r2[1]))K.H=String(r2[2]);render()});
+ [['aw','W'],['al','L'],['ah','H'],['kq','qty'],['km','mk']].forEach(([id,k])=>$('#'+id).oninput=e=>{K[k]=e.target.value;const f=id;any_();const el=$('#'+f);if(el){el.focus();const l=el.value.length;try{el.setSelectionRange(l,l)}catch(e){}}});
+}
+function calc_(){
+ if(K.mode==='any')return any_();
+ const gs=[...new Set(V.filter(v=>v.cat===K.cat).map(v=>v.group))];
+ if(!gs.includes(K.group))K.group=gs[0];
+ const ss=V.filter(v=>v.group===K.group).map(v=>v.size);
+ if(!ss.includes(K.size))K.size=ss.includes('160*200')?'160*200':ss[0];
+ const v=V.find(x=>x.group===K.group&&x.size===K.size);
+ const m=K.mk===''?mk(v):(+K.mk||0)/100,q=Math.max(1,+K.qty||1),c=cost(v),p=Math.round(c*(1+m));
+ const seg=(arr,cur,att)=>'<div class="seg">'+arr.map(([k,n])=>`<div class="chip ${att==='data-cat'?'c-'+k:''} ${cur===k?'on':''}" ${att}="${esc(k)}">${esc(n)}</div>`).join('')+'</div>';
+ let h=modeBar()+`<div class="hero c-${K.cat}" style="margin-top:6px"><div class="hl">${esc(K.group)} · ${esc(K.size)}${q>1?' · '+q+' шт':''}</div><div class="big">${fmt(p*q)}</div><div class="hs"><span>за 1 шт ${fmt(p)}</span><span>наценка ${Math.round(m*1000)/10}%</span></div></div>
+ <div class="res c-${K.cat}"><div><span class="sub">Себестоимость</span><b>${fmt(c*q)}</b></div><div><span class="sub">Прибыль</span><b style="color:var(--ok)">${fmt((p-c)*q)}</b></div><div><span class="sub">Маржа</span><b>${p?Math.round((p-c)/p*100):0}%</b></div></div>
+ <div class="card c-${K.cat}" style="padding:16px;margin-top:14px"><label class="f" style="margin-top:0">Тип</label>${seg(Object.entries(CATS),K.cat,'data-cat')}
+ <label class="f">Модель</label>${seg(gs.map(g=>[g,g]),K.group,'data-grp')}
+ <label class="f">Размер</label>${seg(ss.map(s=>[s,s]),K.size,'data-sz')}
+ <div style="display:flex;gap:10px"><div style="flex:1"><label class="f">Количество</label><input class="in" id="kq" inputmode="numeric" value="${K.qty}"></div>
+ <div style="flex:1"><label class="f">Наценка, %</label><input class="in" id="km" inputmode="decimal" placeholder="${Math.round(mk(v)*1000)/10}" value="${K.mk}"></div></div>
+ <button class="btn g" id="kd">Состав и правка</button></div>`;
+ $('#view').innerHTML=h;bindMode();
+ const v2=$('#view');
+ v2.querySelectorAll('[data-cat]').forEach(e=>e.onclick=()=>{K.cat=e.dataset.cat;K.group=null;render()});
+ v2.querySelectorAll('[data-grp]').forEach(e=>e.onclick=()=>{K.group=e.dataset.grp;render()});
+ v2.querySelectorAll('[data-sz]').forEach(e=>e.onclick=()=>{K.size=e.dataset.sz;render()});
+ $('#kq').oninput=e=>{K.qty=e.target.value;upd()};$('#km').oninput=e=>{K.mk=e.target.value;upd()};
+ function upd(){const f=document.activeElement.id;calc_();const el=$('#'+f);if(el){el.focus();const l=el.value.length;try{el.setSelectionRange(l,l)}catch(e){}}}
+ $('#kd').onclick=()=>detail(v.key);
+}
+/* ---------- Сырьё ---------- */
+function raw_(){
+ const usage={};V.forEach(v=>{const s=new Set();v.comps.forEach(c=>Object.keys(c.t).forEach(id=>s.add(id)));s.forEach(id=>usage[id]=(usage[id]||0)+1)});
+ let h=`<div class="card c-spr" style="padding:16px"><b>Наценка</b><div class="sub">Можно вводить числа и выражения, например 18500/30</div>
+ <div style="display:flex;gap:10px"><div style="flex:1"><label class="f">Топперы, %</label><input class="in" id="mt" inputmode="decimal" value="${Math.round(S.markup.top*1000)/10}"></div><div style="flex:1"><label class="f">Матрасы, %</label><input class="in" id="mm" inputmode="decimal" value="${Math.round(S.markup.mat*1000)/10}"></div></div></div>`;
+ [...new Set(DATA.raw.map(r=>r.sec))].forEach(sec=>{
+  h+=`<div class="sec">${esc(sec)}</div><div class="card">`;
+  DATA.raw.filter(r=>r.sec===sec).forEach(r=>h+=`<div class="rawrow"><div>${esc(r.name)}<div class="sub">${usage[r.id]?'в '+usage[r.id]+' позициях':'не используется'}</div></div><input class="in" data-r="${r.id}" inputmode="decimal" value="${S.raw[r.id]&&S.raw[r.id].expr||price(r.id)}"></div>`);
+  h+='</div>'});
+ $('#view').innerHTML=h;
+ $('#mt').onchange=e=>{const n=num(e.target.value);if(n!=null&&!isNaN(n)){S.markup.top=n/100;save();toast('Пересчитано')}};
+ $('#mm').onchange=e=>{const n=num(e.target.value);if(n!=null&&!isNaN(n)){S.markup.mat=n/100;save();toast('Пересчитано')}};
+ $('#view').querySelectorAll('[data-r]').forEach(e=>e.onchange=()=>{const n=num(e.value);if(n==null||isNaN(n)||n<0){toast('Введите число');e.value=price(e.dataset.r);return}
+  S.raw[e.dataset.r]={price:n,expr:/[+\-*/]/.test(e.value)?e.value:null};save();toast('Сохранено, цены пересчитаны')});
+}
+/* ---------- Ещё ---------- */
+function more_(){
+ $('#view').innerHTML=`<div class="card" style="padding:14px"><b>Excel</b><div class="sub">Выгрузить прайс в Excel или загрузить обновлённые цены сырья из файла (лист «Сырье», как в вашей таблице).</div>
+ <button class="btn" id="ex">Выгрузить в Excel</button><button class="btn g" id="im">Загрузить из Excel</button></div>
+ <div class="card" style="padding:14px"><b>Файл цен для сайтов</b><div class="sub">Скачает prices.js с текущими ценами сырья и наценками. В нём только готовые цены — себестоимость и сырьё не видны. Замените им файл prices.js на сайтах Dala Foam, Baluya и Hasmat.</div><button class="btn" id="pub">Скачать prices.js</button></div>
+ <div class="card" style="padding:14px"><b>Резервная копия</b><div class="sub">Все правки уже сохраняются на этом устройстве. Копия нужна, чтобы перенести данные на другое устройство.</div>
+ <button class="btn g" id="bj">Скачать копию</button><button class="btn g" id="rj">Восстановить из копии</button></div>
+ <div class="card" style="padding:14px"><b>Что исправлено в вашей таблице</b><pre>• Пружинные: боковина ППУ считалась по цене клея (1500) вместо ППУ боковина (1350) — для всех размеров кроме 80*200.
+• Топперы: у части размеров в себестоимость не входило «Производство» (160, 180, 200 у кокосового и простого).
+• Топпер 90*200: жаккард был вписан числом 1680 вместо цены из сырья.
+• ППУ: себестоимость 140*200 (1 ст. кокос 20) и 140*200 (1 ст. кокос 10) была вписана вручную.
+• ППУ и 25/30 см: упаковка, клей и работа были числами, теперь берутся из сырья.</pre>
+ <div class="sub" style="margin-top:6px">Изменились цены у ${DIFF.length} позиций:</div><pre>${DIFF.map(d=>d[0]+' '+d[1]+': '+fmt(d[2])+' → '+fmt(d[3])).join('\n')}</pre></div>
+ <div class="card" style="padding:14px"><b>Сбросить всё</b><div class="sub">Вернуть цены сырья и наценки как в исходном Excel.</div><button class="btn r" id="rst">Сбросить</button></div>
+ <div class="sub" style="text-align:center">${saveOK?'Данные хранятся на этом устройстве':'Внимание: браузер не даёт сохранять данные'}</div>`;
+ $('#ex').onclick=exportX;$('#pub').onclick=()=>{const src=ENGINE.fromData(amt,price,v=>1+S.markup[v.mk]);dl(new Blob(['/* Цены для сайта (обезличенные, без себестоимости). Обновлять: внутренний калькулятор → «Ещё» → «Файл цен для сайтов». */\nvar PUB='+JSON.stringify(ENGINE.exportPub(src))+';\n'],{type:'text/javascript'}),'prices.js');toast('prices.js скачан')};$('#im').onclick=()=>$('#fx').click();$('#bj').onclick=()=>dl(new Blob([JSON.stringify(S)],{type:'application/json'}),'price-backup.json');$('#rj').onclick=()=>$('#fj').click();
+ $('#rst').onclick=()=>{if(confirm('Сбросить все правки?')){S={v:1,raw:{},markup:{...DATA.markup},over:{}};save();toast('Сброшено');render()}};
+}
+function dl(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+function exportX(){
+ try{
+ const wb=XLSX.utils.book_new();
+ const r=[...DATA.raw.map(x=>[x.name,price(x.id)]),['Наценка топпер',S.markup.top],['Наценка матрас',S.markup.mat]];
+ XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(r),'Сырье');
+ XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([['Тип','Модель','Размер','Себестоимость','Наценка %','Цена оптом'],...V.map(v=>[CATS[v.cat],v.group,v.size,Math.round(cost(v)),Math.round(mk(v)*1000)/10,pr(v)])]),'Прайс');
+ const s=[['Модель','Размер','Компонент','Сумма']];V.forEach(v=>v.comps.forEach((c,i)=>s.push([v.group,v.size,c.name,Math.round(amt(v,i))])));
+ XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(s),'Состав');
+ XLSX.writeFile(wb,'Прайс_матрасы.xlsx');toast('Файл выгружен')}catch(e){toast('Не удалось выгрузить')}
+}
+const nn=s=>String(s).toLowerCase().replace(/\s+/g,' ').trim();
+$('#fx').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+ try{const wb=XLSX.read(await f.arrayBuffer());const sn=wb.SheetNames.find(n=>nn(n)==='сырье');if(!sn){toast('Не нашёл лист «Сырье»');return}
+  const rows=XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1});let n=0;
+  rows.forEach(r=>{const name=nn(r[0]||''),val=r[1];if(!name||typeof val!=='number')return;
+   if(name==='наценка топпер'){S.markup.top=val;n++;return}if(name==='наценка матрас'){S.markup.mat=val;n++;return}
+   const it=DATA.raw.find(x=>nn(x.name)===name);if(it){S.raw[it.id]={price:val,expr:null};n++}});
+  save();toast('Обновлено значений: '+n);render()}catch(err){toast('Не удалось прочитать файл')}};
+$('#fj').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const s=JSON.parse(await f.text());if(s.v!==1)throw 0;S=s;save();toast('Восстановлено');render()}catch(err){toast('Неверный файл')}};
+try{if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
+render();
+</script>
+</body>
+</html>
