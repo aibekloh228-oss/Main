@@ -1,5 +1,6 @@
 /* 3D-матрас: процедурная модель на Three.js. Собирается в mattress3d.js (IIFE) → window.M3D */
 import * as THREE from 'three';
+import { field } from './field.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 
 const CM = 0.01; // 1 см в метрах сцены
@@ -337,4 +338,4 @@ export function mount(cv, opts) {
   };
 }
 
-window.M3D = { mount, layers, ok: webglOk };
+window.M3D = { mount, layers, field, ok: webglOk };

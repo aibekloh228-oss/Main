@@ -12,15 +12,68 @@ SEARCH = '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" 
 
 BR = {
  'dalafoam': dict(name='Dala Foam', nav_logo='dalafoam-mark.png', theme='#1d4436', fonts='https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&display=swap'),
- 'baluya': dict(name='BALUYA', nav_logo='baluya-mark.png', theme='#5c0517', fonts='https://fonts.googleapis.com/css2?family=Cormorant:wght@500;600;700&family=Golos+Text:wght@400;500;600&display=swap'),
+ 'baluya': dict(name='BALUYA', nav_logo='baluya-mark-c.png', theme='#5c0517', fonts='https://fonts.googleapis.com/css2?family=Cormorant:ital,wght@0,500;0,600;0,700;1,500&family=Golos+Text:wght@400;500;600&display=swap'),
  'hasmat': dict(name='HASMAT', nav_logo='hasmat-mark.png', ftr_logo='hasmat-mark-w.png', theme='#032e7c', fonts='https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&family=Golos+Text:wght@400;500;600&display=swap'),
 }
+
+# Темы v4: структура одна, характер по уровню бренда и цветам логотипа.
+# BALUYA — люкс: весь сайт тёмный, бордо + шампань, засечки как в логотипе.
+# HASMAT — средний: светлый, голубой + тёмно-синий, широкий Montserrat.
+# Dala Foam — свежий: светлый шалфей + зелёный, тёмно-лесной первый экран.
+THEME = {
+ 'dalafoam': dict(
+  head='"Onest",system-ui,sans-serif', body='"Onest",system-ui,sans-serif', hw=800, hls='-.04em', logo_w=700, logo_ls='0',
+  bg='#f2f7f1', bg2='#e5efe3', surface='#ffffff', surface_h='#f4f9f3', ink='#0f2a20', ink2='#2c4a3e', mute='#5b7469',
+  line='rgba(15,42,32,.10)', line2='rgba(15,42,32,.20)', accent='#2ea873', accent_ink='#1d7d52', brand='#1d4436',
+  btn='#1d4436', btn_h='#0f2a20', btn_ink='#ffffff', alt='#ffffff',
+  hx1='#1d4436', hx2='#0b1f17', hx_ink='#f2f7f1', hx_mute='rgba(242,247,241,.74)', hx_btn='#2ea873', hx_btn_ink='#06170f',
+  fxw='#e9f7ec', fxa='#5fd19d', fxb='#d8f0a8',
+  sc=['#f2f7f1', '#e3efe2', '#edf3e2', '#d9eadb', '#eef4ec'], dark=False),
+ 'baluya': dict(
+  head='"Cormorant",Georgia,serif', body='"Golos Text",system-ui,sans-serif', hw=600, hls='-.01em', logo_w=600, logo_ls='.18em',
+  bg='#12060a', bg2='#1a080f', surface='#1f0b12', surface_h='#2a1019', ink='#f6ece4', ink2='#dcc6bc', mute='#a98f88',
+  line='rgba(246,236,228,.10)', line2='rgba(246,236,228,.20)', accent='#c9a86e', accent_ink='#e2c793', brand='#78061c',
+  btn='#e6cfa3', btn_h='#f3e0bb', btn_ink='#1a080f', alt='#1a080f',
+  hx1='#3a0713', hx2='#0d0407', hx_ink='#f6ece4', hx_mute='rgba(246,236,228,.72)', hx_btn='#e6cfa3', hx_btn_ink='#1a080f',
+  fxw='#f6e7dc', fxa='#d0324f', fxb='#e8c98f',
+  sc=['#12060a', '#1c0710', '#230b13', '#16060c', '#1d0a11'], dark=True),
+ 'hasmat': dict(
+  head='"Montserrat",system-ui,sans-serif', body='"Golos Text",system-ui,sans-serif', hw=800, hls='-.03em', logo_w=800, logo_ls='.22em',
+  bg='#f5f8fe', bg2='#e8effb', surface='#ffffff', surface_h='#f2f6fe', ink='#071a44', ink2='#27407a', mute='#5b6c93',
+  line='rgba(7,26,68,.10)', line2='rgba(7,26,68,.20)', accent='#2d6fe0', accent_ink='#1f5bc4', brand='#032e7c',
+  btn='#2d6fe0', btn_h='#1f5bc4', btn_ink='#ffffff', alt='#ffffff',
+  hx1='#0a3a96', hx2='#021a4d', hx_ink='#f2f6ff', hx_mute='rgba(242,246,255,.74)', hx_btn='#ffffff', hx_btn_ink='#032e7c',
+  fxw='#eaf2ff', fxa='#6fa3ff', fxb='#9fe6ff',
+  sc=['#f5f8fe', '#e4edfc', '#eef3fb', '#dbe7fb', '#f0f5fd'], dark=False),
+}
+DARK = {k: dict(bg=v['bg']) for k, v in THEME.items()}
+def tokens(key):
+    d = THEME[key]
+    mr = ('--mr-top1:#ffffff;--mr-top2:#efe9e4;--mr-side1:#f7f2ee;--mr-side2:#d8cdc6;--mr-stitch:rgba(60,10,20,.16);--mr-shadow:rgba(0,0,0,.6);'
+          if d['dark'] else '--mr-top1:#ffffff;--mr-top2:#eaf0f4;--mr-side1:#f6f8fa;--mr-side2:#d3dce3;--mr-stitch:rgba(0,0,0,.13);--mr-shadow:rgba(10,30,40,.28);')
+    return f""":root{{
+ --f-head:{d['head']};--f-body:{d['body']};--f-num:{d['head'] if key != 'baluya' else d['body']};--f-logo:{d['head']};
+ --hw:{d['hw']};--hls:{d['hls']};--logo-w:{d['logo_w']};--logo-ls:{d['logo_ls']};
+ --bg:{d['bg']};--bg2:{d['bg2']};--ink:{d['ink']};--ink-2:{d['ink2']};--mute:{d['mute']};--line:{d['line']};--line-2:{d['line2']};
+ --accent:{d['accent']};--accent-ink:{d['accent_ink']};--brand:{d['brand']};
+ --surface:{d['surface']};--surface-h:{d['surface_h']};--panel:{d['surface']};--field:{d['alt']};--opt-bg:transparent;
+ --btn:{d['btn']};--btn-h:{d['btn_h']};--btn-ink:{d['btn_ink']};
+ --res:{d['hx1'] if not d['dark'] else '#2a0a13'};--res-ink:#fff;--res-btn:{d['hx_btn']};--res-btn-h:#fff;--res-btn-ink:{d['hx_btn_ink']};--res-line:rgba(255,255,255,.32);
+ --inv:{d['hx1']};--inv-ink:{d['hx_ink']};--inv-btn:{d['hx_btn']};--inv-btn-h:#fff;--inv-btn-ink:{d['hx_btn_ink']};
+ --hx1:{d['hx1']};--hx2:{d['hx2']};--hx-ink:{d['hx_ink']};--hx-mute:{d['hx_mute']};--hx-btn:{d['hx_btn']};--hx-btn-ink:{d['hx_btn_ink']};
+ --hdr-bg:{d['bg']};--ftr-bg:{d['bg2']};
+ --fx-w:{d['fxw']};--fx-a:{d['fxa']};--fx-b:{d['fxb']};
+ {mr}--mr-pipe:{d['brand'] if not d['dark'] else '#8a0f27'};--mr-q:#f6f7f8;--mr-p:#efe2b0;--mr-s:#e6eaee;--mr-spring:#8c99a6;
+ --r-lg:{'4px' if key == 'baluya' else ('10px' if key == 'hasmat' else '22px')};--r-btn:{'2px' if key == 'baluya' else ('8px' if key == 'hasmat' else '99px')};--r-opt:{'2px' if key == 'baluya' else ('8px' if key == 'hasmat' else '12px')};--r-sw:8px;
+}}
+"""
 
 class Ctx:
     def __init__(s, key, lang):
         s.key, s.lang, s.b = key, lang, BR[key]
         s.u, s.p, s.t = UI[lang], PAGE[lang], BRAND_TXT[key][lang]
         s.s = SHOP[lang]
+        s.v = V4[lang]
         s.A = '' if lang == 'kk' else '../'   # путь к общим файлам
         s.name = s.b['name']
 
@@ -42,7 +95,7 @@ def head(c, page, title, desc):
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>{title}</title>
 <meta name="description" content="{desc}">
-<meta name="theme-color" content="{c.b['theme']}">
+<meta name="theme-color" content="{THEME[c.key]['bg']}">
 <meta property="og:title" content="{title}"><meta property="og:description" content="{desc}"><meta property="og:image" content="{c.A}img/{c.key}-logo.png">
 <link rel="alternate" hreflang="kk" href="{kk_href}"><link rel="alternate" hreflang="ru" href="{ru_href}">
 <link rel="icon" href="{c.A}img/{c.key}-mark.png">
@@ -55,7 +108,7 @@ def header(c, page):
     links = ''.join(f'<a href="{h}"{" aria-current=\"page\"" if h==page else ""}>{t}</a>' for h, t in c.u['nav'])
     other = ('ru/' if c.lang == 'kk' else '../') + page
     lang = f'<a class="lang" data-lang href="{other}" hreflang="{"ru" if c.lang=="kk" else "kk"}" lang="{"ru" if c.lang=="kk" else "kk"}" title="{c.u["lang_other_name"]}">{c.u["lang_other"]}</a>'
-    return f'''<body class="b-{c.key} p-{page.split('.')[0]} l-{c.lang}">
+    return f'''<body class="b-{c.key}{' t-dark' if THEME[c.key]['dark'] else ' t-light'} p-{page.split('.')[0]} l-{c.lang}">
 <a class="skip" href="#main">{c.u['skip']}</a>
 <header class="hdr"><div class="wrap hdr-in">
  <a class="logo" href="index.html" aria-label="{c.name} — {c.u['home']}"><img src="{c.A}img/{c.b['nav_logo']}" alt="" width="40" height="40"><span>{c.name}</span></a>
@@ -169,17 +222,14 @@ SC = {
   ('Закажете до 15:00 —<br>привезём сегодня.', 'Делаем в своём цехе, поэтому успеваем в тот же день, даже когда нужен нестандартный размер.', 'wa'),
   ('Зарубежные технологии.<br>Своё производство.', 'Каждый матрас собираем и проверяем сами. Это не кустарная сборка.', 'mat'),
  ]}
-SC_BG = {
- 'dalafoam': ['#eef3ea', '#e3ede2', '#f4f0e6', '#d9e8dc', '#eef3ea'],
- 'baluya':   ['#f6ecea', '#efdcd9', '#f7f0ea', '#ecd3d1', '#f6ecea'],
- 'hasmat':   ['#edf2fc', '#dfe9fb', '#f1f4fa', '#d6e3fa', '#edf2fc'],
-}
+SC_BG = {k: v['sc'] for k, v in THEME.items()}   # фон под каждой сценой шоукейса
 
 def showcase(c):
     t, u, p = c.t, c.u, c.p
     d = SC[c.lang]
     secs = []
     for i, (h, txt, act) in enumerate(d):
+        if i == 0: continue
         side = 'l' if i % 2 == 0 else 'r'
         if i == 0:
             btns = f'<div class="actions"><a class="btn" href="catalog.html">{u["see_catalog"]}</a><a class="btn btn-line" href="calculator.html">{u["calc_price"]}</a></div>'
@@ -192,21 +242,62 @@ def showcase(c):
             body = f'<h2 class="sc-h{big}">{h}</h2><p class="lead">{txt}</p><div class="actions">{a}</div>'
         secs.append(f'<section class="sc-sec sc-{side}" data-sc="{i}" data-bg="{SC_BG[c.key][i]}"><div class="wrap"><div class="sc-txt">{body}</div></div></section>')
     fb = stage(c, 'elit', 'sc-fb', 160, 200, 28, auto=True)
-    return f'<div class="sc" data-showcase><canvas class="sc-cv" aria-hidden="true"></canvas><div class="sc-fbwrap">{fb}</div>' + ''.join(secs) + '</div>'
+    return f'<div class="sc" id="more" data-showcase data-off="1"><canvas class="sc-cv" aria-hidden="true"></canvas><div class="sc-fbwrap">{fb}</div>' + ''.join(secs) + '</div>'
+
+ARROW = '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>'
+DOWN = '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg>'
+PHONE = '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 0-2 2A16 16 0 0 1 3 6a2 2 0 0 0 2-2"/></svg>'
+
+def hx(c):
+    """Первый экран: поле частиц, огромное имя бренда, категория в h1."""
+    v, u = c.v, c.u
+    return f'''<section class="hx" data-field>
+ <canvas class="hx-cv" aria-hidden="true"></canvas>
+ <div class="wrap hx-in" data-enter>
+  <h1 class="hx-h"><span class="hx-brand">{c.name}</span><span class="hx-sub">{v['hx_sub']}</span></h1>
+  <p class="hx-lead">{v['hx_lead']}</p>
+  <div class="actions"><a class="btn" href="catalog.html">{u['see_catalog']}</a><a class="btn btn-line" href="calculator.html">{u['calc_price']}</a></div>
+ </div>
+ <a class="hx-down" href="#more" aria-label="{v['hx_down']}">{DOWN}</a>
+</section>'''
+
+def models(c):
+    """Модели: по карточке на линейку, внутри три рендера веером."""
+    cards = ''
+    for k, n, d, mid, ids in CATS[c.lang]:
+        fan = ''.join(f'<svg class="fan-i fan-{i}" viewBox="0 0 420 290" data-mr="{m}" aria-hidden="true"></svg>' for i, m in enumerate((ids + ids)[:3]))
+        cards += (f'<a class="mc" href="catalog.html?t={k}"><div class="fan">{fan}</div>'
+                  f'<div class="mc-body"><span class="mc-n">{c.u["models_n"](len(ids))}</span><h3>{n}</h3><p>{d}</p>'
+                  f'<span class="rnd" aria-hidden="true">{ARROW}</span></div></a>')
+    return f'<section class="sec v-sec" id="models"><div class="wrap"><h2 class="v-h">{c.v["models_h"]}</h2><div class="mcs">{cards}</div></div></section>'
+
+def prices(c):
+    rows = ''
+    for k, n, d, mid, ids in CATS[c.lang]:
+        for i in ids:
+            rows += (f'<a class="pr" href="model.html?m={i}"><b class="pr-n">{NAMES[c.lang][i]}</b>'
+                     f'<span class="pr-d">{JS[c.lang]["M"][i]["feel"]}</span><span class="pr-p" data-from="{i}">&nbsp;</span>'
+                     f'<span class="pr-go">{c.v["price_go"]} {ARROW}</span></a>')
+    return (f'<section class="sec v-sec" id="prices"><div class="wrap"><div class="v-hrow"><h2 class="v-h">{c.v["price_h"]}</h2><p>{c.v["price_p"]}</p></div>'
+            f'<div class="prs">{rows}</div></div></section>')
+
+def steps4(c):
+    li = ''.join(f'<li><span class="st-n">0{i+1}</span><h3>{a}</h3><p>{b}</p></li>' for i, (a, b) in enumerate(STEPS[c.lang]))
+    return f'<section class="sec v-sec" id="steps"><div class="wrap"><h2 class="v-h">{c.v["steps_h"]}</h2><ol class="st">{li}</ol></div></section>'
+
+def big_cta(c):
+    v = c.v
+    return f'''<section class="bc"><div class="wrap bc-in">
+ <h2 class="bc-h">{v['cta_h']}</h2><p>{v['cta_p']}</p>
+ <div class="bc-pills"><a class="btn" data-wa href="contacts.html">{WA}WhatsApp</a><a class="btn btn-line" data-phone-btn href="contacts.html">{PHONE}{v['call']}</a><a class="btn btn-line" href="calculator.html">{v['calc']} {ARROW}</a></div>
+</div></section>'''
 
 def p_index(c):
     p = c.p
-    ranges = ''.join(f'''<a class="range" href="catalog.html?t={k}"><div class="range-img"><svg viewBox="0 0 420 290" data-mr="{mid}" aria-hidden="true"></svg></div><div class="range-txt"><h3>{n}</h3><p>{d}</p><span class="link">{c.u['models_n'](len(ids))}</span></div></a>''' for k, n, d, mid, ids in CATS[c.lang])
-    upg = ''.join(f'<li><span class="swatch sw-{k}"></span><div><h3>{a}</h3><span class="tag tag-{"base" if g in ("Основа","Негізгі") else "up"}">{g}</span><p>{d.split(". ")[0]}.</p></div></li>' for k, a, g, d in FILLS[c.lang][:4])
-    sizes = ''.join(f'<li>{s}</li>' for s in SIZES_STD)
-    steps = ''.join(f'<li><h3>{a}</h3><p>{b}</p></li>' for a, b in STEPS[c.lang])
-    return (head(c, 'index.html', p['idx_title'].format(b=c.name), c.t['lead']) + header(c, 'index.html') + showcase(c) + '<div class="sc-after">' + f'''
-<section class="sec"><div class="wrap"><div class="sec-h"><h2>{p['lines_h']}</h2><a class="link" href="catalog.html">{p['all_catalog']}</a></div><div class="ranges">{ranges}</div></div></section>
-<section class="sec sec-calc"><div class="wrap"><div class="sec-h"><div><h2>{c.t['calc_h']}</h2><p>{c.t['calc_p']}</p></div></div>{calc_block(c, False)}</div></section>
-<section class="sec"><div class="wrap split"><div><h2>{p['upg_h']}</h2><p class="lead">{p['upg_p']}</p><a class="btn btn-line" href="materials.html">{p['upg_more']}</a></div><ul class="mats">{upg}</ul></div></section>
-<section class="dlv"><div class="wrap dlv-in"><div class="dlv-clock" aria-hidden="true">15:00</div><div><h2>{p['dlv_h']}</h2><p>{p['dlv_p']}</p><h3>{p['dlv_sizes']}</h3><ul class="sizes">{sizes}</ul></div></div></section>
-<section class="sec"><div class="wrap"><div class="sec-h"><h2>{p['steps_h']}</h2><a class="link" href="order.html">{p['steps_more']}</a></div><ol class="steps">{steps}</ol></div></section>
-''' + '</div>' + cta(c) + footer(c))
+    return (head(c, 'index.html', p['idx_title'].format(b=c.name), c.v['hx_lead']) + header(c, 'index.html') + hx(c) + showcase(c) + '<div class="sc-after">' +
+            models(c) + prices(c) +
+            f'<section class="sec v-sec sec-calc" id="calc"><div class="wrap"><h2 class="v-h">{c.v["calc_h"]}</h2>{calc_block(c, False)}</div></section>' +
+            steps4(c) + '</div>' + big_cta(c) + footer(c))
 
 def cta(c):
     return f'<section class="cta"><div class="wrap cta-in"><div><h2>{c.t["cta_h"]}</h2><p>{c.t["cta_p"]}</p></div><a class="btn btn-inv" data-wa href="contacts.html">{WA}{c.u["wa_write"]}</a></div></section>'
@@ -349,7 +440,7 @@ def main():
             for name, fn in PAGES.items():
                 open(os.path.join(d if lang == 'kk' else os.path.join(d, 'ru'), name), 'w').write(fn(c))
             open(os.path.join(d, f'i18n-{lang}.js'), 'w').write('/* Тексты для скриптов сайта */\nwindow.T=' + json.dumps(dict(JS[lang], **SHOP[lang], lang=lang, names=NAMES[lang], opts=dict(OPTIONS[lang])), ensure_ascii=False) + ';\n')
-        open(os.path.join(d, 'style.css'), 'w').write(css + '\n' + open(os.path.join(SH, f'theme-{key}.css')).read() + '\n' + open(os.path.join(SH, f'v3-{key}.css')).read())
+        open(os.path.join(d, 'style.css'), 'w').write(css + '\n' + open(os.path.join(SH, 'v4.css')).read() + '\n' + tokens(key))
         for f in ['engine.js', 'prices.js', 'render.js', 'site.js']: shutil.copy(os.path.join(SH, f), d)
         shutil.copy(os.path.join(R, 'dist', 'mattress3d.js'), d)
         open(os.path.join(d, 'config.js'), 'w').write(config_js(b))
