@@ -7,6 +7,9 @@ R = os.path.dirname(os.path.abspath(__file__)); SH = os.path.join(R, 'shared'); 
 WA = '<svg class="ic" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.9c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.1 5.1 0 0 0 1.1 2.7 11.6 11.6 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.1-1.2l-.4-.2Z"/></svg>'
 ROT = '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/></svg>'
 
+CART = '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2l2.2 10.2a1.5 1.5 0 0 0 1.5 1.2h8.6a1.5 1.5 0 0 0 1.4-1.1L20.5 8H6.2"/><circle cx="9.5" cy="19.5" r="1.3"/><circle cx="17" cy="19.5" r="1.3"/></svg>'
+SEARCH = '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>'
+
 BR = {
  'dalafoam': dict(name='Dala Foam', nav_logo='dalafoam-mark.png', theme='#1d4436', fonts='https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&display=swap'),
  'baluya': dict(name='BALUYA', nav_logo='baluya-mark.png', theme='#5c0517', fonts='https://fonts.googleapis.com/css2?family=Cormorant:wght@500;600;700&family=Golos+Text:wght@400;500;600&display=swap'),
@@ -17,6 +20,7 @@ class Ctx:
     def __init__(s, key, lang):
         s.key, s.lang, s.b = key, lang, BR[key]
         s.u, s.p, s.t = UI[lang], PAGE[lang], BRAND_TXT[key][lang]
+        s.s = SHOP[lang]
         s.A = '' if lang == 'kk' else '../'   # путь к общим файлам
         s.name = s.b['name']
 
@@ -59,6 +63,7 @@ def header(c, page):
  {lang}
  <a class="phone" data-phone href="contacts.html"></a>
  <a class="btn btn-sm" data-wa href="contacts.html">{WA}WhatsApp</a>
+ <button class="cart-btn" type="button" data-cart-open aria-label="{c.s['cartOpen']}">{CART}<span class="cart-n" data-cart-n hidden>0</span></button>
  <button class="burger" type="button" aria-label="{c.u['menu_open']}" aria-expanded="false"><span></span></button>
 </div></header>
 <main id="main">'''
@@ -83,9 +88,9 @@ def page_head(c, title, lead, crumb):
     return f'<section class="ph"><div class="wrap">{cr}<h1>{title}</h1>' + (f'<p class="lead">{lead}</p>' if lead else '') + '</div></section>'
 
 def card(c, id_, cat):
-    return f'''<article class="pc" data-cat="{cat}"><a href="model.html?m={id_}">
+    return f'''<article class="pc" data-cat="{cat}" data-id="{id_}" data-firm="{FIRM_N[id_]}" data-q="{NAMES[c.lang][id_].lower()} {NAMES['ru' if c.lang=='kk' else 'kk'][id_].lower()} {FIRM[c.lang][id_].lower()}"><a href="model.html?m={id_}">
  <div class="pc-img"><svg viewBox="0 0 420 290" data-mr="{id_}" aria-hidden="true"></svg></div>
- <div class="pc-body"><h3>{NAMES[c.lang][id_]}</h3><p>{FIRM[c.lang][id_]}</p><span class="pc-price" data-from="{id_}">&nbsp;</span></div></a></article>'''
+ <div class="pc-body"><h3>{NAMES[c.lang][id_]}</h3><p>{FIRM[c.lang][id_]}</p><span class="pc-firm" aria-hidden="true">{''.join('<i class="on"></i>' if k < FIRM_N[id_] else '<i></i>' for k in range(5))}</span><span class="pc-price" data-from="{id_}">&nbsp;</span><span class="pc-stock">{c.s['inStock']}</span></div></a></article>'''
 
 def calc_block(c, full):
     u = c.u; sx = 'f' if full else 'm'
@@ -113,7 +118,7 @@ def calc_block(c, full):
    <div class="cr-price" data-k="price">—</div>
    <div class="cr-one" data-k="one"></div>
    <p class="cr-err" data-k="err" hidden></p>
-   <div class="cr-act"><a class="btn" data-k="order" href="contacts.html">{WA}{u['order_wa']}</a>{second}</div>
+   <div class="cr-act"><button type="button" class="btn btn-cart" data-k="cart">{CART}{c.s['toCart']}</button><a class="btn" data-k="order" href="contacts.html">{WA}{u['order_wa']}</a>{second}</div>
    <p class="cr-note">{u['calc_note']}</p>
   </div>'''
     return f'<div class="calc{" calc-full" if full else ""}" data-calc="{"full" if full else "mini"}">{controls}{result}</div>'
@@ -211,7 +216,11 @@ def p_catalog(c):
     f = ''.join(f'<button type="button" class="opt" data-filter="{k}" aria-pressed="false">{n}</button>' for k, n in [('all', p['all_models'])] + [(k, n) for k, n, *_ in CATS[c.lang]])
     cards = ''.join(card(c, i, k) for k, _, _, _, ids in CATS[c.lang] for i in ids)
     return (head(c, 'catalog.html', p['cat_title'].format(b=c.name), p['cat_lead']) + header(c, 'catalog.html') + page_head(c, c.u['catalog'], p['cat_lead'], c.u['catalog']) +
-            f'<section class="sec sec-top"><div class="wrap"><div class="filters" role="group" aria-label="{p["type_aria"]}">{f}</div><div class="grid">{cards}</div></div></section>' + cta(c) + footer(c))
+            f'<section class="sec sec-top"><div class="wrap"><div class="shop-bar">'
+            f'<label class="search">{SEARCH}<input type="search" data-search placeholder="{c.s["search"]}" aria-label="{c.s["search"]}" autocomplete="off"></label>'
+            f'<select class="sel" data-firm aria-label="{c.s["firmAria"]}"><option value="">{c.s["firmAll"]}</option><option value="1">{c.s["firm1"]}</option><option value="3">{c.s["firm3"]}</option><option value="5">{c.s["firm5"]}</option></select>'
+            f'<select class="sel" data-sort aria-label="{c.s["sort"]}"><option value="pop">{c.s["sortPop"]}</option><option value="cheap">{c.s["sortCheap"]}</option><option value="dear">{c.s["sortDear"]}</option><option value="firm">{c.s["sortFirm"]}</option></select>'
+            f'</div><div class="filters" role="group" aria-label="{p["type_aria"]}">{f}</div><div class="grid">{cards}</div><p class="nothing" data-nothing hidden>{c.s["nothing"]}</p></div></section>' + cta(c) + footer(c))
 
 def p_model(c):
     p, u = c.p, c.u
@@ -223,8 +232,14 @@ def p_model(c):
   <div class="mdl-info">
    <h1 id="m-name"></h1><p class="lead" id="m-feel"></p>
    <dl class="kv"><div><dt>{p['firm']}</dt><dd id="m-firm"></dd></div><div><dt>{p['who']}</dt><dd id="m-who"></dd></div><div><dt>{p['heights']}</dt><dd id="m-heights"></dd></div></dl>
-   <div class="mdl-price"><span>{p['price80']}</span><b id="m-from"></b></div>
-   <div class="actions"><a class="btn" id="m-calc" href="calculator.html">{p['calc_own']}</a><a class="btn btn-line" data-wa href="contacts.html">{WA}{p['ask_wa']}</a></div>
+   <div class="buy" id="m-buy">
+    <div class="buy-row"><span class="buy-lab">{c.s['pickSize']}</span><div class="opts opts-s" id="m-sizes"></div></div>
+    <div class="buy-row"><span class="buy-lab">{c.s['pickH']}</span><div class="opts opts-s" id="m-hs"></div></div>
+    <div class="buy-price"><b id="m-price">—</b><span class="pc-stock">{c.s['inStock']}</span></div>
+    <div class="actions"><button type="button" class="btn btn-cart" id="m-add">{CART}{c.s['toCart']}</button><a class="btn btn-line" id="m-wa" href="contacts.html">{WA}{u['order_wa']}</a></div>
+    <a class="buy-more" id="m-calc" href="calculator.html">{c.s['otherSize']} →</a>
+   </div>
+   <div class="mdl-price" hidden><span>{p['price80']}</span><b id="m-from"></b></div>
   </div>
  </div>
  <div class="mdl-more">
@@ -333,7 +348,7 @@ def main():
             c = Ctx(key, lang)
             for name, fn in PAGES.items():
                 open(os.path.join(d if lang == 'kk' else os.path.join(d, 'ru'), name), 'w').write(fn(c))
-            open(os.path.join(d, f'i18n-{lang}.js'), 'w').write('/* Тексты для скриптов сайта */\nwindow.T=' + json.dumps(dict(JS[lang], lang=lang, names=NAMES[lang], opts=dict(OPTIONS[lang])), ensure_ascii=False) + ';\n')
+            open(os.path.join(d, f'i18n-{lang}.js'), 'w').write('/* Тексты для скриптов сайта */\nwindow.T=' + json.dumps(dict(JS[lang], **SHOP[lang], lang=lang, names=NAMES[lang], opts=dict(OPTIONS[lang])), ensure_ascii=False) + ';\n')
         open(os.path.join(d, 'style.css'), 'w').write(css + '\n' + open(os.path.join(SH, f'theme-{key}.css')).read() + '\n' + open(os.path.join(SH, f'v3-{key}.css')).read())
         for f in ['engine.js', 'prices.js', 'render.js', 'site.js']: shutil.copy(os.path.join(SH, f), d)
         shutil.copy(os.path.join(R, 'dist', 'mattress3d.js'), d)
