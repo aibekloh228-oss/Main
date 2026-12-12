@@ -242,6 +242,25 @@ function buildMattress(o, low) {
       pBot.visible = t < 0.4;
       return (H + gap * (inner.length + 1.2)) ;
     },
+    assemble(t) {
+      // t: 0 — пусто, 1 — собран. Слои прилетают от пружин наружу, последним надевается чехол.
+      const n = inner.length;
+      let iS = inner.findIndex(g => g.userData.t === 's'); if (iS < 0) iS = Math.floor((n - 1) / 2);
+      const R = inner.reduce((m, g) => Math.max(m, Math.abs(g.userData.i - iS)), 0), steps = R + 2;
+      const cl = v => Math.max(0, Math.min(1, v)), ease = v => 1 - Math.pow(1 - v, 3);
+      inner.forEach(g => {
+        const r = Math.abs(g.userData.i - iS), p = cl(t * steps - r), e = ease(p);
+        const dir = g.userData.i >= iS ? 1 : -1;
+        g.visible = p > 0.001;
+        g.position.y = (g.userData.z0 + (1 - e) * (H * 0.9 + 18) * dir) * CM;
+      });
+      const p = cl(t * steps - (R + 1)), e = ease(p);
+      sideMat.opacity = p; side.visible = p > 0.01;
+      topMat.opacity = p; pipeMat.opacity = Math.min(1, p * 1.5);
+      lid.position.y = (1 - e) * (H + 26); lid.visible = p > 0.01;
+      pBot.visible = p > 0.3;
+      return H;
+    },
     dispose() { disposables.forEach(d => d.dispose && d.dispose()); }
   };
 }
@@ -272,14 +291,14 @@ export function mount(cv, opts) {
 
   const st = Object.assign({ line: 'standart', W: 160, L: 200, H: 22, auto: true, yaw: -0.65, pitch: 0.3, sway: false, zoom: 1 }, opts || {});
   let model = null, ex = 0, exTarget = 0, yaw = st.yaw, vel = 0, drag = false, lastX = 0, visible = true, dirty = true, t0 = performance.now(), raf = 0;
-  let fitH = 0, Rw = 1, ext = null, cur = null;
+  let fitH = 0, Rw = 1, ext = null, cur = null, asm = null, asmT = null;
 
   function rebuild() {
     if (model) { pivot.remove(model.root); model.dispose(); }
     model = buildMattress({ W: st.W, L: st.L, H: st.H, line: st.line }, low);
     pivot.add(model.root);
     model.root.position.set(0, 0, 0);
-    fitH = model.explode(ex);
+    fitH = asm != null ? (model.assemble(asm), st.H * 1.5) : model.explode(ex);
     dirty = true; kick();
   }
   function fit() {
@@ -298,7 +317,8 @@ export function mount(cv, opts) {
     raf = 0;
     const dt = Math.min(0.05, (now - t0) / 1000); t0 = now;
     let moving = false;
-    if (Math.abs(exTarget - ex) > 0.001) { ex += (exTarget - ex) * (reduce ? 1 : Math.min(1, dt * 6)); fitH = model.explode(ex); fit(); moving = true; }
+    if (asmT != null && Math.abs(asmT - asm) > 0.0005) { asm += (asmT - asm) * (reduce ? 1 : Math.min(1, dt * 8)); model.assemble(asm); moving = true; }
+    if (asm == null && Math.abs(exTarget - ex) > 0.001) { ex += (exTarget - ex) * (reduce ? 1 : Math.min(1, dt * 6)); fitH = model.explode(ex); fit(); moving = true; }
     if (!drag) {
       if (Math.abs(vel) > 0.0005) { yaw += vel; vel *= 0.92; moving = true; }
       else if (st.auto && !reduce) { yaw += dt * 0.22; moving = true; }
@@ -333,6 +353,11 @@ export function mount(cv, opts) {
     set(o) { const ch = ['line', 'W', 'L', 'H'].some(k => o[k] != null && o[k] !== st[k]); Object.assign(st, o); if (ch) { rebuild(); fit(); } },
     pose(o) { ext = Object.assign({ yaw: 0, tilt: 0, roll: 0, x: 0, y: 0, s: 1, ex: 0 }, o); st.auto = false; if (!cur) cur = Object.assign({}, ext); kick(); },
     explode(t) { exTarget = Math.max(0, Math.min(1, t)); kick(); },
+    assemble(t) {
+      t = Math.max(0, Math.min(1, t));
+      if (asm == null) { asm = t; model.explode(0); model.assemble(t); fitH = st.H * 1.5; fit(); }
+      asmT = t; kick();
+    },
     get exploded() { return exTarget; },
     layers: () => layers(st.line, st.H)
   };

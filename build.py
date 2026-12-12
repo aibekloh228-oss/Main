@@ -74,6 +74,7 @@ class Ctx:
         s.u, s.p, s.t = UI[lang], PAGE[lang], BRAND_TXT[key][lang]
         s.s = SHOP[lang]
         s.v = V4[lang]
+        s.w = V5[lang]
         s.A = '' if lang == 'kk' else '../'   # путь к общим файлам
         s.name = s.b['name']
 
@@ -292,12 +293,68 @@ def big_cta(c):
  <div class="bc-pills"><a class="btn" data-wa href="contacts.html">{WA}WhatsApp</a><a class="btn btn-line" data-phone-btn href="contacts.html">{PHONE}{v['call']}</a><a class="btn btn-line" href="calculator.html">{v['calc']} {ARROW}</a></div>
 </div></section>'''
 
+# Коллекция: у каждой модели свой фон в оттенках бренда
+CL_BG = {
+ 'dalafoam': ['#245c45', '#2f6e55', '#1d4f3e', '#3d7a52', '#23625f', '#4f7238', '#2c5f50', '#1f4f45', '#5d8044', '#2f6f66'],
+ 'baluya':   ['#5e0d1d', '#6f1828', '#4c0a18', '#7a2433', '#5a1733', '#6b2d1c', '#511229', '#741c2e', '#430c19', '#82303b'],
+ 'hasmat':   ['#1c4cb3', '#2a66d6', '#143d94', '#2659c7', '#1b55a3', '#3560cf', '#113f85', '#2c72cf', '#1849aa', '#3569c0'],
+}
+
+def make(c):
+    """Сюжет «как собираем»: при прокрутке 3D-матрас собирается слой за слоем."""
+    w = c.w
+    steps = ''.join(f'<div class="mk-step" data-i="{i}"><span class="mk-n">0{i+1}<i>/0{len(w["mk"])}</i></span><h2 class="mk-h">{a}</h2><p>{b}</p></div>' for i, (a, b) in enumerate(w['mk']))
+    dots = ''.join(f'<li data-i="{i}"></li>' for i in range(len(w['mk'])))
+    return (f'<section class="mk" id="more" data-make><div class="mk-pin"><canvas class="mk-cv" aria-hidden="true"></canvas>'
+            f'<div class="mk-fb">{stage(c, "elit", "mk-stage", 160, 200, 28, explode=False)}</div>'
+            f'<div class="wrap mk-in"><p class="mk-kick">{w["mk_kick"]}</p><div class="mk-steps">{steps}</div><ol class="mk-dots" aria-hidden="true">{dots}</ol></div>'
+            f'</div></section>')
+
+def coll(c):
+    """Коллекция: модель за моделью на цветном фоне, огромное название позади, 3D-матрас спереди."""
+    w = c.w
+    ids = [(k, i) for k, n, d, mid, ids in CATS[c.lang] for i in ids]
+    catn = {k: n for k, n, *_ in CATS[c.lang]}
+    bg = CL_BG[c.key]
+    names = ''.join(f'<span class="cl-big" data-i="{j}">{NAMES[c.lang][i]}</span>' for j, (k, i) in enumerate(ids))
+    items = ''.join(
+        f'<div class="cl-it" data-i="{j}" data-id="{i}" data-c="{bg[j % len(bg)]}">'
+        f'<p class="cl-cat">{catn[k]}</p><h3>{NAMES[c.lang][i]}</h3><p class="cl-feel">{JS[c.lang]["M"][i]["feel"]}</p>'
+        f'<p class="cl-price" data-from="{i}">&nbsp;</p><a class="btn" href="model.html?m={i}">{w["cl_more"]} {ARROW}</a>'
+        f'<div class="cl-hh"><b data-hh="{i}"></b><span>{w["cl_h"]}</span></div></div>' for j, (k, i) in enumerate(ids))
+    dots = ''.join(f'<button type="button" data-go="{j}" aria-label="{NAMES[c.lang][i]}"></button>' for j, (k, i) in enumerate(ids))
+    return (f'<section class="cl" data-coll style="--n:{len(ids)}"><div class="cl-pin" style="background:{bg[0]}">'
+            f'<div class="cl-names" aria-hidden="true">{names}</div><canvas class="cl-cv" aria-hidden="true"></canvas><svg class="cl-svg" viewBox="0 0 600 420" aria-hidden="true"></svg>'
+            f'<div class="wrap cl-ui"><p class="cl-kick">{w["cl_kick"]} <span data-cl-n>01 / {len(ids):02d}</span></p><div class="cl-items">{items}</div>'
+            f'<div class="cl-dots">{dots}</div></div></div></section>')
+
+def skyline():
+    """Силуэт города для «дня заказа»: дома и окна, которые загораются к вечеру."""
+    import random
+    r = random.Random(7); x = 0; out = []; win = []
+    while x < 1600:
+        bw = r.randint(60, 150); bh = r.randint(90, 300)
+        out.append(f'<rect x="{x}" y="{400-bh}" width="{bw}" height="{bh}"/>')
+        for wy in range(400 - bh + 16, 392, 26):
+            for wx in range(x + 12, x + bw - 14, 22):
+                if r.random() < 0.55: win.append(f'<rect x="{wx}" y="{wy}" width="9" height="12"/>')
+        x += bw + r.randint(2, 10)
+    return ('<svg class="dy-city" viewBox="0 0 1600 400" preserveAspectRatio="xMidYMax slice" aria-hidden="true">'
+            f'<g class="dy-b">{"".join(out)}</g><g class="dy-w">{"".join(win)}</g></svg>')
+
+def day(c):
+    w = c.w
+    li = ''.join(f'<li data-i="{i}"><b>{t}</b><span>{x}</span></li>' for i, (t, x) in enumerate(w['day']))
+    return (f'<section class="dy" data-day><div class="dy-pin"><div class="dy-sun" aria-hidden="true"></div>{skyline()}'
+            f'<div class="wrap dy-in"><p class="dy-kick">{w["day_kick"]}</p><div class="dy-clock">{w["day"][0][0]}</div>'
+            f'<ol class="dy-steps">{li}</ol><p class="dy-note">{w["day_note"]}</p></div></div></section>')
+
 def p_index(c):
     p = c.p
-    return (head(c, 'index.html', p['idx_title'].format(b=c.name), c.v['hx_lead']) + header(c, 'index.html') + hx(c) + showcase(c) + '<div class="sc-after">' +
-            models(c) + prices(c) +
+    return (head(c, 'index.html', p['idx_title'].format(b=c.name), c.v['hx_lead']) + header(c, 'index.html') + hx(c) +
+            make(c) + coll(c) + day(c) + '<div class="sc-after">' + prices(c) +
             f'<section class="sec v-sec sec-calc" id="calc"><div class="wrap"><h2 class="v-h">{c.v["calc_h"]}</h2>{calc_block(c, False)}</div></section>' +
-            steps4(c) + '</div>' + big_cta(c) + footer(c))
+            '</div>' + big_cta(c) + footer(c))
 
 def cta(c):
     return f'<section class="cta"><div class="wrap cta-in"><div><h2>{c.t["cta_h"]}</h2><p>{c.t["cta_p"]}</p></div><a class="btn btn-inv" data-wa href="contacts.html">{WA}{c.u["wa_write"]}</a></div></section>'

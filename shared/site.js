@@ -136,6 +136,72 @@
  function bump(){$$('.cart-btn').forEach(function(b){b.classList.remove('bump');void b.offsetWidth;b.classList.add('bump')})}
  cartPaint();
 
+
+ /* ---------- v5: общие помощники для блоков, которые «залипают» и проигрываются прокруткой ---------- */
+ function pinProgress(sec){var r=sec.getBoundingClientRect(),span=Math.max(1,r.height-window.innerHeight);return Math.max(0,Math.min(1,-r.top/span))}
+ function onScrollFrame(fn){var tk=false;var go=function(){if(tk)return;tk=true;requestAnimationFrame(function(){tk=false;fn()})};window.addEventListener('scroll',go,{passive:true});window.addEventListener('resize',go);fn()}
+ function hexMix(a,b,t){var pa=parseInt(a.slice(1),16),pb=parseInt(b.slice(1),16);var r=Math.round((pa>>16)+((pb>>16)-(pa>>16))*t),g=Math.round((pa>>8&255)+((pb>>8&255)-(pa>>8&255))*t),bl=Math.round((pa&255)+((pb&255)-(pa&255))*t);return 'rgb('+r+','+g+','+bl+')'}
+
+ /* «Как собираем»: матрас собирается слой за слоем */
+ (function(){
+  var sec=$('[data-make]');if(!sec)return;
+  var steps=$$('.mk-step',sec),dots=$$('.mk-dots li',sec),cv=$('.mk-cv',sec),ctl=null;
+  if(has3d&&cv){ctl=M3D.mount(cv,{line:'elit',W:160,L:200,H:28,auto:false,sway:true,yaw:-0.75,pitch:0.34,zoom:0.86});}
+  if(!ctl){sec.classList.add('no-gl');steps.forEach(function(s){s.classList.add('on')});return}
+  sec.classList.add('is-gl');
+  var last=-1;
+  onScrollFrame(function(){
+   var p=pinProgress(sec),t=Math.min(1,p*1.12);
+   ctl.assemble(t);
+   var i=Math.min(steps.length-1,Math.floor(t*6));
+   if(i!==last){last=i;steps.forEach(function(s,k){s.classList.toggle('on',k===i)});dots.forEach(function(d,k){d.classList.toggle('on',k<=i)})}
+  });
+ })();
+
+ /* Коллекция: модель за моделью, фон меняется */
+ (function(){
+  var sec=$('[data-coll]');if(!sec)return;
+  var pin=$('.cl-pin',sec),items=$$('.cl-it',sec),bigs=$$('.cl-big',sec),dots=$$('[data-go]',sec),cnt=$('[data-cl-n]',sec),cv=$('.cl-cv',sec),svg=$('.cl-svg',sec);
+  var n=items.length,ctl=null;
+  $$('[data-hh]',sec).forEach(function(b){var l=LINE(b.getAttribute('data-hh'));b.textContent=l.refs.map(function(r){return r[0]}).join('–')+' см'});
+  if(has3d&&cv)ctl=M3D.mount(cv,{line:items[0].getAttribute('data-id'),W:160,L:200,H:ENGINE.hRange(items[0].getAttribute('data-id'))[2],auto:true,zoom:window.innerWidth<=820?0.72:1.12,pitch:0.3});
+  sec.classList.add(ctl?'is-gl':'no-gl');
+  var cur=-1;
+  function show(i){
+   if(i===cur)return;var dir=i>cur?1:-1;cur=i;
+   var it=items[i],id=it.getAttribute('data-id'),h=ENGINE.hRange(id)[2];
+   pin.style.background=it.getAttribute('data-c');
+   items.forEach(function(x,k){x.classList.toggle('on',k===i)});
+   bigs.forEach(function(x,k){x.classList.toggle('on',k===i);x.classList.toggle('prev',k<i)});
+   dots.forEach(function(x,k){x.setAttribute('aria-current',k===i?'true':'false')});
+   if(cnt)cnt.textContent=(i<9?'0':'')+(i+1)+' / '+(n<10?'0':'')+n;
+   if(ctl)ctl.set({line:id,H:h});else MR.draw(svg,{line:id,W:160,L:200,H:h});
+  }
+  dots.forEach(function(d){d.addEventListener('click',function(){var k=+d.getAttribute('data-go'),top=sec.getBoundingClientRect().top+window.scrollY,span=sec.offsetHeight-window.innerHeight;window.scrollTo({top:top+span*(k+0.5)/n,behavior:'smooth'})})});
+  onScrollFrame(function(){show(Math.min(n-1,Math.floor(pinProgress(sec)*n*0.999)))});
+ })();
+
+ /* День заказа: часы идут, небо меняется, к вечеру загораются окна */
+ (function(){
+  var sec=$('[data-day]');if(!sec)return;
+  var pin=$('.dy-pin',sec),clock=$('.dy-clock',sec),lis=$$('.dy-steps li',sec),sun=$('.dy-sun',sec);
+  var TS=lis.map(function(li){var p=$('b',li).textContent.split(':');return +p[0]+(+p[1])/60});
+  var SKY=[['#f7c99b','#9fc8ee'],['#6fb0ef','#d3e8ff'],['#f09a55','#f6d29c'],['#0a1430','#24305e']];
+  onScrollFrame(function(){
+   var p=pinProgress(sec),f=p*(TS.length-1),i=Math.min(TS.length-2,Math.floor(f)),t=Math.min(1,f-i);
+   var e=t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+   var hr=TS[i]+(TS[i+1]-TS[i])*e,hh=Math.floor(hr),mm=Math.floor((hr-hh)*6)*10;
+   clock.textContent=(hh<10?'0':'')+hh+':'+(mm<10?'0':'')+mm;
+   var a=SKY[i],b=SKY[i+1];
+   pin.style.background='linear-gradient(180deg,'+hexMix(a[0],b[0],e)+' 0%,'+hexMix(a[1],b[1],e)+' 100%)';
+   var night=Math.max(0,Math.min(1,(hr-16)/3));
+   pin.style.setProperty('--night',night.toFixed(3));
+   var dayK=Math.max(0,Math.min(1,(hr-8)/11));        // солнце идёт по дуге, ночью — луна
+   var amp=window.innerWidth<=820?5:30;sun.style.transform='translate('+(dayK*100-50)+'vw,'+(-Math.sin(dayK*Math.PI)*amp)+'vh)';
+   var k=Math.round(f);lis.forEach(function(li,j){li.classList.toggle('on',j===Math.min(lis.length-1,k))});
+  });
+ })();
+
  /* ---------- Showcase: поза матраса зависит от прокрутки ---------- */
  (function(){
   var sc=$('[data-showcase]');if(!sc)return;
