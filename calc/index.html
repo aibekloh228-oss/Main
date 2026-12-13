@@ -247,6 +247,17 @@ details.more #form{margin-top:16px}
 .lb img{max-width:min(1100px,100%);max-height:84vh;border-radius:14px;background:#fff}
 .lb p{color:#dfe6f0;margin-top:10px}
 .lb button{position:absolute;top:16px;right:16px;width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.3);background:rgba(0,0,0,.4);color:#fff;font-size:24px;cursor:pointer}
+.phv{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#fff;cursor:zoom-in}
+.phv-sk{object-fit:cover;object-position:62% 46%}
+.stage.photo .nm{color:#334;background:rgba(255,255,255,.85);padding:3px 8px;border-radius:8px}
+.vt{position:absolute;top:10px;left:10px;display:flex;gap:4px;padding:4px;border-radius:99px;background:rgba(10,14,24,.65);backdrop-filter:blur(8px);z-index:2}
+.vt button{border:0;background:none;color:#dfe6f0;border-radius:99px;padding:7px 12px;font-size:13px;cursor:pointer}
+.vt button[aria-pressed=true]{background:#fff;color:#111;font-weight:600}
+.tb{z-index:2}
+.help{display:grid;gap:14px}.help .card+.card{margin-top:0}
+.help ul{margin:0;padding-left:20px;display:grid;gap:8px;color:var(--tx)}
+.help li::marker{color:var(--a)}
+@media(min-width:1000px){.help{grid-template-columns:1fr 1fr}}
 </style>
 </head>
 <body>
@@ -256,6 +267,7 @@ details.more #form{margin-top:16px}
  <button data-t="calc"><svg viewBox="0 0 24 24"><rect x="4" y="2.5" width="16" height="19" rx="3"/><path d="M8 7h8M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01"/></svg>Расчёт</button>
  <button data-t="list"><svg viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>Прайс-лист</button>
  <button data-t="raw"><svg viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg>Сырьё</button>
+ <button data-t="help"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17h.01"/></svg>Помощь</button>
  <button data-t="more"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/></svg>Ещё</button>
 </nav>
 <div class="toast" id="toast"></div>
