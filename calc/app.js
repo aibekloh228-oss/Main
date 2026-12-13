@@ -14,6 +14,9 @@ K.RAW.forEach(function (r) { if (!RAW.some(function (x) { return x.id === r.id; 
 var rawBy = {}; RAW.forEach(function (r) { rawBy[r.id] = r; });
 var S = (function () { try { var s = JSON.parse(localStorage.getItem('pm_state')); if (s && s.v === 1) return s; } catch (e) {} return { v: 1, raw: {}, markup: Object.assign({}, DATA.markup), over: {} }; })();
 S.th = S.th || {}; S.markup = S.markup || { top: 0, mat: 0 };
+// наценка на опт по умолчанию 25% (в Excel стоял 0); ставится один раз, дальше — как задал пользователь
+var MK_DEF = { top: 0.25, mat: 0.25 };
+if (!S.mkSet) { S.markup = Object.assign({}, MK_DEF); S.mkSet = true; }
 var saveOK = true;
 function save() { try { localStorage.setItem('pm_state', JSON.stringify(S)); } catch (e) { saveOK = false; } }
 try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) {}
@@ -281,7 +284,7 @@ function moreTab() {
   $('#view').innerHTML = '<div class="grid2"><div class="card"><div class="lab">Excel</div><div class="sub">Выгрузить цены сырья и прайс-лист, или загрузить новые цены сырья из файла (лист «Сырье», как в вашей таблице).</div><div class="btns"><button class="btn" id="ex">Выгрузить в Excel</button><button class="btn g" id="im">Загрузить из Excel</button></div></div>' +
     '<div class="card"><div class="lab">Резервная копия</div><div class="sub">Правки сохраняются на этом устройстве. Копия нужна, чтобы перенести их на другой телефон или компьютер.</div><div class="btns"><button class="btn g" id="bj">Скачать копию</button><button class="btn g" id="rj">Восстановить</button></div></div>' +
     '<div class="card"><div class="lab">Как считается</div><div class="sub" style="line-height:1.6">Высота = ткань с двух сторон + кокос + мемори + латекс + пружина; остальное добирается поролоном по цене за 1 м³.<br>Пружина по высоте: 12 см — 14–18 см (исключение), 14 см — 16–23 см, 17 см — 18–30 см (до 40 в исключительных случаях).<br>Жёсткость стороны: низкая — без кокоса, средняя — 1, выше средней — 2, жёсткая — 3 слоя.</div></div>' +
-    '<div class="card"><div class="lab">Сбросить всё</div><div class="sub">Вернуть цены сырья, наценки и толщины как в исходной таблице.</div><div class="btns"><button class="btn r" id="rst">Сбросить</button></div></div></div>' +
+    '<div class="card"><div class="lab">Сбросить всё</div><div class="sub">Вернуть цены сырья и толщины как в исходной таблице, наценку — 25%.</div><div class="btns"><button class="btn r" id="rst">Сбросить</button></div></div></div>' +
     '<div class="sub" style="text-align:center;margin-top:16px">' + (saveOK ? 'Данные хранятся на этом устройстве' : 'Внимание: браузер не даёт сохранять данные') + '</div>';
   $('#ex').onclick = function () {
     try { var wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(RAW.map(function (x) { return [x.name, P(x.id)]; }).concat([['Наценка топпер', MK('top')], ['Наценка матрас', MK('spr')]])), 'Сырье');
@@ -291,7 +294,7 @@ function moreTab() {
   $('#im').onclick = function () { $('#fx').click(); };
   $('#bj').onclick = function () { dl(new Blob([JSON.stringify(S)], { type: 'application/json' }), 'kalkulyator-backup.json'); };
   $('#rj').onclick = function () { $('#fj').click(); };
-  $('#rst').onclick = function () { if (confirm('Сбросить все правки цен, наценок и толщин?')) { S = { v: 1, raw: {}, markup: Object.assign({}, DATA.markup), over: {}, th: {} }; save(); toast('Сброшено'); render(); } };
+  $('#rst').onclick = function () { if (confirm('Сбросить все правки цен, наценок и толщин?')) { S = { v: 1, raw: {}, markup: Object.assign({}, MK_DEF), over: {}, th: {}, mkSet: true }; save(); toast('Сброшено'); render(); } };
 }
 var nn = function (s) { return String(s).toLowerCase().replace(/\s+/g, ' ').trim(); };
 $('#fx').onchange = function (e) {
@@ -306,7 +309,7 @@ $('#fx').onchange = function (e) {
     save(); toast('Обновлено значений: ' + n); render();
   }).catch(function () { toast('Не удалось прочитать файл'); });
 };
-$('#fj').onchange = function (e) { var f = e.target.files[0]; e.target.value = ''; if (!f) return; f.text().then(function (t) { var s = JSON.parse(t); if (s.v !== 1) throw 0; S = s; S.th = S.th || {}; save(); toast('Восстановлено'); render(); }).catch(function () { toast('Неверный файл'); }); };
+$('#fj').onchange = function (e) { var f = e.target.files[0]; e.target.value = ''; if (!f) return; f.text().then(function (t) { var s = JSON.parse(t); if (s.v !== 1) throw 0; S = s; S.th = S.th || {}; S.mkSet = true; save(); toast('Восстановлено'); render(); }).catch(function () { toast('Неверный файл'); }); };
 try { if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(function () {}); } catch (e) {}
 render();
 })();
