@@ -131,11 +131,13 @@ function update() {
     var m = C.mk === '' ? MK(C.cat) : (num(C.mk) || 0) / 100, c = r.cost, p = Math.round(c * (1 + m));
     res.innerHTML = '<div class="hero"><div class="sm">' + esc(name) + (q > 1 ? ' · ' + q + ' шт' : '') + '</div><div class="sm" style="margin-top:8px">Цена оптом</div><div class="big">' + fmt(p * q) + '</div>' +
       '<div class="kpis"><div><span>Себестоимость</span><b>' + fmt(c * q) + '</b></div><div><span>Прибыль</span><b style="color:var(--ok)">' + fmt((p - c) * q) + '</b></div><div><span>Наценка</span><b>' + Math.round(m * 1000) / 10 + '%</b></div></div></div>' +
+      kaspiHtml(c, q) +
       (r.warn.length ? '<div class="warn">' + r.warn.map(function (w) { return '<p>⚠ ' + esc(w) + '</p>'; }).join('') + '</div>' : '');
     var tot = r.items.reduce(function (s, x) { return s + x.sum; }, 0), cols = ['#3a9bff', '#35d7b5', '#ffb454', '#ff6b81', '#a78bfa', '#4ade80', '#f472b6', '#60a5fa', '#facc15', '#fb923c', '#2dd4bf', '#94a3b8', '#e879f9', '#22d3ee'];
     $('#items').innerHTML = '<div class="lab">Из чего складывается себестоимость <b>' + fmt(c) + ' / шт</b></div><div class="bar">' + r.items.map(function (x, i) { return '<i style="flex:' + x.sum + ';background:' + cols[i % cols.length] + '"></i>'; }).join('') + '</div>' +
       '<div class="items">' + r.items.map(function (x, i) { return '<div class="it"><span><span style="display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:8px;background:' + cols[i % cols.length] + '"></span>' + esc(x.name) + (x.d ? '<small>' + esc(x.d) + '</small>' : '') + '</span><b>' + fmt(x.sum) + '</b></div>'; }).join('') + '</div>' +
       '<div class="btns noprint"><button class="btn" id="cp">Скопировать расчёт</button><button class="btn g" id="xs">В Excel</button></div>';
+    bindKaspi(c, q);
     $('#cp').onclick = function () {
       var t = name + (q > 1 ? ', ' + q + ' шт' : '') + '\nЖёсткость: А — ' + K.FIRM[o.a].toLowerCase() + ', Б — ' + K.FIRM[o.b].toLowerCase() + (r.spring ? '\nПружина: ' + r.spring + ' см' : '') + '\nТкань: ' + K.FAB[C.fab].name.toLowerCase() + (C.mem ? '\nМемори: ' + C.mem + ' ст.' : '') + (C.lat ? '\nЛатекс: ' + C.lat + ' ст.' : '') +
         '\nСебестоимость: ' + fmt(c * q) + '\nЦена оптом: ' + fmt(p * q);
@@ -162,6 +164,36 @@ function update() {
     var pr2 = K.PRESETS.filter(function (x) { return x.id === C.preset; })[0];
     $('#nm3d').textContent = (pr2 ? pr2.name + ' · ' : '') + C.W + '×' + C.L + '×' + C.H + ' см';
   }
+}
+
+/* ---------- Продажа на Kaspi: цена → чистая прибыль, и минимальная цена без убытка ---------- */
+var KS = Object.assign({ price: '', dl: 'z' }, (function () { try { return JSON.parse(localStorage.getItem('pm_kaspi')) || {}; } catch (e) { return {}; } })());
+function kaspiCalc(c, q) {
+  var com = P('X_KASPI') / 100, dl = KS.dl === 'z' ? P(C.cat === 'top' ? 'X_DLT' : 'X_DLM') : 0;
+  var min = Math.ceil((c + dl) / (1 - com) / 100) * 100, pr = num(KS.price);
+  var res = { com: com, dl: dl, min: min };
+  if (pr) { res.pr = pr; res.fee = pr * com; res.net = pr - res.fee - dl - c; }
+  return res;
+}
+function kaspiHtml(c, q) {
+  var k = kaspiCalc(c, q);
+  return '<div class="card kaspi" style="margin-top:10px"><div class="lab">Продажа на Kaspi <b>за 1 шт</b></div>' +
+    '<div class="row2"><div class="fld" style="padding-right:12px"><label for="i-kp">Цена на Kaspi, ₸</label><input id="i-kp" inputmode="decimal" placeholder="' + k.min + '" value="' + esc(KS.price) + '"></div>' +
+    '<div class="seg" style="align-content:center">' + opt('kdl', 'z', KS.dl, 'Zammler', fmt(P(C.cat === 'top' ? 'X_DLT' : 'X_DLM'))) + opt('kdl', 'c', KS.dl, 'Город', 'без доставки') + '</div></div>' +
+    '<div id="kout" style="margin-top:10px">' + kaspiOut(k) + '</div></div>';
+}
+function kaspiOut(k) {
+  var h = '<div class="items">';
+  if (k.pr) h += '<div class="it"><span>Комиссия Kaspi ' + Math.round(k.com * 1000) / 10 + '%</span><b>−' + fmt(k.fee) + '</b></div>' + (k.dl ? '<div class="it"><span>Доставка</span><b>−' + fmt(k.dl) + '</b></div>' : '') +
+    '<div class="it"><span>Чистая прибыль</span><b style="color:' + (k.net < 0 ? 'var(--bad)' : 'var(--ok)') + '">' + fmt(k.net) + '</b></div>';
+  h += '<div class="it"><span>Минимальная цена без убытка</span><b>' + fmt(k.min) + '</b></div></div>';
+  if (k.pr && k.net < 0) h += '<div class="err" style="margin-top:8px">Продажа в минус. Поставьте цену не ниже ' + fmt(k.min) + '.</div>';
+  return h;
+}
+function bindKaspi(c, q) {
+  var inp = $('#i-kp'); if (!inp) return;
+  inp.oninput = function () { KS.price = inp.value; try { localStorage.setItem('pm_kaspi', JSON.stringify(KS)); } catch (e) {} $('#kout').innerHTML = kaspiOut(kaspiCalc(c, q)); };
+  $$('[data-kdl]').forEach(function (b) { b.onclick = function () { KS.dl = b.dataset.kdl; try { localStorage.setItem('pm_kaspi', JSON.stringify(KS)); } catch (e) {} update(); }; });
 }
 
 /* ---------- Прайс-лист ---------- */
@@ -230,7 +262,7 @@ function rawTab() {
     '<div class="card"><div class="lab">Толщины слоёв, см</div><div class="row2">' + [['fab', 'Ткань (одна сторона)'], ['coco', 'Кокос (один слой)'], ['mem', 'Мемори'], ['lat', 'Латекс']].map(function (x) { return '<div class="fld" style="padding-right:12px"><label>' + x[1] + '</label><input data-th="' + x[0] + '" inputmode="decimal" value="' + t[x[0]] + '"></div>'; }).join('') + '</div></div></div>';
   var used = {}; DATA.variants.forEach(function (vv) { vv.comps.forEach(function (c) { Object.keys(c.t).forEach(function (id) { used[id] = 1; }); }); });
   var secs = []; RAW.forEach(function (r) { if (secs.indexOf(r.sec) < 0) secs.push(r.sec); });
-  secs.sort(function (a, b) { return (b === 'Конструктор') - (a === 'Конструктор'); });
+  var ORD = ['Продажа на Kaspi', 'Конструктор']; secs.sort(function (a, b) { var x = ORD.indexOf(a), y = ORD.indexOf(b); return (x < 0 ? 99 : x) - (y < 0 ? 99 : y); });
   secs.forEach(function (sec) {
     h += '<div class="card"><div class="lab">' + esc(sec) + '</div>';
     RAW.filter(function (r) { return r.sec === sec; }).forEach(function (r) {

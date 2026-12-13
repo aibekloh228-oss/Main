@@ -32,11 +32,14 @@ var KONSTR = (function () {
   var FIRM = ['Низкая', 'Средняя', 'Выше средней', 'Жёсткая'];
   // новые позиции сырья для конструктора (добавляются к листу «Сырьё» из Excel)
   var RAW = [
+    { id: 'X_KASPI', sec: 'Продажа на Kaspi', name: 'Комиссия Kaspi, %', price: 15 },
+    { id: 'X_DLM', sec: 'Продажа на Kaspi', name: 'Доставка Zammler — матрас', price: 4000 },
+    { id: 'X_DLT', sec: 'Продажа на Kaspi', name: 'Доставка Zammler — топпер', price: 2000 },
     { id: 'X_PPU', sec: 'Конструктор', name: 'Поролон (ППУ) за 1 м³', price: 50000 },
     { id: 'X_PPUH', sec: 'Конструктор', name: 'Поролон повышенной жёсткости за 1 м³', price: 50000, check: true },
     { id: 'X_S12', sec: 'Конструктор', name: 'Пружина 12 см за 1 м', price: 8000, check: true },
-    { id: 'X_MEM', sec: 'Конструктор', name: 'Мемори (память формы) за 1 м³', price: 120000, check: true },
-    { id: 'X_LAT', sec: 'Конструктор', name: 'Латекс за 1 м³', price: 150000, check: true },
+    { id: 'X_MEM', sec: 'Конструктор', name: 'Мемори (память формы) за 1 м³', price: 180000, check: true },   // оценка по журналу продаж
+    { id: 'X_LAT', sec: 'Конструктор', name: 'Латекс за 1 м³', price: 200000, check: true },   // оценка по журналу продаж
     { id: 'X_FS', sec: 'Конструктор', name: 'Ткань синтетика за 1 м', price: 1300, check: true },
     { id: 'X_FV', sec: 'Конструктор', name: 'Ткань вискоза за 1 м', price: 2300, check: true }
   ];
