@@ -40,133 +40,151 @@ function render() {
   window.scrollTo(0, 0);
 }
 
-/* ---------- Расчёт ---------- */
-var C = Object.assign({ cat: 'spr', preset: 'zimaleto', W: 160, L: 200, H: 20, mirror: false, a: 1, b: 0, spring: 'auto', fab: 'jac', pat: 1, mem: 0, lat: 0, firm: false, qty: 1, mk: '' }, (function () { try { return JSON.parse(localStorage.getItem('pm_calc')) || {}; } catch (e) { return {}; } })());
-var exploded = false;
+/* ---------- Расчёт: 1 модель → 2 размер → 3 высота; состав — в свёрнутом блоке ---------- */
+var C = Object.assign({ preset: 'zimaleto', cat: 'spr', W: 160, L: 200, H: 20, top: ['k'], bot: ['p'], spring: 'auto', fab: 'jac', pat: 1, firm: false, qty: 1, mk: '' }, (function () { try { return JSON.parse(localStorage.getItem('pm_calc2')) || {}; } catch (e) { return {}; } })());
+var exploded = false, lastR = null;
+var PRE = function (id) { return K.PRESETS.filter(function (x) { return x.id === id; })[0]; };
 function opt(attr, val, cur, label, sub) { return '<button type="button" class="opt" data-' + attr + '="' + esc(val) + '" aria-pressed="' + (String(cur) === String(val)) + '">' + label + (sub ? '<small>' + sub + '</small>' : '') + '</button>'; }
 function fld(id, label, val, step) { return '<div class="fld" id="f-' + id + '"><label for="i-' + id + '">' + label + ', см</label><input id="i-' + id + '" inputmode="decimal" autocomplete="off" value="' + esc(val) + '"><div class="st"><button type="button" data-st="' + id + ':' + step + '" aria-label="больше">+</button><button type="button" data-st="' + id + ':-' + step + '" aria-label="меньше">−</button></div></div>'; }
-function firmRow(side, cur) {
-  return '<div class="firm">' + K.FIRM.map(function (n, i) {
-    var c = ''; for (var k = 0; k < i; k++) c += '<i></i>'; if (!i) c = '<em>без кокоса</em>';
-    return '<button type="button" class="opt" data-firm="' + side + ':' + i + '" aria-pressed="' + (cur === i) + '"><span class="coco">' + c + '</span>' + n + '</button>';
-  }).join('') + '</div>';
+function strip(p) { // мини-разрез модели для карточки выбора
+  var r = K.calc({ cat: p.cat, W: 160, L: 200, H: p.H, top: p.top, bot: p.bot, spring: 'auto', fab: 'jac', firm: p.firm }, P, TH());
+  if (r.err) return '';
+  return '<span class="strip">' + r.down.map(function (x) { return '<i style="flex:' + (x[0] === 'f' ? 0.6 : x[1]) + ';background:' + PAL[x[0]] + '"></i>'; }).join('') + '</span>';
 }
 function calcTab() {
   var v = $('#view');
-  v.innerHTML = '<div class="calc"><div class="left"><div class="stage"><canvas id="cv3d"></canvas><div class="tb noprint"><button type="button" id="bx" aria-pressed="false">Разобрать</button></div><div class="nm" id="nm3d"></div><div class="stmsg" id="stmsg" hidden></div></div>' +
-    '<div class="card" style="margin-top:14px"><div class="lab">Разрез по высоте <b id="hsum"></b></div><div class="cut"><div class="cutbar" id="cutbar"></div><ul class="cutl" id="cutl"></ul></div></div></div>' +
-    '<div class="right"><div id="res"></div><div class="card" id="form"></div><div class="card" id="items"></div></div></div>';
-  // 3D
-  if (window.M3D && M3D.ok()) {
-    ctl3d = M3D.mount($('#cv3d'), { line: 'standart', W: C.W, L: C.L, H: C.H, auto: false, sway: true, zoom: 1.05, pitch: 0.36 });
-  }
-  if (!ctl3d) { $('#cv3d').outerHTML = '<div class="no3d">3D недоступно в этом браузере</div>'; }
-  var bx = $('#bx');
+  var groups = [['spr', 'Пружинные'], ['ppu', 'Беспружинные'], ['top', 'Топперы']].map(function (g) {
+    return '<div class="mg"><div class="mg-h">' + g[1] + '</div><div class="mcards">' + K.PRESETS.filter(function (p) { return p.cat === g[0]; }).map(function (p) {
+      return '<button type="button" class="mcard" data-preset="' + p.id + '" aria-pressed="' + (C.preset === p.id) + '">' + strip(p) + '<b>' + esc(p.name) + '</b><span>' + p.H + ' см' + (p.kg ? ' · до ' + p.kg.split('–')[1] + ' кг' : '') + '</span></button>';
+    }).join('') + '</div></div>';
+  }).join('');
+  v.innerHTML = '<div class="calc"><div class="left">' +
+    '<div class="card"><div class="step"><i>1</i>Модель</div>' + groups + '</div>' +
+    '<div class="card"><div class="step"><i>2</i>Размер <small>ширина × длина, см</small></div><div class="seg" id="sizes" style="margin-bottom:10px"></div><div class="dims d2">' + fld('W', 'Ширина', C.W, 5) + fld('L', 'Длина', C.L, 5) + '</div></div>' +
+    '<div class="card"><div class="step"><i>3</i>Высота <small id="hhint"></small></div><div class="dims d1">' + fld('H', 'Высота', C.H, 1) + '<input type="range" id="hr" step="1" value="' + C.H + '" aria-label="Высота"></div></div>' +
+    '<details class="card more" id="more"' + (C.preset ? '' : ' open') + '><summary><span>Изменить состав</span><small>жёсткость, пружина, мемори, латекс, ткань, наценка</small></summary><div id="form"></div></details>' +
+    '</div><div class="right">' +
+    '<div class="stage"><canvas id="cv3d"></canvas><div class="tb noprint"><button type="button" id="bx" aria-pressed="false">Разобрать</button></div><div class="nm" id="nm3d"></div><div class="stmsg" id="stmsg" hidden></div></div>' +
+    '<div id="res"></div></div></div><div class="pbar" id="pbar"></div><div id="pcard" class="pcard"></div>';
+  if (window.M3D && M3D.ok()) ctl3d = M3D.mount($('#cv3d'), { line: 'standart', W: C.W, L: C.L, H: C.H, auto: false, sway: true, zoom: 1.1, pitch: 0.36 });
+  if (!ctl3d) $('#cv3d').outerHTML = '<div class="no3d">3D недоступно в этом браузере</div>';
+  var bx = $('#bx'); exploded = false;
   bx.onclick = function () { exploded = !exploded; bx.setAttribute('aria-pressed', exploded); bx.textContent = exploded ? 'Собрать' : 'Разобрать'; if (ctl3d) ctl3d.explode(exploded ? 1 : 0); };
-  formRender(); update();
+  $$('[data-preset]', v).forEach(function (b) { b.onclick = function () { setPreset(b.dataset.preset); paint(); }; });
+  ['W', 'L', 'H'].forEach(function (k) {
+    var inp = $('#i-' + k);
+    inp.oninput = function () { var n = num(inp.value); if (n != null && !isNaN(n)) { C[k] = n; if (k === 'H') $('#hr').value = n; sizesPaint(); update(); } };
+  });
+  $('#hr').oninput = function (e) { C.H = +e.target.value; $('#i-H').value = C.H; update(); };
+  $$('[data-st]', v).forEach(function (b) { b.onclick = function () { var s = b.dataset.st.split(':'); C[s[0]] = Math.round((+C[s[0]] || 0) + +s[1]); $('#i-' + s[0]).value = C[s[0]]; if (s[0] === 'H') $('#hr').value = C.H; sizesPaint(); update(); }; });
+  paint();
+}
+function setPreset(id) {
+  var p = PRE(id); if (!p) return;
+  C.preset = id; C.cat = p.cat; C.top = p.top.slice(); C.bot = p.bot.slice(); C.firm = !!p.firm; C.H = p.H; C.spring = 'auto';
+  $('#i-H').value = C.H;
+}
+function sizesPaint() {
+  var sz = C.cat === 'top' ? [[80, 200], [90, 200], [140, 200], [160, 200], [180, 200], [200, 200]] : [[80, 200], [90, 200], [120, 200], [140, 200], [160, 200], [180, 200], [200, 200]];
+  var box = $('#sizes'); box.innerHTML = sz.map(function (s) { return opt('size', s[0] + 'x' + s[1], C.W + 'x' + C.L, s[0] + '×' + s[1]); }).join('');
+  $$('[data-size]', box).forEach(function (b) { b.onclick = function () { var s = b.dataset.size.split('x'); C.W = +s[0]; C.L = +s[1]; $('#i-W').value = C.W; $('#i-L').value = C.L; sizesPaint(); update(); }; });
+}
+function paint() { // перерисовать выбор модели, подсказки высоты, форму состава и результат
+  $$('[data-preset]').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.preset === C.preset); });
+  var hr = K.LIM.H[C.cat], hn = K.LIM.Hn[C.cat], r = $('#hr');
+  r.min = hr[0]; r.max = hr[1]; r.value = C.H;
+  $('#hhint').textContent = 'от ' + hr[0] + ' до ' + hr[1] + ' см, обычно ' + hn[0] + '–' + hn[1];
+  sizesPaint(); formRender(); update();
+}
+function sideEditor(key, title) {
+  var s = K.parse(C[key]);
+  return '<div class="side"><div class="lab">' + title + '</div><div class="firm">' + K.FIRM.map(function (n, i) {
+    var c = ''; for (var k = 0; k < i; k++) c += '<i></i>'; if (!i) c = '<em>без кокоса</em>';
+    return '<button type="button" class="opt" data-coco="' + key + ':' + i + '" aria-pressed="' + (s.k === i) + '"><span class="coco">' + c + '</span>' + n + '</button>';
+  }).join('') + '</div><div class="seg" style="margin-top:8px">' +
+    [['p', 'ППУ под тканью'], ['m', 'Мемори ' + TH().mem + ' см'], ['l', 'Латекс ' + TH().lat + ' см']].map(function (x) { return '<button type="button" class="opt chk" data-lay="' + key + ':' + x[0] + '" aria-pressed="' + !!s[x[0]] + '">' + x[1] + '</button>'; }).join('') + '</div></div>';
 }
 function formRender() {
-  var f = $('#form'), hr = K.LIM.H[C.cat], hn = K.LIM.Hn[C.cat];
-  var types = ['spr', 'ppu', 'top'].map(function (c) { return '<button type="button" class="type" style="--c:var(--' + c + ')" data-cat="' + c + '" aria-pressed="' + (C.cat === c) + '"><i></i><b>' + { spr: 'Пружинный', ppu: 'ППУ', top: 'Топпер' }[c] + '</b><span>' + { spr: '14–40 см', ppu: '8–40 см', top: '2–15 см' }[c] + '</span></button>'; }).join('');
-  var presets = K.PRESETS.filter(function (p) { return p.cat === C.cat; }).map(function (p) { return opt('preset', p.id, C.preset, p.name); }).join('') + opt('preset', '', C.preset, 'Свой');
-  var sizes = [[80, 200], [90, 200], [120, 200], [140, 200], [160, 200], [180, 200], [200, 200]].map(function (s) { return opt('size', s[0] + 'x' + s[1], C.W + 'x' + C.L, s[0] + '×' + s[1]); }).join('');
-  var spr = C.cat === 'spr' ? '<div class="sec"><div class="lab">Пружинный блок <b id="sprnote"></b></div><div class="seg">' + opt('spring', 'auto', C.spring, 'Авто', 'по высоте') + [12, 14, 17].map(function (s) { return opt('spring', s, C.spring, s + ' см', K.SPR[s].rng[0] + '–' + (K.SPR[s].max || K.SPR[s].rng[1])); }).join('') + '</div></div>' : '';
-  var firmFoam = C.cat !== 'spr' ? '<div class="sec"><div class="lab">Поролон</div><div class="seg">' + opt('foam', '0', C.firm ? 1 : 0, 'Обычный') + opt('foam', '1', C.firm ? 1 : 0, 'Повышенной жёсткости') + '</div></div>' : '';
-  var prem = function (k, name, th) { return '<div><div class="lab">' + name + ' ' + th + ' см</div><div class="seg">' + opt(k, 0, C[k], 'Нет') + opt(k, 1, C[k], '1 сторона') + opt(k, 2, C[k], '2 стороны') + '</div></div>'; };
-  var t = TH();
+  var f = $('#form'); if (!f) return;
+  var spr = C.cat === 'spr' ? '<div class="sec"><div class="lab">Пружинный блок <b id="sprnote"></b></div><div class="seg">' + opt('spring', 'auto', C.spring, 'Сам подберёт', 'по высоте') + [12, 14, 17].map(function (s) { return opt('spring', s, C.spring, s + ' см', 'для ' + K.SPR[s].rng[0] + '–' + (K.SPR[s].max || K.SPR[s].rng[1]) + ' см'); }).join('') + '</div></div>' : '';
+  var foam = C.cat !== 'spr' ? '<div class="sec"><div class="lab">Поролон</div><div class="seg">' + opt('foam', '0', C.firm ? 1 : 0, 'Обычный') + opt('foam', '1', C.firm ? 1 : 0, 'Повышенной жёсткости') + '</div></div>' : '';
   var fabs = ['syn', 'jac', 'vis'].map(function (k) { return '<button type="button" class="fab" data-fab="' + k + '" aria-pressed="' + (C.fab === k) + '"><span class="tx tx-' + k + '"></span><b>' + K.FAB[k].name + '</b></button>'; }).join('');
   var pats = C.fab === 'jac' ? '<div class="seg" style="margin-top:10px">' + [1, 2, 3].map(function (p) { return opt('pat', p, C.pat, 'Узор ' + p); }).join('') + '</div>' : '';
   f.innerHTML =
-    '<div class="sec"><div class="lab">Тип</div><div class="types">' + types + '</div></div>' +
-    '<div class="sec"><div class="lab">Модель <b>шаблон заполнит жёсткость</b></div><div class="seg">' + presets + '</div></div>' +
-    '<div class="sec"><div class="lab">Размер <b>ширина 40–250, длина 90–250</b></div><div class="seg" style="margin-bottom:10px">' + sizes + '</div><div class="dims">' + fld('W', 'Ширина', C.W, 5) + fld('L', 'Длина', C.L, 5) + fld('H', 'Высота', C.H, 1) + '</div>' +
-    '<input type="range" id="hr" min="' + hr[0] + '" max="' + hr[1] + '" step="1" value="' + C.H + '" aria-label="Высота"><div class="hint" id="hhint">Высота: ' + hr[0] + '–' + hr[1] + ' см, обычно ' + hn[0] + '–' + hn[1] + '</div></div>' +
-    '<div class="sec"><div class="lab">Жёсткость <label class="sw"><input type="checkbox" id="mir"' + (C.mirror ? ' checked' : '') + '><i></i>Зеркально</label></div>' +
-    '<div class="sub" style="margin-bottom:6px">' + (C.mirror ? 'Обе стороны' : 'Сторона А (верх)') + '</div>' + firmRow('a', C.a) +
-    (C.mirror ? '' : '<div class="sub" style="margin:10px 0 6px">Сторона Б (низ)</div>' + firmRow('b', C.b)) + '</div>' +
-    spr + firmFoam +
-    '<div class="sec"><div class="row2">' + prem('mem', 'Мемори', t.mem) + prem('lat', 'Латекс', t.lat) + '</div><div class="hint">Премиальные слои: мемори — пена с памятью формы, латекс — упругий, «прорезиненный».</div></div>' +
+    '<div class="sec"><div class="lab">Тип</div><div class="seg">' + ['spr', 'ppu', 'top'].map(function (c) { return opt('cat', c, C.cat, K.CATS[c]); }).join('') + '</div></div>' +
+    '<div class="sec">' + sideEditor('top', C.cat === 'top' ? 'Состав топпера (кокос — жёсткость)' : 'Верхняя сторона — жёсткость') +
+    (C.cat === 'top' ? '' : sideEditor('bot', 'Нижняя сторона — жёсткость') + '<button type="button" class="lnk" id="same">Сделать низ как верх</button>') + '</div>' +
+    spr + foam +
     '<div class="sec"><div class="lab">Ткань чехла</div><div class="fabs">' + fabs + '</div>' + pats + '<div class="fabd">' + esc(K.FAB[C.fab].d) + '</div></div>' +
     '<div class="sec"><div class="row2"><div class="fld" style="padding-right:12px"><label for="i-qty">Количество, шт</label><input id="i-qty" inputmode="numeric" value="' + esc(C.qty) + '"></div>' +
-    '<div class="fld" style="padding-right:12px"><label for="i-mk">Наценка, %</label><input id="i-mk" inputmode="decimal" placeholder="' + Math.round(MK(C.cat) * 1000) / 10 + ' (общая)" value="' + esc(C.mk) + '"></div></div></div>';
-  bindForm();
-}
-function setPreset(id) {
-  var p = K.PRESETS.filter(function (x) { return x.id === id; })[0]; C.preset = id || '';
-  if (!p) return;
-  C.cat = p.cat; C.a = p.a; C.b = p.b; C.mirror = p.a === p.b; C.mem = p.mem || 0; C.lat = p.lat || 0; C.firm = !!p.firm;
-  var hr = K.LIM.H[C.cat]; if (!(C.H >= hr[0] && C.H <= hr[1])) C.H = { spr: 20, ppu: 20, top: 5 }[C.cat];
-}
-function bindForm() {
-  var f = $('#form');
-  $$('[data-cat]', f).forEach(function (b) { b.onclick = function () { C.cat = b.dataset.cat; var p = K.PRESETS.filter(function (x) { return x.cat === C.cat; })[0]; setPreset(p.id); C.H = { spr: 20, ppu: 20, top: 5 }[C.cat]; formRender(); update(); }; });
-  $$('[data-preset]', f).forEach(function (b) { b.onclick = function () { if (b.dataset.preset) setPreset(b.dataset.preset); else C.preset = ''; formRender(); update(); }; });
-  $$('[data-size]', f).forEach(function (b) { b.onclick = function () { var s = b.dataset.size.split('x'); C.W = +s[0]; C.L = +s[1]; formRender(); update(); }; });
-  $$('[data-firm]', f).forEach(function (b) { b.onclick = function () { var s = b.dataset.firm.split(':'); C[s[0]] = +s[1]; if (C.mirror) C.b = C.a; C.preset = ''; formRender(); update(); }; });
-  $('#mir').onchange = function (e) { C.mirror = e.target.checked; if (C.mirror) C.b = C.a; C.preset = ''; formRender(); update(); };
+    '<div class="fld" style="padding-right:12px"><label for="i-mk">Наценка на опт, %</label><input id="i-mk" inputmode="decimal" placeholder="' + Math.round(MK(C.cat) * 1000) / 10 + ' (общая)" value="' + esc(C.mk) + '"></div></div></div>';
+  var own = function () { C.preset = ''; $$('[data-preset]').forEach(function (b) { b.setAttribute('aria-pressed', 'false'); }); };
+  $$('[data-cat]', f).forEach(function (b) { b.onclick = function () { var p = K.PRESETS.filter(function (x) { return x.cat === b.dataset.cat; })[0]; setPreset(p.id); paint(); }; });
+  $$('[data-coco]', f).forEach(function (b) { b.onclick = function () { var s = b.dataset.coco.split(':'), o = K.parse(C[s[0]]); o.k = +s[1]; C[s[0]] = K.side(o); own(); formRender(); update(); }; });
+  $$('[data-lay]', f).forEach(function (b) { b.onclick = function () { var s = b.dataset.lay.split(':'), o = K.parse(C[s[0]]); o[s[1]] = !o[s[1]]; C[s[0]] = K.side(o); own(); formRender(); update(); }; });
+  var same = $('#same'); if (same) same.onclick = function () { C.bot = C.top.slice(); own(); formRender(); update(); };
   $$('[data-spring]', f).forEach(function (b) { b.onclick = function () { C.spring = b.dataset.spring === 'auto' ? 'auto' : +b.dataset.spring; formRender(); update(); }; });
-  $$('[data-foam]', f).forEach(function (b) { b.onclick = function () { C.firm = b.dataset.foam === '1'; C.preset = ''; formRender(); update(); }; });
-  ['mem', 'lat'].forEach(function (k) { $$('[data-' + k + ']', f).forEach(function (b) { b.onclick = function () { C[k] = +b.dataset[k]; C.preset = ''; formRender(); update(); }; }); });
+  $$('[data-foam]', f).forEach(function (b) { b.onclick = function () { C.firm = b.dataset.foam === '1'; own(); formRender(); update(); }; });
   $$('[data-fab]', f).forEach(function (b) { b.onclick = function () { C.fab = b.dataset.fab; formRender(); update(); }; });
   $$('[data-pat]', f).forEach(function (b) { b.onclick = function () { C.pat = +b.dataset.pat; formRender(); update(); }; });
-  ['W', 'L', 'H'].forEach(function (k) {
-    var inp = $('#i-' + k);
-    inp.oninput = function () { var n = num(inp.value); if (n != null && !isNaN(n)) { C[k] = n; if (k === 'H') $('#hr').value = n; $$('[data-size]', f).forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.size === C.W + 'x' + C.L); }); update(); } };
-  });
-  $('#hr').oninput = function (e) { C.H = +e.target.value; $('#i-H').value = C.H; update(); };
-  $$('[data-st]', f).forEach(function (b) { b.onclick = function () { var s = b.dataset.st.split(':'); C[s[0]] = Math.round((+C[s[0]] || 0) + +s[1]); $('#i-' + s[0]).value = C[s[0]]; if (s[0] === 'H') $('#hr').value = C.H; update(); }; });
   $('#i-qty').oninput = function (e) { C.qty = e.target.value; update(); };
   $('#i-mk').oninput = function (e) { C.mk = e.target.value; update(); };
 }
 var last3d = '';
+function title() { var p = PRE(C.preset); return (p ? p.name : 'Свой состав') + ' · ' + C.W + '×' + C.L + ' · ' + C.H + ' см'; }
 function update() {
-  try { localStorage.setItem('pm_calc', JSON.stringify(C)); } catch (e) {}
-  var o = { cat: C.cat, W: +C.W, L: +C.L, H: +C.H, a: C.a, b: C.mirror ? C.a : C.b, spring: C.spring, fab: C.fab, pat: C.pat, mem: C.mem, lat: C.lat, firm: C.firm };
-  var r = K.calc(o, P, TH());
+  try { localStorage.setItem('pm_calc2', JSON.stringify(C)); } catch (e) {}
+  var o = { cat: C.cat, W: +C.W, L: +C.L, H: +C.H, top: C.top, bot: C.bot, spring: C.spring, fab: C.fab, pat: C.pat, firm: C.firm };
+  var r = K.calc(o, P, TH()); lastR = r;
   ['W', 'L', 'H'].forEach(function (k) { var e = $('#f-' + k); if (e) e.classList.toggle('bad', !!(r.err && new RegExp({ W: 'Ширина', L: 'Длина', H: 'Высота|высоты' }[k]).test(r.err))); });
-  var pr = K.PRESETS.filter(function (x) { return x.id === C.preset; })[0];
-  var name = (pr ? pr.name : 'Свой состав') + ' · ' + C.W + '×' + C.L + ' · ' + C.H + ' см';
-  var res = $('#res'), q = Math.max(1, Math.round(num(C.qty) || 1));
+  var p = PRE(C.preset), name = title(), q = Math.max(1, Math.round(num(C.qty) || 1)), res = $('#res'), bar = $('#pbar');
+  var sm = $('#stmsg'); sm.hidden = !r.err; sm.textContent = r.err || '';
+  $('.stage').classList.toggle('dim', !!r.err);
   if (r.err) {
-    res.innerHTML = '<div class="hero"><div class="sm">' + esc(name) + '</div><div class="big">—</div></div><div class="err" style="margin-top:10px">' + esc(r.err) + '</div>';
-    $('#items').innerHTML = '<div class="sub">Исправьте значения, и расчёт появится.</div>';
-  } else {
-    var m = C.mk === '' ? MK(C.cat) : (num(C.mk) || 0) / 100, c = r.cost, p = Math.round(c * (1 + m));
-    res.innerHTML = '<div class="hero"><div class="sm">' + esc(name) + (q > 1 ? ' · ' + q + ' шт' : '') + '</div><div class="sm" style="margin-top:8px">Цена оптом</div><div class="big">' + fmt(p * q) + '</div>' +
-      '<div class="kpis"><div><span>Себестоимость</span><b>' + fmt(c * q) + '</b></div><div><span>Прибыль</span><b style="color:var(--ok)">' + fmt((p - c) * q) + '</b></div><div><span>Наценка</span><b>' + Math.round(m * 1000) / 10 + '%</b></div></div></div>' +
-      kaspiHtml(c, q) +
-      (r.warn.length ? '<div class="warn">' + r.warn.map(function (w) { return '<p>⚠ ' + esc(w) + '</p>'; }).join('') + '</div>' : '');
-    var tot = r.items.reduce(function (s, x) { return s + x.sum; }, 0), cols = ['#3a9bff', '#35d7b5', '#ffb454', '#ff6b81', '#a78bfa', '#4ade80', '#f472b6', '#60a5fa', '#facc15', '#fb923c', '#2dd4bf', '#94a3b8', '#e879f9', '#22d3ee'];
-    $('#items').innerHTML = '<div class="lab">Из чего складывается себестоимость <b>' + fmt(c) + ' / шт</b></div><div class="bar">' + r.items.map(function (x, i) { return '<i style="flex:' + x.sum + ';background:' + cols[i % cols.length] + '"></i>'; }).join('') + '</div>' +
-      '<div class="items">' + r.items.map(function (x, i) { return '<div class="it"><span><span style="display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:8px;background:' + cols[i % cols.length] + '"></span>' + esc(x.name) + (x.d ? '<small>' + esc(x.d) + '</small>' : '') + '</span><b>' + fmt(x.sum) + '</b></div>'; }).join('') + '</div>' +
-      '<div class="btns noprint"><button class="btn" id="cp">Скопировать расчёт</button><button class="btn g" id="xs">В Excel</button></div>';
-    bindKaspi(c, q);
-    $('#cp').onclick = function () {
-      var t = name + (q > 1 ? ', ' + q + ' шт' : '') + '\nЖёсткость: А — ' + K.FIRM[o.a].toLowerCase() + ', Б — ' + K.FIRM[o.b].toLowerCase() + (r.spring ? '\nПружина: ' + r.spring + ' см' : '') + '\nТкань: ' + K.FAB[C.fab].name.toLowerCase() + (C.mem ? '\nМемори: ' + C.mem + ' ст.' : '') + (C.lat ? '\nЛатекс: ' + C.lat + ' ст.' : '') +
-        '\nСебестоимость: ' + fmt(c * q) + '\nЦена оптом: ' + fmt(p * q);
-      (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { toast('Скопировано'); }, function () { prompt('Скопируйте расчёт:', t); });
-    };
-    $('#xs').onclick = function () {
-      try { var wb = XLSX.utils.book_new(), rows = [['Позиция', name], ['Количество', q], [], ['Статья', 'Объём', 'Сумма, ₸']].concat(r.items.map(function (x) { return [x.name, x.d, Math.round(x.sum)]; })).concat([[], ['Себестоимость 1 шт', '', Math.round(c)], ['Наценка, %', '', Math.round(m * 1000) / 10], ['Цена оптом 1 шт', '', p], ['Итого', '', p * q]]);
-        XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(rows), 'Расчёт'); XLSX.writeFile(wb, 'Расчёт_' + C.W + 'x' + C.L + 'x' + C.H + '.xlsx'); toast('Файл выгружен'); } catch (e) { toast('Не удалось выгрузить'); }
-    };
-    var sn = $('#sprnote'); if (sn) sn.textContent = r.spring ? 'будет ' + r.spring + ' см' : '';
+    res.innerHTML = '<div class="card"><div class="rname">' + esc(name) + '</div><div class="err" style="margin-top:10px">' + esc(r.err) + '</div></div>';
+    bar.innerHTML = '<div class="pb-err">' + esc(r.err) + '</div>';
+    return;
   }
-  // разрез и 3D: при ошибке показываем её прямо на сцене, старый матрас приглушаем
-  var sm = $('#stmsg'); if (sm) { sm.hidden = !r.err; sm.textContent = r.err || ''; }
-  $$('.stage, .cut').forEach(function (e) { e.classList.toggle('dim', !!r.err); });
-  var Ls = r.err ? null : r.layers;
-  if (Ls) {
-    var Ht = Ls.reduce(function (s, x) { return s + x[1]; }, 0);
-    $('#hsum').textContent = Math.round(Ht * 10) / 10 + ' см';
-    $('#cutbar').innerHTML = Ls.map(function (x) { return '<i title="' + LNAME[x[0]] + '" style="flex:' + x[1] + ';background:' + PAL[x[0]] + (x[0] === 's' ? ';background-image:repeating-linear-gradient(90deg,rgba(0,0,0,.25) 0 2px,transparent 2px 7px)' : x[0] === 'k' ? ';background-image:repeating-linear-gradient(35deg,#7a4b23 0 2px,#b98147 2px 4px)' : '') + '"></i>'; }).join('');
-    var merged = []; Ls.forEach(function (x) { var l = merged[merged.length - 1]; if (l && l[0] === x[0] && x[0] !== 'q') l[1] += x[1]; else merged.push(x.slice()); });
-    $('#cutl').innerHTML = merged.map(function (x) { return '<li><span>' + LNAME[x[0]] + '</span><b>' + (x[0] === 'f' ? 'тонкий' : Math.round((x[0] === 's' ? x[1] + 1 : x[1]) * 10) / 10 + ' см') + '</b></li>'; }).join('');
-    var key = JSON.stringify([C.W, C.L, C.H, Ls, C.fab, C.pat]);
-    if (ctl3d && key !== last3d) { last3d = key; ctl3d.set({ W: Math.max(40, +C.W), L: Math.max(90, +C.L), H: Ht, layers: Ls, fab: C.fab, pat: C.pat }); }
-    var pr2 = K.PRESETS.filter(function (x) { return x.id === C.preset; })[0];
-    $('#nm3d').textContent = (pr2 ? pr2.name + ' · ' : '') + C.W + '×' + C.L + '×' + C.H + ' см';
-  }
+  var m = C.mk === '' ? MK(C.cat) : (num(C.mk) || 0) / 100, c = r.cost, pr = Math.round(c * (1 + m)), k = kaspiCalc(c, q);
+  var COLS = ['#3a9bff', '#35d7b5', '#ffb454', '#ff6b81', '#a78bfa', '#4ade80', '#f472b6', '#60a5fa', '#facc15', '#fb923c', '#2dd4bf', '#94a3b8', '#e879f9', '#22d3ee'];
+  var layers = r.down.map(function (x, i) { return '<li><span class="n">' + (i + 1) + '</span><span class="dot" style="background:' + PAL[x[0]] + '"></span>' + K.NAME[x[0]] + '<b>' + (x[0] === 'f' ? 'с двух сторон пружины' : x[0] === 's' ? x[1] + ' см' : Math.round(x[1] * 10) / 10 + ' см') + '</b></li>'; }).join('');
+  res.innerHTML =
+    '<div class="card"><div class="rname">' + esc(name) + (q > 1 ? ' · ' + q + ' шт' : '') + '</div>' + (p && p.kg ? '<div class="sub">нагрузка ' + p.kg + ' кг · срок службы ' + p.life + ' лет</div>' : '') +
+    '<div class="prices"><div><span>Себестоимость</span><b>' + fmt(c * q) + '</b></div><div class="main"><span>Опт партнёрам (+' + Math.round(m * 1000) / 10 + '%)</span><b>' + fmt(pr * q) + '</b></div><div><span>Kaspi — не ниже</span><b>' + fmt(k.min * q) + '</b></div></div>' +
+    (r.warn.length ? '<div class="warn">' + r.warn.map(function (w) { return '<p>⚠ ' + esc(w) + '</p>'; }).join('') + '</div>' : '') +
+    '<div class="lab" style="margin-top:16px">Слои сверху вниз <b>' + C.H + ' см' + (r.spring ? ' · пружина ' + r.spring + ' см' : '') + '</b></div><ol class="layers">' + layers + '</ol>' +
+    '<div class="btns noprint"><button class="btn" id="card">Карточка сборки</button><button class="btn g" id="cp">Скопировать</button><button class="btn g" id="xs">В Excel</button></div></div>' +
+    kaspiHtml(c, q) +
+    '<details class="card"><summary class="lab" style="margin:0;cursor:pointer">Из чего складывается себестоимость <b>' + fmt(c) + ' / шт</b></summary><div class="bar" style="margin-top:12px">' + r.items.map(function (x, i) { return '<i style="flex:' + x.sum + ';background:' + COLS[i % COLS.length] + '"></i>'; }).join('') + '</div><div class="items">' +
+    r.items.map(function (x, i) { return '<div class="it"><span><span style="display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:8px;background:' + COLS[i % COLS.length] + '"></span>' + esc(x.name) + (x.d ? '<small>' + esc(x.d) + '</small>' : '') + '</span><b>' + fmt(x.sum) + '</b></div>'; }).join('') + '</div></details>';
+  bar.innerHTML = '<div><span>Себест.</span><b>' + fmt(c * q) + '</b></div><div class="main"><span>Опт</span><b>' + fmt(pr * q) + '</b></div><div><span>Kaspi от</span><b>' + fmt(k.min * q) + '</b></div>';
+  bindKaspi(c, q);
+  $('#card').onclick = function () { printCard(r, q); };
+  $('#cp').onclick = function () {
+    var t = name + (q > 1 ? ', ' + q + ' шт' : '') + '\nСлои сверху вниз: ' + r.down.filter(function (x) { return x[0] !== 'f'; }).map(function (x) { return K.NAME[x[0]].toLowerCase() + ' ' + (Math.round(x[1] * 10) / 10) + ' см'; }).join(', ') +
+      '\nТкань: ' + K.FAB[C.fab].name.toLowerCase() + '\nСебестоимость: ' + fmt(c * q) + '\nОпт: ' + fmt(pr * q) + '\nKaspi не ниже: ' + fmt(k.min * q);
+    (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { toast('Скопировано'); }, function () { prompt('Скопируйте расчёт:', t); });
+  };
+  $('#xs').onclick = function () {
+    try { var wb = XLSX.utils.book_new(), rows = [['Позиция', name], ['Количество', q], [], ['Статья', 'Объём', 'Сумма, ₸']].concat(r.items.map(function (x) { return [x.name, x.d, Math.round(x.sum)]; })).concat([[], ['Себестоимость 1 шт', '', Math.round(c)], ['Наценка, %', '', Math.round(m * 1000) / 10], ['Опт 1 шт', '', pr], ['Kaspi не ниже 1 шт', '', k.min], ['Итого опт', '', pr * q]]);
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(rows), 'Расчёт'); XLSX.writeFile(wb, 'Расчёт_' + C.W + 'x' + C.L + 'x' + C.H + '.xlsx'); toast('Файл выгружен'); } catch (e) { toast('Не удалось выгрузить'); }
+  };
+  var sn = $('#sprnote'); if (sn) sn.textContent = r.spring ? 'будет ' + r.spring + ' см' : '';
+  var Ht = r.layers.reduce(function (s, x) { return s + x[1]; }, 0), key = JSON.stringify([C.W, C.L, C.H, r.layers, C.fab, C.pat]);
+  if (ctl3d && key !== last3d) { last3d = key; ctl3d.set({ W: Math.max(40, +C.W), L: Math.max(90, +C.L), H: Ht, layers: r.layers, fab: C.fab, pat: C.pat }); }
+  $('#nm3d').textContent = name;
+}
+function printCard(r, q) {
+  var p = PRE(C.preset), tot = r.down.reduce(function (s, x) { return s + (x[0] === 'f' ? 0.6 : x[1]); }, 0);
+  $('#pcard').innerHTML = '<div class="pc-top"><div class="pc-k">Карточка сборки · ' + K.CATS[C.cat].toLowerCase() + '</div><h2>' + esc(p ? p.name : 'Свой состав') + '</h2>' +
+    '<div class="pc-p">' + C.W + '×' + C.L + ' см · высота ' + C.H + ' см · ' + q + ' шт · ткань: ' + K.FAB[C.fab].name.toLowerCase() + (C.fab === 'jac' ? ', узор ' + C.pat : '') + (r.spring ? ' · пружина ' + r.spring + ' см' : '') + '</div></div>' +
+    '<div class="pc-body"><div class="pc-cut"><div class="pc-l">ВЕРХ</div><div class="pc-stack">' + r.down.map(function (x, i) { return '<div style="flex:' + (x[0] === 'f' ? 0.6 : x[1]) + ';background:' + PAL[x[0]] + '"><span>' + (i + 1) + '</span></div>'; }).join('') + '</div><div class="pc-l">НИЗ</div></div>' +
+    '<div><h3>Слои сверху вниз</h3><table>' + r.down.map(function (x, i) { return '<tr><td>' + (i + 1) + '</td><td>' + K.NAME[x[0]] + '</td><td>' + (x[0] === 'f' ? 'по размеру' : Math.round(x[1] * 10) / 10 + ' см') + '</td></tr>'; }).join('') + '</table>' +
+    '<h3>Порядок сборки</h3><ol><li>Сверьте размер ' + C.W + '×' + C.L + ' и высоту ' + C.H + ' см с заказом.</li><li>Соберите блок по схеме' + (r.spring ? ', термовойлок — с обеих сторон пружин, по периметру еврокаркас' : '') + '.</li><li>Проверьте раскладку и края. Наденьте чехол (ткань 1 см с каждой стороны).</li></ol>' +
+    '<p class="pc-n">Кокосовая койра: один лист — 1 см.' + (r.down.some(function (x) { return x[0] === 'm' || x[0] === 'l'; }) ? ' Мемори и латекс приклеиваются под тканью чехла.' : '') + '</p></div></div>' +
+    '<div class="pc-f"><span>Цех матрасов</span><span>' + new Date().toLocaleDateString('ru-RU') + '</span></div>';
+  document.body.classList.add('print-card');
+  setTimeout(function () { window.print(); document.body.classList.remove('print-card'); }, 60);
 }
 
 /* ---------- Продажа на Kaspi: цена → чистая прибыль, и минимальная цена без убытка ---------- */
@@ -219,11 +237,11 @@ function listTab() {
     '<div class="sub" style="margin-top:8px">Нажмите на цену, чтобы открыть расчёт. «—» — такой размер не собирается по правилам.</div></div>';
   K.PRESETS.filter(function (p) { return !PL.only || p.cat === PL.only; }).forEach(function (p) {
     var hs = PL.H[p.cat];
-    h += '<div class="card pl"><h3 style="--c:var(--' + p.cat + ')"><i></i>' + esc(p.name) + ' <small>' + { spr: 'пружинный', ppu: 'беспружинный', top: 'топпер' }[p.cat] + ' · жёсткость ' + K.FIRM[p.a].toLowerCase() + (p.a !== p.b ? ' / ' + K.FIRM[p.b].toLowerCase() : '') + (p.mem ? ' · мемори' : '') + (p.lat ? ' · латекс' : '') + '</small></h3>' +
+    h += '<div class="card pl"><h3 style="--c:var(--' + p.cat + ')"><i></i>' + esc(p.name) + ' <small>' + { spr: 'пружинный', ppu: 'беспружинный', top: 'топпер' }[p.cat] + ' · жёсткость ' + desc(p) + '</small></h3>' +
       '<div class="tbl"><table><thead><tr><th>Размер</th>' + hs.map(function (x) { return '<th>' + x + ' см</th>'; }).join('') + '</tr></thead><tbody>' +
       PL.sizes.map(function (w) {
         return '<tr><td>' + w + '×200</td>' + hs.map(function (x) {
-          var r = K.calc({ cat: p.cat, W: w, L: 200, H: x, a: p.a, b: p.b, spring: 'auto', fab: PL.fab, mem: p.mem || 0, lat: p.lat || 0, firm: !!p.firm }, P, TH());
+          var r = K.calc({ cat: p.cat, W: w, L: 200, H: x, top: p.top, bot: p.bot, spring: 'auto', fab: PL.fab, firm: !!p.firm }, P, TH());
           if (r.err) return '<td class="na">—</td>';
           var val = PL.mode === 'cost' ? r.cost : r.cost * (1 + MK(p.cat));
           return '<td class="click" data-go="' + p.id + ':' + w + ':' + x + '">' + fmt(val) + '</td>';
@@ -235,13 +253,15 @@ function listTab() {
   $$('[data-only]', v).forEach(function (b) { b.onclick = function () { PL.only = b.dataset.only; plSave(); listTab(); }; });
   $$('[data-mode]', v).forEach(function (b) { b.onclick = function () { PL.mode = b.dataset.mode; plSave(); listTab(); }; });
   $$('[data-plfab]', v).forEach(function (b) { b.onclick = function () { PL.fab = b.dataset.plfab; plSave(); listTab(); }; });
-  $$('[data-go]', v).forEach(function (td) { td.onclick = function () { var s = td.dataset.go.split(':'); setPreset(s[0]); C.W = +s[1]; C.L = 200; C.H = +s[2]; C.fab = PL.fab; tab = 'calc'; render(); }; });
+  $$('[data-go]', v).forEach(function (td) { td.onclick = function () { var s = td.dataset.go.split(':'); var pp = PRE(s[0]); C.preset = pp.id; C.cat = pp.cat; C.top = pp.top.slice(); C.bot = pp.bot.slice(); C.firm = !!pp.firm; C.spring = 'auto'; C.W = +s[1]; C.L = 200; C.H = +s[2]; C.fab = PL.fab; tab = 'calc'; render(); $('#i-W').value = C.W; $('#i-L').value = C.L; $('#i-H').value = C.H; paint(); }; });
   $('#pp').onclick = function () { window.print(); };
   $('#px').onclick = exportList;
 }
+function desc(p) { var nm = { k: 'кокос', p: 'ППУ', m: 'мемори', l: 'латекс' }, f = function (a) { return a.length ? a.map(function (t) { return nm[t]; }).join(' + ') : '—'; };
+  return p.cat === 'top' ? f(p.top) : 'верх: ' + f(p.top) + ' · низ: ' + f(p.bot); }
 function listRows(p) {
   var hs = PL.H[p.cat], rows = [[p.name], ['Размер'].concat(hs.map(function (x) { return x + ' см'; }))];
-  PL.sizes.forEach(function (w) { rows.push([w + '×200'].concat(hs.map(function (x) { var r = K.calc({ cat: p.cat, W: w, L: 200, H: x, a: p.a, b: p.b, spring: 'auto', fab: PL.fab, mem: p.mem || 0, lat: p.lat || 0, firm: !!p.firm }, P, TH()); return r.err ? '' : Math.round(PL.mode === 'cost' ? r.cost : r.cost * (1 + MK(p.cat))); }))); });
+  PL.sizes.forEach(function (w) { rows.push([w + '×200'].concat(hs.map(function (x) { var r = K.calc({ cat: p.cat, W: w, L: 200, H: x, top: p.top, bot: p.bot, spring: 'auto', fab: PL.fab, firm: !!p.firm }, P, TH()); return r.err ? '' : Math.round(PL.mode === 'cost' ? r.cost : r.cost * (1 + MK(p.cat))); }))); });
   rows.push([]); return rows;
 }
 function exportList() {

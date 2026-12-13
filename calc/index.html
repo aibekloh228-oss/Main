@@ -150,7 +150,6 @@ td.click{cursor:pointer}td.click:hover{background:var(--card2)}
  .wrap{padding:0 28px}
  header.top{padding-top:22px}
  .calc{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);align-items:start}
- .calc .left{position:sticky;top:86px}
  .grid2{grid-template-columns:1fr 1fr}
  .toast{left:calc(50% + 120px);bottom:30px}
 }
@@ -166,6 +165,77 @@ td.click{cursor:pointer}td.click:hover{background:var(--card2)}
  thead th{color:#333}
  .pl{break-inside:avoid;margin-top:16px}
  .pl h3 small{color:#555}
+}
+
+/* v3: простой расчёт — шаги, карточки моделей, плашка цен, карточка сборки */
+.step{display:flex;align-items:baseline;gap:10px;font-weight:700;font-size:17px;margin-bottom:14px}
+.step i{font-style:normal;display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,var(--a),var(--b));color:#06131a;font-size:14px;flex:none;align-self:center}
+.step small{font-weight:400;color:var(--mut);font-size:13px}
+.mg+.mg{margin-top:14px}
+.mg-h{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin-bottom:8px;font-weight:600}
+.mcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:8px}
+.mcard{border:1px solid var(--line2);background:rgba(0,0,0,.12);border-radius:14px;padding:10px;text-align:left;cursor:pointer;display:grid;gap:4px;transition:border-color .15s,background .15s,transform .1s}
+.mcard:hover{border-color:var(--tx)}.mcard:active{transform:scale(.98)}
+.mcard b{font-size:14px;line-height:1.2}.mcard span{font-size:12px;color:var(--mut)}
+.mcard[aria-pressed=true]{border-color:var(--a);background:rgba(53,215,181,.1);box-shadow:0 0 0 1px var(--a) inset}
+.strip{display:flex;flex-direction:column;height:34px;border-radius:6px;overflow:hidden;margin-bottom:6px;border:1px solid rgba(255,255,255,.12)}
+.strip i{display:block;min-height:2px}
+.dims.d2{grid-template-columns:1fr 1fr}.dims.d1{grid-template-columns:1fr;gap:4px}
+details.more summary{list-style:none;cursor:pointer;display:flex;flex-direction:column;gap:2px;font-weight:700;font-size:16px}
+details.more summary::-webkit-details-marker{display:none}
+details.more summary span::after{content:" ▾";color:var(--mut)}
+details.more[open] summary span::after{content:" ▴"}
+details.more summary small{font-weight:400;color:var(--mut);font-size:13px}
+details.more #form{margin-top:16px}
+.side+.side{margin-top:14px}
+.opt.chk[aria-pressed=true]::before{content:"✓ "}
+.lnk{background:none;border:0;color:var(--a);padding:8px 0 0;cursor:pointer;font-size:14px;text-decoration:underline;text-underline-offset:3px}
+.rname{font-size:18px;font-weight:700;letter-spacing:-.01em}
+.prices{display:grid;grid-template-columns:1fr 1.2fr 1fr;gap:8px;margin-top:14px}
+.prices div{background:rgba(0,0,0,.2);border:1px solid var(--line);border-radius:14px;padding:12px}
+.prices span{display:block;font-size:12px;color:var(--mut)}
+.prices b{font-size:19px;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.prices .main{background:linear-gradient(135deg,rgba(53,215,181,.18),rgba(58,155,255,.18));border-color:rgba(53,215,181,.45)}
+.prices .main b{font-size:24px}
+.layers{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.layers li{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.035);font-size:14.5px}
+.layers .n{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--card2);font-size:12px;font-weight:700;flex:none}
+.layers .dot{width:12px;height:12px;border-radius:3px;flex:none}
+.layers b{margin-left:auto;font-weight:600;color:var(--mut);white-space:nowrap}
+.right .card{margin-top:14px}
+.stage canvas{aspect-ratio:16/9}
+.pbar{display:none}
+.pcard{display:none}
+@media(min-width:1000px){.calc{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.calc .left{position:static}.calc .right{position:sticky;top:86px;max-height:calc(100vh - 100px);overflow:auto;scrollbar-width:thin}}
+@media(max-width:999px){
+ .pbar{display:grid;grid-template-columns:1fr 1.2fr 1fr;gap:6px;position:fixed;z-index:7;left:8px;right:8px;bottom:calc(84px + env(safe-area-inset-bottom));padding:8px;border-radius:18px;background:rgba(17,23,38,.92);border:1px solid var(--line2);backdrop-filter:blur(16px)}
+ .pbar div{padding:4px 8px}.pbar span{display:block;font-size:11px;color:var(--mut)}.pbar b{font-size:15px;font-variant-numeric:tabular-nums}
+ .pbar .main{background:rgba(53,215,181,.14);border-radius:12px}.pbar .main b{font-size:17px}
+ .pbar .pb-err{grid-column:1/-1;color:#ffc2cb;font-size:13px}
+ body{padding-bottom:calc(170px + env(safe-area-inset-bottom))}
+ .prices{grid-template-columns:1fr}
+ .pill{display:none}
+}
+@media print{
+ body.print-card .wrap>*:not(.calc),body.print-card .calc>*{display:none!important}
+ body.print-card .calc{display:block}
+ body.print-card #pcard{display:block!important;color:#000;font-family:system-ui,sans-serif}
+ .pc-top{border-top:6px solid #1f6f78;padding-top:10px}
+ .pc-k{font-size:10pt;letter-spacing:.08em;text-transform:uppercase;color:#1f6f78;font-weight:700}
+ #pcard h2{font-size:26pt;margin:4px 0}
+ .pc-p{font-size:12pt;color:#333}
+ .pc-body{display:grid;grid-template-columns:200px 1fr;gap:28px;margin-top:20px}
+ .pc-cut{display:flex;flex-direction:column;align-items:flex-start;gap:6px}
+ .pc-l{font-size:10pt;font-weight:700;color:#1f6f78}
+ .pc-stack{display:flex;flex-direction:column;width:170px;height:360px;border:1px solid #888;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ .pc-stack div{position:relative;border-bottom:1px solid rgba(0,0,0,.25);min-height:6px}
+ .pc-stack span{position:absolute;left:-26px;top:50%;transform:translateY(-50%);font-size:9pt;font-weight:700}
+ #pcard h3{font-size:14pt;margin:0 0 8px}
+ #pcard table{width:100%;font-size:12pt;margin-bottom:18px}#pcard td{border-bottom:1px solid #ddd;padding:6px;text-align:left;color:#000}
+ #pcard td:last-child{text-align:right;font-weight:700}
+ #pcard ol{font-size:12pt;padding-left:20px}
+ .pc-n{font-size:11pt;color:#444;background:#f1f5f6;padding:10px;border-radius:6px}
+ .pc-f{display:flex;justify-content:space-between;margin-top:30px;font-size:9pt;letter-spacing:.08em;text-transform:uppercase;color:#555;font-weight:700}
 }
 </style>
 </head>
