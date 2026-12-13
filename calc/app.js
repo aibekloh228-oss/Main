@@ -5,7 +5,7 @@ var $ = function (s, r) { return (r || document).querySelector(s); }, $$ = funct
 var fmt = function (n) { return (Math.round(n) || 0).toLocaleString('ru-RU').replace(/\s/g, ' ') + ' ₸'; };
 var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
 var K = KONSTR;
-var PAL = { q: '#f1ede4', k: '#9b6a3c', p: '#efd26a', s: '#8fa3b8', f: '#cfcac0', m: '#9fb6d6', l: '#f3e9c9' };
+var PAL = { q: '#f1ede4', k: '#9b5a2c', p: '#efe0bb', s: '#c9ccd2', f: '#6f6a65', m: '#f7f6f2', l: '#e6cf9f' };
 var LNAME = { q: 'Ткань', k: 'Кокос', p: 'Поролон', s: 'Пружина', f: 'Термовойлок', m: 'Мемори', l: 'Латекс' };
 
 /* ---------- данные и сохранение ---------- */
@@ -43,6 +43,15 @@ function render() {
 /* ---------- Расчёт: 1 модель → 2 размер → 3 высота; состав — в свёрнутом блоке ---------- */
 var C = Object.assign({ preset: 'zimaleto', cat: 'spr', W: 160, L: 200, H: 20, top: ['k'], bot: ['p'], spring: 'auto', fab: 'jac', pat: 1, firm: false, qty: 1, mk: '' }, (function () { try { return JSON.parse(localStorage.getItem('pm_calc2')) || {}; } catch (e) { return {}; } })());
 var exploded = false, lastR = null;
+// фото моделей: sk — фото Sleep King, card — карточка сборки цеха (в однофайловой версии картинки лежат в window.IMGDATA)
+var PH = { comfort: ['sk'], standart: ['card'], zimaleto: ['sk', 'card'], zimalat: ['sk'], zimamem: ['sk'], elit: ['sk', 'card'], elitlat: ['sk'], terapia: ['card'], terapia2: ['sk'], mix: ['sk', 'card'], mixcoco: ['sk', 'card'], ppuk2: ['card'], snickers: ['card'] };
+function img(name) { return (window.IMGDATA && window.IMGDATA[name]) || 'img/' + name; }
+function lightbox(src, cap) {
+  var lb = document.createElement('div'); lb.className = 'lb'; lb.innerHTML = '<img alt=""><p></p><button type="button" aria-label="Закрыть">×</button>';
+  lb.querySelector('img').src = src; lb.querySelector('p').textContent = cap || '';
+  var close = function () { lb.remove(); document.removeEventListener('keydown', key); }, key = function (e) { if (e.key === 'Escape') close(); };
+  lb.onclick = close; document.addEventListener('keydown', key); document.body.appendChild(lb);
+}
 var PRE = function (id) { return K.PRESETS.filter(function (x) { return x.id === id; })[0]; };
 function opt(attr, val, cur, label, sub) { return '<button type="button" class="opt" data-' + attr + '="' + esc(val) + '" aria-pressed="' + (String(cur) === String(val)) + '">' + label + (sub ? '<small>' + sub + '</small>' : '') + '</button>'; }
 function fld(id, label, val, step) { return '<div class="fld" id="f-' + id + '"><label for="i-' + id + '">' + label + ', см</label><input id="i-' + id + '" inputmode="decimal" autocomplete="off" value="' + esc(val) + '"><div class="st"><button type="button" data-st="' + id + ':' + step + '" aria-label="больше">+</button><button type="button" data-st="' + id + ':-' + step + '" aria-label="меньше">−</button></div></div>'; }
@@ -55,7 +64,8 @@ function calcTab() {
   var v = $('#view');
   var groups = [['spr', 'Пружинные'], ['ppu', 'Беспружинные'], ['top', 'Топперы']].map(function (g) {
     return '<div class="mg"><div class="mg-h">' + g[1] + '</div><div class="mcards">' + K.PRESETS.filter(function (p) { return p.cat === g[0]; }).map(function (p) {
-      return '<button type="button" class="mcard" data-preset="' + p.id + '" aria-pressed="' + (C.preset === p.id) + '">' + strip(p) + '<b>' + esc(p.name) + '</b><span>' + p.H + ' см' + (p.kg ? ' · до ' + p.kg.split('–')[1] + ' кг' : '') + '</span></button>';
+      var ph = PH[p.id], pic = ph ? '<img class="mimg" loading="lazy" alt="" src="' + img(ph[0] + '-' + p.id + '-s.jpg') + '">' : strip(p);
+      return '<button type="button" class="mcard" data-preset="' + p.id + '" aria-pressed="' + (C.preset === p.id) + '">' + pic + '<b>' + esc(p.name) + '</b><span>' + p.H + ' см' + (p.kg ? ' · до ' + p.kg.split('–')[1] + ' кг' : '') + '</span></button>';
     }).join('') + '</div></div>';
   }).join('');
   v.innerHTML = '<div class="calc"><div class="left">' +
@@ -152,6 +162,7 @@ function update() {
     '<div class="card"><div class="rname">' + esc(name) + (q > 1 ? ' · ' + q + ' шт' : '') + '</div>' + (p && p.kg ? '<div class="sub">нагрузка ' + p.kg + ' кг · срок службы ' + p.life + ' лет</div>' : '') +
     '<div class="prices"><div><span>Себестоимость</span><b>' + fmt(c * q) + '</b></div><div class="main"><span>Опт партнёрам (+' + Math.round(m * 1000) / 10 + '%)</span><b>' + fmt(pr * q) + '</b></div><div><span>Kaspi — не ниже</span><b>' + fmt(k.min * q) + '</b></div></div>' +
     (r.warn.length ? '<div class="warn">' + r.warn.map(function (w) { return '<p>⚠ ' + esc(w) + '</p>'; }).join('') + '</div>' : '') +
+    (p && PH[p.id] ? '<div class="gal">' + PH[p.id].map(function (t) { return '<button type="button" data-ph="' + t + '-' + p.id + '" data-cap="' + (t === 'sk' ? 'Фото модели' : 'Карточка сборки') + '"><img alt="" src="' + img(t + '-' + p.id + '-s.jpg') + '"><span>' + (t === 'sk' ? 'Фото модели' : 'Карточка сборки') + '</span></button>'; }).join('') + '</div>' : '') +
     '<div class="lab" style="margin-top:16px">Слои сверху вниз <b>' + C.H + ' см' + (r.spring ? ' · пружина ' + r.spring + ' см' : '') + '</b></div><ol class="layers">' + layers + '</ol>' +
     '<div class="btns noprint"><button class="btn" id="card">Карточка сборки</button><button class="btn g" id="cp">Скопировать</button><button class="btn g" id="xs">В Excel</button></div></div>' +
     kaspiHtml(c, q) +
@@ -159,6 +170,7 @@ function update() {
     r.items.map(function (x, i) { return '<div class="it"><span><span style="display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:8px;background:' + COLS[i % COLS.length] + '"></span>' + esc(x.name) + (x.d ? '<small>' + esc(x.d) + '</small>' : '') + '</span><b>' + fmt(x.sum) + '</b></div>'; }).join('') + '</div></details>';
   bar.innerHTML = '<div><span>Себест.</span><b>' + fmt(c * q) + '</b></div><div class="main"><span>Опт</span><b>' + fmt(pr * q) + '</b></div><div><span>Kaspi от</span><b>' + fmt(k.min * q) + '</b></div>';
   bindKaspi(c, q);
+  $$('[data-ph]', res).forEach(function (b) { b.onclick = function () { lightbox(img(b.dataset.ph + '.jpg'), (p ? p.name + ' — ' : '') + b.dataset.cap); }; });
   $('#card').onclick = function () { printCard(r, q); };
   $('#cp').onclick = function () {
     var t = name + (q > 1 ? ', ' + q + ' шт' : '') + '\nСлои сверху вниз: ' + r.down.filter(function (x) { return x[0] !== 'f'; }).map(function (x) { return K.NAME[x[0]].toLowerCase() + ' ' + (Math.round(x[1] * 10) / 10) + ' см'; }).join(', ') +

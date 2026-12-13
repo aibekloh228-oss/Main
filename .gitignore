@@ -1,5 +1,5 @@
-out/
 __pycache__/
-node_modules/
-zip/
 html/
+node_modules/
+out/
+zip/

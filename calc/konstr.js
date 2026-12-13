@@ -138,7 +138,7 @@ var KONSTR = (function () {
     else if (core && slot > 0.05) down.push(['p', slot]);
     bot.slice().reverse().forEach(function (t) { down.push([t, thk(t)]); });
     down = down.filter(function (x) { return x[0] === 'f' || x[0] === 's' || x[1] > 0.05; });
-    var Ls = [['q', th.fab]].concat(down.slice().reverse().map(function (x) { return x[0] === 'f' ? ['f', 0.5] : x[0] === 's' ? ['s', S - 1] : x; })).concat([['q', th.fab]]);
+    var Ls = [['q', th.fab]].concat(down.slice().reverse().map(function (x) { return x[0] === 'f' ? ['f', 0.8] : x[0] === 's' ? ['s', S - 1] : x; })).concat([['q', th.fab]]);
     return { cost: cost, items: items, warn: warn, foam: foam, spring: sp, layers: Ls, down: down, fixed: fixed, firmTop: cnt(o.top || [], 'k'), firmBot: cnt(o.bot || [], 'k') };
   }
 

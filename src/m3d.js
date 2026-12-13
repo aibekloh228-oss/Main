@@ -112,7 +112,7 @@ function sideTexture(H, brand) {
 
 function fillTexture(kind) {
   const N = 256, c = canvas(N, N), x = c.getContext('2d'), r = rnd(kind.charCodeAt(0) * 31);
-  const base = { p: '#efd26a', h: '#e6dcc0', m: '#b9c7d8', l: '#f3ecd9', k: '#7a4a22', f: '#cfcac0' }[kind] || '#ddd';
+  const base = { p: '#f2e6c6', h: '#e6dcc0', m: '#f4f3ef', l: '#f0dcb2', k: '#8e4b22', f: '#6f6a65' }[kind] || '#ddd';
   x.fillStyle = base; x.fillRect(0, 0, N, N);
   if (kind === 'k') {
     for (let i = 0; i < 900; i++) {
@@ -121,9 +121,11 @@ function fillTexture(kind) {
       x.beginPath(); x.moveTo(px, py); x.quadraticCurveTo(px + Math.cos(a + 1) * l / 2, py + Math.sin(a + 1) * l / 2, px + Math.cos(a) * l, py + Math.sin(a) * l); x.stroke();
     }
   } else if (kind === 'l') {
-    for (let yy = 8; yy < N; yy += 16) for (let xx = (yy / 16 % 2) * 8 + 4; xx < N; xx += 16) { x.fillStyle = 'rgba(0,0,0,.18)'; x.beginPath(); x.arc(xx, yy, 2.6, 0, 7); x.fill(); }
+    // латекс: перфорация
+    for (let yy = 8; yy < N; yy += 16) for (let xx = (yy / 16 % 2) * 8 + 4; xx < N; xx += 16) { x.fillStyle = 'rgba(120,80,30,.35)'; x.beginPath(); x.arc(xx, yy, 2.4, 0, 7); x.fill(); }
   } else if (kind === 'f') {
-    for (let i = 0; i < 4000; i++) { x.fillStyle = `rgba(0,0,0,${r() * 0.07})`; x.fillRect(r() * N, r() * N, 3, 1); }
+    // войлок: тёмные и светлые волокна
+    for (let i = 0; i < 5000; i++) { x.fillStyle = r() > 0.5 ? `rgba(255,255,255,${r() * 0.18})` : `rgba(0,0,0,${r() * 0.25})`; x.save(); x.translate(r() * N, r() * N); x.rotate(r() * 3.14); x.fillRect(0, 0, 4 + r() * 5, 1); x.restore(); }
   } else {
     for (let i = 0; i < 2600; i++) { x.fillStyle = r() > 0.5 ? 'rgba(0,0,0,.08)' : 'rgba(255,255,255,.35)'; x.beginPath(); x.arc(r() * N, r() * N, r() * 1.8 + 0.3, 0, 7); x.fill(); }
   }
@@ -183,24 +185,25 @@ function buildMattress(o, low) {
       const mat = keep(new THREE.MeshPhysicalMaterial({ color: 0xf4f1ea, roughness: 0.9, sheen: 1, sheenRoughness: 0.6, sheenColor: new THREE.Color(0xffffff) }));
       g.add(new THREE.Mesh(keep(slab(W - 0.4, L - 0.4, h, R)), mat));
     } else if (t === 's') {
-      const spacing = low ? 8.5 : 6.6, cols = Math.max(2, Math.floor((W - 4) / spacing)), rows = Math.max(2, Math.floor((L - 4) / spacing));
-      const cg = keep(coilGeometry(h - 0.4, spacing * 0.36, 5, true));
-      const cmat = keep(new THREE.MeshStandardMaterial({ color: 0x6f7883, metalness: 0.9, roughness: 0.28 }));
-      const inst = new THREE.InstancedMesh(cg, cmat, cols * rows);
-      const pg = keep(new THREE.CylinderGeometry(spacing * 0.46, spacing * 0.46, h - 0.3, 12, 1, true));
+      // независимый пружинный блок: пружины в белых тканевых карманах, по периметру — еврокаркас из поролона
+      const fw = Math.min(6, Math.max(3, W * 0.035)), inW = W - 2 * fw - 1, inL = L - 2 * fw - 1;
+      const spacing = low ? 8.5 : 6.6, cols = Math.max(2, Math.floor(inW / spacing)), rows = Math.max(2, Math.floor(inL / spacing));
+      const pg = keep(new THREE.CylinderGeometry(spacing * 0.47, spacing * 0.47, h - 0.3, low ? 10 : 14, 1, false));
       pg.translate(0, (h - 0.3) / 2, 0);
-      const pmat = keep(new THREE.MeshStandardMaterial({ color: 0xffffff, transparent: true, opacity: 0.12, roughness: 1, depthWrite: false, side: THREE.DoubleSide }));
+      const pmat = keep(new THREE.MeshStandardMaterial({ color: 0xf3f0ea, roughness: 0.95 }));
       const pock = new THREE.InstancedMesh(pg, pmat, cols * rows);
-      const m4 = new THREE.Matrix4(), dx = (W - 4) / cols, dz = (L - 4) / rows;
+      const m4 = new THREE.Matrix4(), dx = inW / cols, dz = inL / rows;
       let k = 0;
       for (let a = 0; a < cols; a++) for (let b = 0; b < rows; b++) {
-        m4.makeTranslation(-W / 2 + 2 + dx * (a + 0.5), 0.2, -L / 2 + 2 + dz * (b + 0.5));
-        inst.setMatrixAt(k, m4); pock.setMatrixAt(k, m4); k++;
+        m4.makeTranslation(-inW / 2 + dx * (a + 0.5), 0.15, -inL / 2 + dz * (b + 0.5));
+        pock.setMatrixAt(k, m4); k++;
       }
-      g.add(inst, pock);
-      // рамка-периметр
-      const fr = new THREE.Mesh(keep(pipe(W - 2, L - 2, R, 0.3, 0.25)), cmat); g.add(fr);
-      const fr2 = new THREE.Mesh(keep(pipe(W - 2, L - 2, R, h - 0.3, 0.25)), cmat); g.add(fr2);
+      g.add(pock);
+      const fmap = keep(fillTexture('p'));
+      const fmat = keep(new THREE.MeshStandardMaterial({ map: fmap, roughness: 0.95 }));
+      [[W, fw, 0, -L / 2 + fw / 2], [W, fw, 0, L / 2 - fw / 2], [fw, L - 2 * fw, -W / 2 + fw / 2, 0], [fw, L - 2 * fw, W / 2 - fw / 2, 0]].forEach(([bw, bl, x0, z0]) => {
+        const bx = new THREE.Mesh(keep(new THREE.BoxGeometry(bw, h, bl)), fmat); bx.position.set(x0, h / 2, z0); g.add(bx);
+      });
     } else {
       const map = keep(fillTexture(t));
       const mat = keep(new THREE.MeshStandardMaterial({ map, roughness: t === 'l' ? 0.75 : 0.95, color: 0xffffff }));

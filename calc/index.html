@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#0b0f17">
 <link rel="icon" href="icon-192.png">
 <style>
-:root{color-scheme:dark;--bg:#0b0f17;--bg2:#111726;--card:rgba(255,255,255,.045);--card2:rgba(255,255,255,.08);--line:rgba(255,255,255,.1);--line2:rgba(255,255,255,.18);
+:root{color-scheme:dark;--mr-pipe:#d8ccb4;--mr-top1:#fbf8f1;--mr-top2:#efe8da;--mr-side1:#f6f1e6;--mr-side2:#ddd3c1;--bg:#0b0f17;--bg2:#111726;--card:rgba(255,255,255,.045);--card2:rgba(255,255,255,.08);--line:rgba(255,255,255,.1);--line2:rgba(255,255,255,.18);
  --tx:#eef2f8;--mut:#93a0b8;--a:#35d7b5;--b:#3a9bff;--warm:#ffb454;--bad:#ff6b81;--ok:#4ade80;--r:18px;
  --spr:#3a9bff;--ppu:#35d7b5;--top:#ffb454}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -237,6 +237,16 @@ details.more #form{margin-top:16px}
  .pc-n{font-size:11pt;color:#444;background:#f1f5f6;padding:10px;border-radius:6px}
  .pc-f{display:flex;justify-content:space-between;margin-top:30px;font-size:9pt;letter-spacing:.08em;text-transform:uppercase;color:#555;font-weight:700}
 }
+.mimg{width:100%;height:64px;object-fit:cover;border-radius:8px;background:#fff;margin-bottom:6px}
+.gal{display:flex;gap:8px;margin-top:14px;overflow-x:auto}
+.gal button{flex:none;border:1px solid var(--line2);background:#fff;border-radius:12px;padding:0;cursor:pointer;overflow:hidden;width:140px;text-align:left;transition:transform .15s}
+.gal button:hover{transform:translateY(-2px)}
+.gal img{display:block;width:100%;height:96px;object-fit:cover}
+.gal span{display:block;padding:6px 8px;font-size:12px;color:#334;background:#f2f4f7}
+.lb{position:fixed;inset:0;z-index:50;background:rgba(5,8,14,.88);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(6px);cursor:zoom-out}
+.lb img{max-width:min(1100px,100%);max-height:84vh;border-radius:14px;background:#fff}
+.lb p{color:#dfe6f0;margin-top:10px}
+.lb button{position:absolute;top:16px;right:16px;width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.3);background:rgba(0,0,0,.4);color:#fff;font-size:24px;cursor:pointer}
 </style>
 </head>
 <body>
