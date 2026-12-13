@@ -505,6 +505,7 @@ def main():
         open(os.path.join(d, 'robots.txt'), 'w').write('User-agent: *\nAllow: /\n')
         for f in os.listdir(os.path.join(R, 'img')):
             if f.startswith(key) and not f.endswith('-src.png'): shutil.copy(os.path.join(R, 'img', f), os.path.join(d, 'img'))
+    shutil.copy(os.path.join(R, 'dist', 'mattress3d.js'), os.path.join(R, 'calc'))   # 3D для калькулятора — та же сборка
     cdir = os.path.join(OUT, 'kalkulyator-dlya-sotrudnikov'); shutil.copytree(os.path.join(R, 'calc'), cdir)
     open(os.path.join(cdir, '_headers'), 'w').write(CALC_HEADERS); open(os.path.join(cdir, 'robots.txt'), 'w').write('User-agent: *\nDisallow: /\n')
     print('ok')

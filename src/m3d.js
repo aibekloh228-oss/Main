@@ -40,11 +40,23 @@ export function layers(id, H) {
 function canvas(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
 function rnd(seed) { let s = seed; return () => (s = (s * 16807) % 2147483647) / 2147483647; }
 
-function quiltTextures(qs) {
+function quiltTextures(qs, fab, pat) {
   // одна плитка = ромб стёжки qs см; map (цвет) и bump (рельеф)
+  // fab: syn — синтетика (белая), jac — жаккард (слоновая кость с узором pat 1..3), vis — вискоза (светлый трикотаж)
   const N = 256, cm = canvas(N, N), cb = canvas(N, N);
   const m = cm.getContext('2d'), b = cb.getContext('2d');
-  m.fillStyle = '#f7f5f0'; m.fillRect(0, 0, N, N);
+  m.fillStyle = { jac: '#efe6d4', vis: '#e8ebee' }[fab] || '#f7f5f0'; m.fillRect(0, 0, N, N);
+  if (fab === 'jac') {
+    m.strokeStyle = 'rgba(150,120,70,.28)'; m.fillStyle = 'rgba(150,120,70,.16)'; m.lineWidth = 2;
+    for (let yy = 32; yy < N; yy += 64) for (let xx = 32; xx < N; xx += 64) {
+      m.beginPath();
+      if (pat === 2) { for (let k = 0; k < 6; k++) { const a = k * Math.PI / 3; m.moveTo(xx, yy); m.quadraticCurveTo(xx + Math.cos(a + .5) * 16, yy + Math.sin(a + .5) * 16, xx + Math.cos(a) * 20, yy + Math.sin(a) * 20); } m.stroke(); }
+      else if (pat === 3) { m.moveTo(xx - 26, yy); for (let k = -26; k <= 26; k += 4) m.lineTo(xx + k, yy + Math.sin(k / 5) * 6); m.stroke(); }
+      else { m.ellipse(xx, yy, 14, 9, Math.PI / 4, 0, 7); m.fill(); }
+    }
+  } else if (fab === 'vis') {
+    for (let yy = 0; yy < N; yy += 3) { m.fillStyle = `rgba(0,0,0,${yy % 6 ? .025 : .05})`; m.fillRect(0, yy, N, 1); }
+  }
   b.fillStyle = '#000'; b.fillRect(0, 0, N, N);
   const centers = [[N / 2, N / 2], [0, 0], [N, 0], [0, N], [N, N]];
   centers.forEach(([x, y]) => {
@@ -159,7 +171,7 @@ function buildMattress(o, low) {
   const disposables = [];
   const keep = x => (disposables.push(x), x);
   const R = Math.min(6, W / 10, L / 10);
-  const L0 = layers(line, H);
+  const L0 = o.layers || layers(line, H);
 
   // внутренние слои
   const inner = [];
@@ -207,7 +219,7 @@ function buildMattress(o, low) {
   const side = new THREE.Mesh(keep(slab(W, L, H, R, 6)), [capMat, sideMat]);
   shell.add(side);
   const qs = Math.max(12, Math.min(22, Math.min(W, L) / 7));
-  const qt = quiltTextures(qs); keep(qt.map); keep(qt.bump);
+  const qt = quiltTextures(qs, o.fab, o.pat); keep(qt.map); keep(qt.bump);
   const topMat = keep(new THREE.MeshPhysicalMaterial({ map: qt.map, bumpMap: qt.bump, bumpScale: 9, roughness: 0.86, sheen: 1, sheenRoughness: 0.55, sheenColor: new THREE.Color(0xffffff), transparent: true }));
   const topG = keep(new THREE.ShapeGeometry(roundRect(W, L, R), 6)); topG.rotateX(-Math.PI / 2);
   const top = new THREE.Mesh(topG, topMat); top.position.y = H + 0.02;
@@ -295,7 +307,7 @@ export function mount(cv, opts) {
 
   function rebuild() {
     if (model) { pivot.remove(model.root); model.dispose(); }
-    model = buildMattress({ W: st.W, L: st.L, H: st.H, line: st.line }, low);
+    model = buildMattress({ W: st.W, L: st.L, H: st.H, line: st.line, layers: st.layers, fab: st.fab, pat: st.pat }, low);
     pivot.add(model.root);
     model.root.position.set(0, 0, 0);
     fitH = asm != null ? (model.assemble(asm), st.H * 1.5) : model.explode(ex);
@@ -350,7 +362,7 @@ export function mount(cv, opts) {
 
   rebuild(); fit();
   return {
-    set(o) { const ch = ['line', 'W', 'L', 'H'].some(k => o[k] != null && o[k] !== st[k]); Object.assign(st, o); if (ch) { rebuild(); fit(); } },
+    set(o) { const ch = ['line', 'W', 'L', 'H', 'fab', 'pat'].some(k => o[k] != null && o[k] !== st[k]) || (o.layers && JSON.stringify(o.layers) !== JSON.stringify(st.layers)); Object.assign(st, o); if (ch) { rebuild(); fit(); } },
     pose(o) { ext = Object.assign({ yaw: 0, tilt: 0, roll: 0, x: 0, y: 0, s: 1, ex: 0 }, o); st.auto = false; if (!cur) cur = Object.assign({}, ext); kick(); },
     explode(t) { exTarget = Math.max(0, Math.min(1, t)); kick(); },
     assemble(t) {
