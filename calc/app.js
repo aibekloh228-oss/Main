@@ -119,7 +119,7 @@ function formRender() {
   var spr = C.cat === 'spr' ? '<div class="sec"><div class="lab">Пружинный блок <b id="sprnote"></b></div><div class="seg">' + opt('spring', 'auto', C.spring, 'Сам подберёт', 'по высоте') + [12, 14, 17].map(function (s) { return opt('spring', s, C.spring, s + ' см', 'для ' + K.SPR[s].rng[0] + '–' + (K.SPR[s].max || K.SPR[s].rng[1]) + ' см'); }).join('') + '</div></div>' : '';
   var foam = C.cat !== 'spr' ? '<div class="sec"><div class="lab">Поролон</div><div class="seg">' + opt('foam', '0', C.firm ? 1 : 0, 'Обычный') + opt('foam', '1', C.firm ? 1 : 0, 'Повышенной жёсткости') + '</div></div>' : '';
   var fabs = ['syn', 'jac', 'vis'].map(function (k) { return '<button type="button" class="fab" data-fab="' + k + '" aria-pressed="' + (C.fab === k) + '"><span class="tx tx-' + k + '"></span><b>' + K.FAB[k].name + '</b></button>'; }).join('');
-  var pats = C.fab === 'jac' ? '<div class="seg" style="margin-top:10px">' + [1, 2, 3].map(function (p) { return opt('pat', p, C.pat, 'Узор ' + p); }).join('') + '</div>' : '';
+  var pats = '<div class="seg" style="margin-top:10px">' + [1, 2, 3].map(function (p) { return opt('pat', p, C.pat, 'Узор ' + p); }).join('') + '</div>';   // по доске: у каждой ткани 3 узора
   f.innerHTML =
     '<div class="sec"><div class="lab">Тип</div><div class="seg">' + ['spr', 'ppu', 'top'].map(function (c) { return opt('cat', c, C.cat, K.CATS[c]); }).join('') + '</div></div>' +
     '<div class="sec">' + sideEditor('top', C.cat === 'top' ? 'Состав топпера (кокос — жёсткость)' : 'Верхняя сторона — жёсткость') +
@@ -207,7 +207,7 @@ function update() {
 function printCard(r, q) {
   var p = PRE(C.preset), tot = r.down.reduce(function (s, x) { return s + (x[0] === 'f' ? 0.6 : x[1]); }, 0);
   $('#pcard').innerHTML = '<div class="pc-top"><div class="pc-k">Карточка сборки · ' + K.CATS[C.cat].toLowerCase() + '</div><h2>' + esc(p ? p.name : 'Свой состав') + '</h2>' +
-    '<div class="pc-p">' + C.W + '×' + C.L + ' см · высота ' + C.H + ' см · ' + q + ' шт · ткань: ' + K.FAB[C.fab].name.toLowerCase() + (C.fab === 'jac' ? ', узор ' + C.pat : '') + (r.spring ? ' · пружина ' + r.spring + ' см' : '') + '</div></div>' +
+    '<div class="pc-p">' + C.W + '×' + C.L + ' см · высота ' + C.H + ' см · ' + q + ' шт · ткань: ' + K.FAB[C.fab].name.toLowerCase() + ', узор ' + C.pat + (r.spring ? ' · пружина ' + r.spring + ' см' : '') + '</div></div>' +
     '<div class="pc-body"><div class="pc-cut"><div class="pc-l">ВЕРХ</div><div class="pc-stack">' + r.down.map(function (x, i) { return '<div style="flex:' + (x[0] === 'f' ? 0.6 : x[1]) + ';background:' + PAL[x[0]] + '"><span>' + (i + 1) + '</span></div>'; }).join('') + '</div><div class="pc-l">НИЗ</div></div>' +
     '<div><h3>Слои сверху вниз</h3><table>' + r.down.map(function (x, i) { return '<tr><td>' + (i + 1) + '</td><td>' + K.NAME[x[0]] + '</td><td>' + (x[0] === 'f' ? 'по размеру' : Math.round(x[1] * 10) / 10 + ' см') + '</td></tr>'; }).join('') + '</table>' +
     '<h3>Порядок сборки</h3><ol><li>Сверьте размер ' + C.W + '×' + C.L + ' и высоту ' + C.H + ' см с заказом.</li><li>Соберите блок по схеме' + (r.spring ? ', термовойлок — с обеих сторон пружин, по периметру еврокаркас' : '') + '.</li><li>Проверьте раскладку и края. Наденьте чехол (ткань 1 см с каждой стороны).</li></ol>' +

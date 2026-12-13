@@ -46,16 +46,17 @@ function quiltTextures(qs, fab, pat) {
   const N = 256, cm = canvas(N, N), cb = canvas(N, N);
   const m = cm.getContext('2d'), b = cb.getContext('2d');
   m.fillStyle = { jac: '#efe6d4', vis: '#e8ebee' }[fab] || '#f7f5f0'; m.fillRect(0, 0, N, N);
-  if (fab === 'jac') {
-    m.strokeStyle = 'rgba(150,120,70,.28)'; m.fillStyle = 'rgba(150,120,70,.16)'; m.lineWidth = 2;
+  if (fab === 'vis') for (let yy = 0; yy < N; yy += 3) { m.fillStyle = `rgba(0,0,0,${yy % 6 ? .025 : .05})`; m.fillRect(0, yy, N, 1); }
+  if (pat) {
+    // узоры 1–3 у каждой ткани: овалы, цветок, волна
+    const ink = { jac: '150,120,70', syn: '120,140,170', vis: '110,110,120' }[fab] || '150,120,70';
+    m.strokeStyle = `rgba(${ink},.3)`; m.fillStyle = `rgba(${ink},.16)`; m.lineWidth = 2;
     for (let yy = 32; yy < N; yy += 64) for (let xx = 32; xx < N; xx += 64) {
       m.beginPath();
       if (pat === 2) { for (let k = 0; k < 6; k++) { const a = k * Math.PI / 3; m.moveTo(xx, yy); m.quadraticCurveTo(xx + Math.cos(a + .5) * 16, yy + Math.sin(a + .5) * 16, xx + Math.cos(a) * 20, yy + Math.sin(a) * 20); } m.stroke(); }
       else if (pat === 3) { m.moveTo(xx - 26, yy); for (let k = -26; k <= 26; k += 4) m.lineTo(xx + k, yy + Math.sin(k / 5) * 6); m.stroke(); }
       else { m.ellipse(xx, yy, 14, 9, Math.PI / 4, 0, 7); m.fill(); }
     }
-  } else if (fab === 'vis') {
-    for (let yy = 0; yy < N; yy += 3) { m.fillStyle = `rgba(0,0,0,${yy % 6 ? .025 : .05})`; m.fillRect(0, yy, N, 1); }
   }
   b.fillStyle = '#000'; b.fillRect(0, 0, N, N);
   const centers = [[N / 2, N / 2], [0, 0], [N, 0], [0, N], [N, N]];
