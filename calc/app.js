@@ -43,7 +43,7 @@ function render() {
 /* ---------- Расчёт: 1 модель → 2 размер → 3 высота; состав — в свёрнутом блоке ---------- */
 var C = Object.assign({ preset: 'zimaleto', cat: 'spr', W: 160, L: 200, H: 20, top: ['k'], bot: ['p'], spring: 'auto', fab: 'jac', pat: 1, firm: false, qty: 1, mk: '' }, (function () { try { return JSON.parse(localStorage.getItem('pm_calc2')) || {}; } catch (e) { return {}; } })());
 var exploded = false, lastR = null;
-// фото моделей: sk — фото Sleep King, card — карточка сборки цеха (в однофайловой версии картинки лежат в window.IMGDATA)
+// фото моделей: sk — фото модели, card — карточка сборки цеха (в однофайловой версии картинки лежат в window.IMGDATA)
 var PH = { comfort: ['sk'], standart: ['card'], zimaleto: ['sk', 'card'], zimalat: ['sk'], zimamem: ['sk'], elit: ['sk', 'card'], elitlat: ['sk'], terapia: ['card'], terapia2: ['sk'], mix: ['sk', 'card'], mixcoco: ['sk', 'card'], ppuk2: ['card'], snickers: ['card'] };
 function img(name) { return (window.IMGDATA && window.IMGDATA[name]) || 'img/' + name; }
 function lightbox(src, cap) {
