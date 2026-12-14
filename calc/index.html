@@ -258,6 +258,32 @@ details.more #form{margin-top:16px}
 .help ul{margin:0;padding-left:20px;display:grid;gap:8px;color:var(--tx)}
 .help li::marker{color:var(--a)}
 @media(min-width:1000px){.help{grid-template-columns:1fr 1fr}}
+/* v4: первая страница на одном экране */
+@media(min-width:1000px){
+ header.top{padding:14px 0 6px}header.top h1{font-size:21px}
+ .calc{gap:12px}.calc .left .card{padding:14px}.calc .left .card+.card{margin-top:10px}
+ .calc .right{top:70px;max-height:calc(100vh - 80px)}
+ .step{font-size:15px;margin-bottom:10px}.step i{width:24px;height:24px;font-size:12px}
+ .mg+.mg{margin-top:8px}.mg-h{margin-bottom:5px;font-size:11px}
+ .mcards{grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:6px}
+ .mcard{padding:6px 7px;gap:1px;border-radius:12px}.mcard b{font-size:12.5px}.mcard span{font-size:11px}
+ .mimg{height:40px;margin-bottom:4px}.strip{height:40px;margin-bottom:4px}
+ #sizes .opt{padding:6px 10px;font-size:13px}
+ .fld{padding:6px 38px 6px 10px}.fld input{font-size:20px}
+ input[type=range]{margin:10px 0 0}
+ .stage canvas{aspect-ratio:2/1}
+ .right .card{margin-top:10px;padding:14px}
+ .prices{margin-top:10px}.prices div{padding:10px}.prices b{font-size:17px}.prices .main b{font-size:21px}
+}
+.mcard.c-spr{border-top:3px solid var(--spr)}.mcard.c-ppu{border-top:3px solid var(--ppu)}.mcard.c-top{border-top:3px solid var(--top)}
+.legend{display:flex;gap:14px;margin-top:8px;font-size:12px;color:var(--mut)}
+.legend span::before{content:"";display:inline-block;width:14px;height:3px;border-radius:2px;margin-right:6px;vertical-align:middle;background:var(--spr)}
+.legend .c-ppu::before{background:var(--ppu)}.legend .c-top::before{background:var(--top)}
+@media(min-width:1000px){
+ .mcards.all{grid-template-columns:repeat(5,minmax(0,1fr))}
+ #sizes{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}#sizes .opt{padding:5px 8px;font-size:12.5px;flex:none}
+}
+@media(max-width:999px){.mcards.all{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.mcards.all .mcard{padding:6px}.mcards.all .mimg,.mcards.all .strip{height:44px}.mcards.all .mcard b{font-size:12.5px}.mcards.all .mcard span{font-size:11px}}
 </style>
 </head>
 <body>

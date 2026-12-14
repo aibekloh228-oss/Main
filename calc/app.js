@@ -41,7 +41,7 @@ function render() {
 }
 
 /* ---------- Расчёт: 1 модель → 2 размер → 3 высота; состав — в свёрнутом блоке ---------- */
-var C = Object.assign({ preset: 'zimaleto', cat: 'spr', W: 160, L: 200, H: 20, top: ['k'], bot: ['p'], spring: 'auto', fab: 'jac', pat: 1, firm: false, qty: 1, mk: '' }, (function () { try { return JSON.parse(localStorage.getItem('pm_calc2')) || {}; } catch (e) { return {}; } })());
+var C = Object.assign({ preset: 'zimaleto', cat: 'spr', W: 160, L: 200, H: 20, top: ['k'], bot: ['p'], spring: 'auto', fab: 'jac', pat: 1, firm: false, dens: 20, qty: 1, mk: '' }, (function () { try { return JSON.parse(localStorage.getItem('pm_calc2')) || {}; } catch (e) { return {}; } })());
 var exploded = false, lastR = null;
 // фото моделей: sk — фото модели, card — карточка сборки цеха (в однофайловой версии картинки лежат в window.IMGDATA)
 var PH = { comfort: ['sk'], standart: ['card'], zimaleto: ['sk', 'card'], zimalat: ['sk'], zimamem: ['sk'], elit: ['sk', 'card'], elitlat: ['sk'], terapia: ['card'], terapia2: ['sk'], mix: ['sk', 'card'], mixcoco: ['sk', 'card'], ppuk2: ['card'], snickers: ['card'] };
@@ -56,22 +56,20 @@ var PRE = function (id) { return K.PRESETS.filter(function (x) { return x.id ===
 function opt(attr, val, cur, label, sub) { return '<button type="button" class="opt" data-' + attr + '="' + esc(val) + '" aria-pressed="' + (String(cur) === String(val)) + '">' + label + (sub ? '<small>' + sub + '</small>' : '') + '</button>'; }
 function fld(id, label, val, step) { return '<div class="fld" id="f-' + id + '"><label for="i-' + id + '">' + label + ', см</label><input id="i-' + id + '" inputmode="decimal" autocomplete="off" value="' + esc(val) + '"><div class="st"><button type="button" data-st="' + id + ':' + step + '" aria-label="больше">+</button><button type="button" data-st="' + id + ':-' + step + '" aria-label="меньше">−</button></div></div>'; }
 function strip(p) { // мини-разрез модели для карточки выбора
-  var r = K.calc({ cat: p.cat, W: 160, L: 200, H: p.H, top: p.top, bot: p.bot, spring: 'auto', fab: 'jac', firm: p.firm }, P, TH());
+  var r = K.calc({ cat: p.cat, W: 160, L: 200, H: p.H, top: p.top, bot: p.bot, spring: 'auto', fab: 'jac', dens: p.dens || 20 }, P, TH());
   if (r.err) return '';
   return '<span class="strip">' + r.down.map(function (x) { return '<i style="flex:' + (x[0] === 'f' ? 0.6 : x[1]) + ';background:' + PAL[x[0]] + '"></i>'; }).join('') + '</span>';
 }
 function calcTab() {
   var v = $('#view');
-  var groups = [['spr', 'Пружинные'], ['ppu', 'Беспружинные'], ['top', 'Топперы']].map(function (g) {
-    return '<div class="mg"><div class="mg-h">' + g[1] + '</div><div class="mcards">' + K.PRESETS.filter(function (p) { return p.cat === g[0]; }).map(function (p) {
-      var ph = PH[p.id], pic = ph ? '<img class="mimg" loading="lazy" alt="" src="' + img(ph[0] + '-' + p.id + '-s.jpg') + '">' : strip(p);
-      return '<button type="button" class="mcard" data-preset="' + p.id + '" aria-pressed="' + (C.preset === p.id) + '">' + pic + '<b>' + esc(p.name) + '</b><span>' + p.H + ' см' + (p.kg ? ' · до ' + p.kg.split('–')[1] + ' кг' : '') + '</span></button>';
-    }).join('') + '</div></div>';
-  }).join('');
+  // все модели одной сеткой (тип — цветной полоской сверху карточки), чтобы первая страница помещалась на экран
+  var groups = '<div class="mcards all">' + K.PRESETS.map(function (p) {
+    var ph = PH[p.id], pic = ph ? '<img class="mimg" loading="lazy" alt="" src="' + img(ph[0] + '-' + p.id + '-s.jpg') + '">' : strip(p);
+    return '<button type="button" class="mcard c-' + p.cat + '" data-preset="' + p.id + '" aria-pressed="' + (C.preset === p.id) + '">' + pic + '<b>' + esc(p.name) + '</b><span>' + p.H + ' см' + (p.kg ? ' · до ' + p.kg.split('–')[1] + ' кг' : '') + '</span></button>';
+  }).join('') + '</div><div class="legend"><span class="c-spr">пружинные</span><span class="c-ppu">беспружинный</span><span class="c-top">топперы</span></div>';
   v.innerHTML = '<div class="calc"><div class="left">' +
     '<div class="card"><div class="step"><i>1</i>Модель</div>' + groups + '</div>' +
-    '<div class="card"><div class="step"><i>2</i>Размер <small>ширина × длина, см</small></div><div class="seg" id="sizes" style="margin-bottom:10px"></div><div class="dims d2">' + fld('W', 'Ширина', C.W, 5) + fld('L', 'Длина', C.L, 5) + '</div></div>' +
-    '<div class="card"><div class="step"><i>3</i>Высота <small id="hhint"></small></div><div class="dims d1">' + fld('H', 'Высота', C.H, 1) + '<input type="range" id="hr" step="1" value="' + C.H + '" aria-label="Высота"></div></div>' +
+    '<div class="card"><div class="step"><i>2</i>Размер и высота <small id="hhint"></small></div><div class="seg" id="sizes" style="margin-bottom:10px"></div><div class="dims">' + fld('W', 'Ширина', C.W, 5) + fld('L', 'Длина', C.L, 5) + fld('H', 'Высота', C.H, 1) + '</div><input type="range" id="hr" step="1" value="' + C.H + '" aria-label="Высота"></div>' +
     '<details class="card more" id="more"' + (C.preset ? '' : ' open') + '><summary><span>Изменить состав</span><small>жёсткость, пружина, мемори, латекс, ткань, наценка</small></summary><div id="form"></div></details>' +
     '</div><div class="right">' +
     '<div class="stage"><canvas id="cv3d"></canvas><img id="phv" class="phv" alt="" hidden><div class="vt noprint" id="vt"></div><div class="tb noprint"><button type="button" id="bx" aria-pressed="false">Разобрать</button></div><div class="nm" id="nm3d"></div><div class="stmsg" id="stmsg" hidden></div></div>' +
@@ -91,7 +89,7 @@ function calcTab() {
 }
 function setPreset(id) {
   var p = PRE(id); if (!p) return;
-  C.preset = id; C.cat = p.cat; C.top = p.top.slice(); C.bot = p.bot.slice(); C.firm = !!p.firm; C.H = p.H; C.spring = 'auto';
+  C.preset = id; C.cat = p.cat; C.top = p.top.slice(); C.bot = p.bot.slice(); C.dens = p.dens || 20; C.H = p.H; C.spring = 'auto';
   $('#i-H').value = C.H;
 }
 function sizesPaint() {
@@ -103,7 +101,7 @@ function paint() { // перерисовать выбор модели, подс
   $$('[data-preset]').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.preset === C.preset); });
   var hr = K.LIM.H[C.cat], hn = K.LIM.Hn[C.cat], r = $('#hr');
   r.min = hr[0]; r.max = hr[1]; r.value = C.H;
-  $('#hhint').textContent = 'от ' + hr[0] + ' до ' + hr[1] + ' см, обычно ' + hn[0] + '–' + hn[1];
+  $('#hhint').textContent = 'высота ' + hr[0] + '–' + hr[1] + ' см, обычно ' + hn[0] + '–' + hn[1];
   sizesPaint(); formRender(); update();
 }
 function sideEditor(key, title) {
@@ -117,7 +115,7 @@ function sideEditor(key, title) {
 function formRender() {
   var f = $('#form'); if (!f) return;
   var spr = C.cat === 'spr' ? '<div class="sec"><div class="lab">Пружинный блок <b id="sprnote"></b></div><div class="seg">' + opt('spring', 'auto', C.spring, 'Сам подберёт', 'по высоте') + [12, 14, 17].map(function (s) { return opt('spring', s, C.spring, s + ' см', 'для ' + K.SPR[s].rng[0] + '–' + (K.SPR[s].max || K.SPR[s].rng[1]) + ' см'); }).join('') + '</div></div>' : '';
-  var foam = C.cat !== 'spr' ? '<div class="sec"><div class="lab">Поролон</div><div class="seg">' + opt('foam', '0', C.firm ? 1 : 0, 'Обычный') + opt('foam', '1', C.firm ? 1 : 0, 'Повышенной жёсткости') + '</div></div>' : '';
+  var foam = '<div class="sec"><div class="lab">Плотность ППУ <b>цена за куб — во вкладке «Сырьё»</b></div><div class="seg">' + [18, 20, 22].map(function (d) { return opt('dens', d, C.dens || 20, d + ' плотность'); }).join('') + '</div></div>';
   var fabs = ['syn', 'jac', 'vis'].map(function (k) { return '<button type="button" class="fab" data-fab="' + k + '" aria-pressed="' + (C.fab === k) + '"><span class="tx tx-' + k + '"></span><b>' + K.FAB[k].name + '</b></button>'; }).join('');
   var pats = '<div class="seg" style="margin-top:10px">' + [1, 2, 3].map(function (p) { return opt('pat', p, C.pat, 'Узор ' + p); }).join('') + '</div>';   // по доске: у каждой ткани 3 узора
   f.innerHTML =
@@ -134,7 +132,7 @@ function formRender() {
   $$('[data-lay]', f).forEach(function (b) { b.onclick = function () { var s = b.dataset.lay.split(':'), o = K.parse(C[s[0]]); o[s[1]] = !o[s[1]]; C[s[0]] = K.side(o); own(); formRender(); update(); }; });
   var same = $('#same'); if (same) same.onclick = function () { C.bot = C.top.slice(); own(); formRender(); update(); };
   $$('[data-spring]', f).forEach(function (b) { b.onclick = function () { C.spring = b.dataset.spring === 'auto' ? 'auto' : +b.dataset.spring; formRender(); update(); }; });
-  $$('[data-foam]', f).forEach(function (b) { b.onclick = function () { C.firm = b.dataset.foam === '1'; own(); formRender(); update(); }; });
+  $$('[data-dens]', f).forEach(function (b) { b.onclick = function () { C.dens = +b.dataset.dens; own(); formRender(); update(); }; });
   $$('[data-fab]', f).forEach(function (b) { b.onclick = function () { C.fab = b.dataset.fab; formRender(); update(); }; });
   $$('[data-pat]', f).forEach(function (b) { b.onclick = function () { C.pat = +b.dataset.pat; formRender(); update(); }; });
   $('#i-qty').oninput = function (e) { C.qty = e.target.value; update(); };
@@ -160,7 +158,7 @@ function viewPaint() {
 function title() { var p = PRE(C.preset); return (p ? p.name : 'Свой состав') + ' · ' + C.W + '×' + C.L + ' · ' + C.H + ' см'; }
 function update() {
   try { localStorage.setItem('pm_calc2', JSON.stringify(C)); } catch (e) {}
-  var o = { cat: C.cat, W: +C.W, L: +C.L, H: +C.H, top: C.top, bot: C.bot, spring: C.spring, fab: C.fab, pat: C.pat, firm: C.firm };
+  var o = { cat: C.cat, W: +C.W, L: +C.L, H: +C.H, top: C.top, bot: C.bot, spring: C.spring, fab: C.fab, pat: C.pat, dens: C.dens || 20 };
   var r = K.calc(o, P, TH()); lastR = r;
   ['W', 'L', 'H'].forEach(function (k) { var e = $('#f-' + k); if (e) e.classList.toggle('bad', !!(r.err && new RegExp({ W: 'Ширина', L: 'Длина', H: 'Высота|высоты' }[k]).test(r.err))); });
   var p = PRE(C.preset), name = title(), q = Math.max(1, Math.round(num(C.qty) || 1)), res = $('#res'), bar = $('#pbar');
@@ -247,61 +245,68 @@ function bindKaspi(c, q) {
   $$('[data-kdl]').forEach(function (b) { b.onclick = function () { KS.dl = b.dataset.kdl; try { localStorage.setItem('pm_kaspi', JSON.stringify(KS)); } catch (e) {} update(); }; });
 }
 
-/* ---------- Прайс-лист ---------- */
-var PL = Object.assign({ sizes: [90, 120, 140, 160, 180, 200], H: { spr: [19, 20, 23, 25, 30], ppu: [19, 20, 23, 25, 30], top: [3, 5, 8] }, mode: 'price', fab: 'jac', only: '' }, (function () { try { return JSON.parse(localStorage.getItem('pm_pl')) || {}; } catch (e) { return {}; } })());
-function plSave() { try { localStorage.setItem('pm_pl', JSON.stringify(PL)); } catch (e) {} }
+/* ---------- Прайс-лист: ① матрасы по тканям и высотам, ② доплата за латекс и мемори ---------- */
+var PL = Object.assign({ sizes: [80, 90, 140, 160, 180, 200], H: { spr: [19, 23, 26, 30], ppu: [10, 15, 20, 25], top: [3, 5, 8] }, mode: 'price', fab: 'all', only: '', sec: 'mat' }, (function () { try { return JSON.parse(localStorage.getItem('pm_pl2')) || {}; } catch (e) { return {}; } })());
+function plSave() { try { localStorage.setItem('pm_pl2', JSON.stringify(PL)); } catch (e) {} }
 function list(s) { return String(s).split(/[^\d.]+/).map(Number).filter(function (x) { return x > 0; }); }
+function plVal(p, w, x, fab) {
+  var r = K.calc({ cat: p.cat, W: w, L: 200, H: x, top: p.top, bot: p.bot, spring: 'auto', fab: fab, dens: p.dens || 20 }, P, TH());
+  return r.err ? null : Math.round(PL.mode === 'cost' ? r.cost : r.cost * (1 + MK(p.cat)));
+}
+function plFabs() { return PL.fab === 'all' ? ['syn', 'jac', 'vis'] : [PL.fab]; }
+// доплата за один слой (одну сторону): объём × цена за м³ (+ наценка, если «цена оптом»)
+function addon(id, th, w) { var c = th / 100 * w / 100 * 2 * P(id); return Math.round(PL.mode === 'cost' ? c : c * (1 + MK('spr'))); }
+function fl(k, label, val) { return '<div class="fld" style="padding-right:12px"><label>' + label + '</label><input data-pl="' + k + '" value="' + val.join(', ') + '" style="font-size:15px"></div>'; }
 function listTab() {
-  var v = $('#view'), date = new Date().toLocaleDateString('ru-RU');
-  var cats = [['', 'Все'], ['spr', 'Пружинные'], ['ppu', 'ППУ'], ['top', 'Топперы']];
-  var h = '<div class="printhead"><h2>Прайс-лист — цены оптом</h2><div>от ' + date + ' · ткань: ' + K.FAB[PL.fab].name.toLowerCase() + ' · цены в тенге за 1 шт</div></div>' +
-    '<div class="card noprint"><div class="pl-h"><div class="seg">' + cats.map(function (c) { return opt('only', c[0], PL.only, c[1]); }).join('') + '</div>' +
+  var v = $('#view'), date = new Date().toLocaleDateString('ru-RU'), t = TH();
+  var h = '<div class="printhead"><h2>Прайс-лист — ' + (PL.mode === 'cost' ? 'себестоимость' : 'цены оптом') + '</h2><div>от ' + date + ' · цены в тенге за 1 шт · длина 200 см</div></div>' +
+    '<div class="card noprint"><div class="pl-h"><div class="seg">' + opt('sec', 'mat', PL.sec, '① Матрасы') + opt('sec', 'add', PL.sec, '② Латекс и мемори') + '</div>' +
     '<div class="seg">' + opt('mode', 'price', PL.mode, 'Цена оптом') + opt('mode', 'cost', PL.mode, 'Себестоимость') + '</div></div>' +
-    '<div class="pl-h"><div class="seg">' + ['syn', 'jac', 'vis'].map(function (k) { return opt('plfab', k, PL.fab, K.FAB[k].name); }).join('') + '</div>' +
-    '<div class="seg"><button class="btn" id="pp">Распечатать / PDF</button><button class="btn g" id="px">Скачать Excel</button></div></div>' +
-    '<div class="row2" style="grid-template-columns:repeat(4,1fr);margin-top:6px">' +
-    '<div class="fld" style="padding-right:12px"><label>Ширины (длина 200)</label><input data-pl="sizes" value="' + PL.sizes.join(', ') + '" style="font-size:15px"></div>' +
-    '<div class="fld" style="padding-right:12px"><label>Высоты пружинных</label><input data-pl="spr" value="' + PL.H.spr.join(', ') + '" style="font-size:15px"></div>' +
-    '<div class="fld" style="padding-right:12px"><label>Высоты ППУ</label><input data-pl="ppu" value="' + PL.H.ppu.join(', ') + '" style="font-size:15px"></div>' +
-    '<div class="fld" style="padding-right:12px"><label>Высоты топперов</label><input data-pl="top" value="' + PL.H.top.join(', ') + '" style="font-size:15px"></div></div>' +
-    '<div class="sub" style="margin-top:8px">Нажмите на цену, чтобы открыть расчёт. «—» — такой размер не собирается по правилам.</div></div>';
-  K.PRESETS.filter(function (p) { return !PL.only || p.cat === PL.only; }).forEach(function (p) {
-    var hs = PL.H[p.cat];
-    h += '<div class="card pl"><h3 style="--c:var(--' + p.cat + ')"><i></i>' + esc(p.name) + ' <small>' + { spr: 'пружинный', ppu: 'беспружинный', top: 'топпер' }[p.cat] + ' · жёсткость ' + desc(p) + '</small></h3>' +
-      '<div class="tbl"><table><thead><tr><th>Размер</th>' + hs.map(function (x) { return '<th>' + x + ' см</th>'; }).join('') + '</tr></thead><tbody>' +
-      PL.sizes.map(function (w) {
-        return '<tr><td>' + w + '×200</td>' + hs.map(function (x) {
-          var r = K.calc({ cat: p.cat, W: w, L: 200, H: x, top: p.top, bot: p.bot, spring: 'auto', fab: PL.fab, firm: !!p.firm }, P, TH());
-          if (r.err) return '<td class="na">—</td>';
-          var val = PL.mode === 'cost' ? r.cost : r.cost * (1 + MK(p.cat));
-          return '<td class="click" data-go="' + p.id + ':' + w + ':' + x + '">' + fmt(val) + '</td>';
-        }).join('') + '</tr>';
-      }).join('') + '</tbody></table></div></div>';
-  });
+    (PL.sec === 'mat' ? '<div class="pl-h"><div class="seg">' + [['', 'Все'], ['spr', 'Матрасы'], ['top', 'Топперы']].map(function (c) { return opt('only', c[0], PL.only, c[1]); }).join('') + '</div>' +
+      '<div class="seg">' + opt('plfab', 'all', PL.fab, 'Все ткани') + ['syn', 'jac', 'vis'].map(function (k) { return opt('plfab', k, PL.fab, K.FAB[k].name); }).join('') + '</div></div>' +
+      '<div class="row2" style="grid-template-columns:repeat(4,1fr);margin-top:6px">' + fl('sizes', 'Ширины (длина 200)', PL.sizes) + fl('spr', 'Высоты пружинных', PL.H.spr) + fl('ppu', 'Высоты ППУ', PL.H.ppu) + fl('top', 'Высоты топперов', PL.H.top) + '</div>' : '') +
+    '<div class="btns"><button class="btn" id="pp">Распечатать / PDF</button><button class="btn g" id="px">Скачать Excel</button></div>' +
+    '<div class="sub" style="margin-top:8px">' + (PL.sec === 'mat' ? 'Нажмите на цену, чтобы открыть расчёт. «—» — такой размер не собирается по правилам.' : 'Доплата за один слой с одной стороны. С двух сторон — в два раза больше.') + '</div></div>';
+  if (PL.sec === 'mat') {
+    K.PRESETS.filter(function (p) { return !PL.only || (PL.only === 'top' ? p.cat === 'top' : p.cat !== 'top'); }).forEach(function (p) {
+      var hs = PL.H[p.cat];
+      h += '<div class="card pl"><h3 style="--c:var(--' + p.cat + ')"><i></i>' + esc(p.name) + ' <small>' + { spr: 'пружинный', ppu: 'беспружинный', top: 'топпер' }[p.cat] + ' · ' + desc(p) + '</small></h3>';
+      plFabs().forEach(function (fab) {
+        h += '<div class="tbl"><table><thead><tr><th>' + K.FAB[fab].name + '</th>' + hs.map(function (x) { return '<th>' + x + ' см</th>'; }).join('') + '</tr></thead><tbody>' +
+          PL.sizes.map(function (w) { return '<tr><td>' + w + '×200</td>' + hs.map(function (x) { var val = plVal(p, w, x, fab); return val == null ? '<td class="na">—</td>' : '<td class="click" data-go="' + p.id + ':' + w + ':' + x + ':' + fab + '">' + fmt(val) + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table></div>';
+      });
+      h += '</div>';
+    });
+  } else {
+    [['X_LAT', 'Латекс', t.lat, 'упругий и долговечный, точечная поддержка'], ['X_MEM', 'Мемори (память формы)', t.mem, 'подстраивается под тело, снимает давление']].forEach(function (a) {
+      h += '<div class="card pl"><h3 style="--c:var(--warm)"><i></i>' + a[1] + ' ' + a[2] + ' см <small>' + a[3] + '</small></h3><div class="tbl"><table><thead><tr><th>Размер</th><th>Одна сторона</th><th>Две стороны</th></tr></thead><tbody>' +
+        PL.sizes.map(function (w) { var x = addon(a[0], a[2], w); return '<tr><td>' + w + '×200</td><td>' + fmt(x) + '</td><td>' + fmt(x * 2) + '</td></tr>'; }).join('') + '</tbody></table></div></div>';
+    });
+  }
   v.innerHTML = h;
   $$('[data-pl]', v).forEach(function (e) { e.onchange = function () { var l = list(e.value); if (!l.length) return; if (e.dataset.pl === 'sizes') PL.sizes = l; else PL.H[e.dataset.pl] = l; plSave(); listTab(); }; });
-  $$('[data-only]', v).forEach(function (b) { b.onclick = function () { PL.only = b.dataset.only; plSave(); listTab(); }; });
-  $$('[data-mode]', v).forEach(function (b) { b.onclick = function () { PL.mode = b.dataset.mode; plSave(); listTab(); }; });
-  $$('[data-plfab]', v).forEach(function (b) { b.onclick = function () { PL.fab = b.dataset.plfab; plSave(); listTab(); }; });
-  $$('[data-go]', v).forEach(function (td) { td.onclick = function () { var s = td.dataset.go.split(':'); var pp = PRE(s[0]); C.preset = pp.id; C.cat = pp.cat; C.top = pp.top.slice(); C.bot = pp.bot.slice(); C.firm = !!pp.firm; C.spring = 'auto'; C.W = +s[1]; C.L = 200; C.H = +s[2]; C.fab = PL.fab; tab = 'calc'; render(); $('#i-W').value = C.W; $('#i-L').value = C.L; $('#i-H').value = C.H; paint(); }; });
+  [['only', 'only'], ['mode', 'mode'], ['plfab', 'fab'], ['sec', 'sec']].forEach(function (k) { $$('[data-' + k[0] + ']', v).forEach(function (b) { b.onclick = function () { PL[k[1]] = b.dataset[k[0]]; plSave(); listTab(); }; }); });
+  $$('[data-go]', v).forEach(function (td) { td.onclick = function () { var s = td.dataset.go.split(':'), pp = PRE(s[0]); C.preset = pp.id; C.cat = pp.cat; C.top = pp.top.slice(); C.bot = pp.bot.slice(); C.dens = pp.dens || 20; C.spring = 'auto'; C.W = +s[1]; C.L = 200; C.H = +s[2]; C.fab = s[3]; tab = 'calc'; render(); $('#i-W').value = C.W; $('#i-L').value = C.L; $('#i-H').value = C.H; paint(); }; });
   $('#pp').onclick = function () { window.print(); };
   $('#px').onclick = exportList;
 }
 function desc(p) { var nm = { k: 'кокос', p: 'ППУ', m: 'мемори', l: 'латекс' }, f = function (a) { return a.length ? a.map(function (t) { return nm[t]; }).join(' + ') : '—'; };
-  return p.cat === 'top' ? f(p.top) : 'верх: ' + f(p.top) + ' · низ: ' + f(p.bot); }
+  return (p.cat === 'top' ? f(p.top) : 'верх: ' + f(p.top) + ' · низ: ' + f(p.bot)) + (p.dens ? ' · ППУ ' + p.dens + ' плотн.' : ''); }
 function listRows(p) {
-  var hs = PL.H[p.cat], rows = [[p.name], ['Размер'].concat(hs.map(function (x) { return x + ' см'; }))];
-  PL.sizes.forEach(function (w) { rows.push([w + '×200'].concat(hs.map(function (x) { var r = K.calc({ cat: p.cat, W: w, L: 200, H: x, top: p.top, bot: p.bot, spring: 'auto', fab: PL.fab, firm: !!p.firm }, P, TH()); return r.err ? '' : Math.round(PL.mode === 'cost' ? r.cost : r.cost * (1 + MK(p.cat))); }))); });
+  var hs = PL.H[p.cat], rows = [[p.name]];
+  plFabs().forEach(function (fab) { rows.push([K.FAB[fab].name].concat(hs.map(function (x) { return x + ' см'; }))); PL.sizes.forEach(function (w) { rows.push([w + '×200'].concat(hs.map(function (x) { var v2 = plVal(p, w, x, fab); return v2 == null ? '' : v2; }))); }); });
   rows.push([]); return rows;
 }
 function exportList() {
   try {
     var wb = XLSX.utils.book_new();
-    [['spr', 'Пружинные'], ['ppu', 'ППУ'], ['top', 'Топперы']].forEach(function (c) {
-      var rows = [[(PL.mode === 'cost' ? 'Себестоимость' : 'Цены оптом') + ', ₸ за 1 шт · ткань: ' + K.FAB[PL.fab].name.toLowerCase() + ' · ' + new Date().toLocaleDateString('ru-RU')], []];
-      K.PRESETS.filter(function (p) { return p.cat === c[0]; }).forEach(function (p) { rows = rows.concat(listRows(p)); });
+    [['spr', 'Матрасы'], ['top', 'Топперы']].forEach(function (c) {
+      var rows = [[(PL.mode === 'cost' ? 'Себестоимость' : 'Цены оптом') + ', ₸ за 1 шт · ' + new Date().toLocaleDateString('ru-RU')], []];
+      K.PRESETS.filter(function (p) { return c[0] === 'spr' ? p.cat !== 'top' : p.cat === c[0]; }).forEach(function (p) { rows = rows.concat(listRows(p)); });
       XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(rows), c[1]);
     });
+    var t = TH(), ad = [['Доплата за один слой (одна сторона), ₸'], ['Размер', 'Латекс ' + t.lat + ' см', 'Мемори ' + t.mem + ' см']].concat(PL.sizes.map(function (w) { return [w + '×200', addon('X_LAT', t.lat, w), addon('X_MEM', t.mem, w)]; }));
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(ad), 'Латекс и мемори');
     XLSX.writeFile(wb, 'Прайс-лист_матрасы.xlsx'); toast('Файл выгружен');
   } catch (e) { toast('Не удалось выгрузить'); }
 }
@@ -333,11 +338,11 @@ function rawTab() {
 var HELP = [
   ['Посчитать матрас за 10 секунд', ['На вкладке «Расчёт» выберите модель — нажмите на её карточку с фото.', 'Размер: нажмите кнопку (160×200 и т.д.) или впишите свою ширину и длину.', 'Высота ставится сама, как у модели. Нужна другая — впишите или потяните ползунок.', 'Готово: справа (на телефоне — внизу экрана) три цены.']],
   ['Что значат три цены', ['Себестоимость — во сколько матрас обходится цеху: материалы, работа, производство.', 'Опт партнёрам — себестоимость плюс наценка (сейчас 25%). Эту цену называйте мебельным салонам.', 'Kaspi — не ниже — минимальная цена на Kaspi, чтобы не уйти в минус с учётом комиссии 15% и доставки.']],
-  ['Клиент хочет нестандартный состав', ['Откройте «Изменить состав».', 'Жёсткость верха и низа задаётся кокосом: низкая — без кокоса, средняя — 1 слой, выше средней — 2, жёсткая — 3.', 'Можно добавить ППУ под ткань, мемори или латекс — отдельно сверху и снизу. «Сделать низ как верх» — одинаковая жёсткость с двух сторон.', 'Пружина подбирается сама по высоте (12, 14 или 17 см). Можно выбрать вручную — калькулятор предупредит, если она не подходит.', 'Там же ткань чехла (синтетика, жаккард, вискоза), количество штук и своя наценка для этого заказа.']],
+  ['Клиент хочет нестандартный состав', ['Откройте «Изменить состав».', 'Жёсткость верха и низа задаётся кокосом: низкая — без кокоса, средняя — 1 слой, выше средней — 2, жёсткая — 3.', 'Можно добавить ППУ под ткань, мемори или латекс — отдельно сверху и снизу. «Сделать низ как верх» — одинаковая жёсткость с двух сторон.', 'Пружина подбирается сама по высоте (12, 14 или 17 см). Можно выбрать вручную — калькулятор предупредит, если она не подходит.', 'Плотность ППУ — 18, 20 или 22: у каждой своя цена за куб (вкладка «Сырьё»).', 'Там же ткань чехла (синтетика, жаккард, вискоза), количество штук и своя наценка для этого заказа.']],
   ['Ошибки и предупреждения', ['Красная рамка или красный текст — так собрать нельзя (например, слои не помещаются в высоту). Калькулятор подскажет, что поменять.', 'Жёлтый ⚠ — можно, но необычно: спецзаказ больше 200 см, перепутаны ширина и длина, слишком высокий матрас.']],
   ['Продажа на Kaspi', ['Впишите цену, по которой ставите на Kaspi, и выберите доставку (Zammler или город).', 'Сразу видно комиссию, доставку и чистую прибыль. Красное — продажа в минус.']],
   ['Фото, 3D и карточка сборки', ['Над картинкой переключатели: «Фото» — настоящее фото модели, «3D» — модель по слоям (кнопка «Разобрать»), «Карточка сборки» — схема для цеха.', 'Нажмите на фото — откроется на весь экран.', 'Кнопка «Карточка сборки» под ценами печатает лист для цеха под этот заказ: размер, высота, слои с толщинами.', 'Внизу «Слои сверху вниз» — тот же состав списком.']],
-  ['Прайс-лист для партнёров', ['Вкладка «Прайс-лист»: все модели, размеры и высоты сразу.', 'Можно переключить «Цена оптом» / «Себестоимость» и ткань, поменять список размеров и высот.', 'Нажмите на цену — откроется её расчёт. «Распечатать / PDF» и «Скачать Excel» — чтобы отправить партнёру.']],
+  ['Прайс-лист для партнёров', ['Вкладка «Прайс-лист», два раздела: ① матрасы — по каждой ткани и высоте, ② латекс и мемори — доплата за одну сторону по размерам.', 'Можно переключить «Цена оптом» / «Себестоимость» и ткань, поменять список размеров и высот.', 'Нажмите на цену — откроется её расчёт. «Распечатать / PDF» и «Скачать Excel» — чтобы отправить партнёру.']],
   ['Цены сырья и наценка', ['Вкладка «Сырьё»: цены всех материалов, наценка и толщины слоёв. Поменяли цену — все расчёты сразу пересчитаются.', 'Оранжевая пометка «уточнить цену» — цена примерная, впишите настоящую.', 'Цены хранятся на этом телефоне или компьютере. Чтобы перенести на другой — «Ещё» → «Скачать копию», на другом — «Восстановить».']]
 ];
 function helpTab() {
@@ -370,6 +375,7 @@ $('#fx').onchange = function (e) {
     var rows = XLSX.utils.sheet_to_json(wb.Sheets[sn], { header: 1 }), n = 0;
     rows.forEach(function (r) { var name = nn(r[0] || ''), val = r[1]; if (!name || typeof val !== 'number') return;
       if (name === 'наценка топпер') { S.markup.top = val; n++; return; } if (name === 'наценка матрас') { S.markup.mat = val; n++; return; }
+      if (name === nn('Пружина 1890 * 10000* 16')) name = nn('Пружина 1890 * 10000* 17');
       var it = RAW.filter(function (x) { return nn(x.name) === name; })[0]; if (it) { S.raw[it.id] = { price: val, expr: null }; n++; } });
     save(); toast('Обновлено значений: ' + n); render();
   }).catch(function () { toast('Не удалось прочитать файл'); });

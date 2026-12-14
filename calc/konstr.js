@@ -34,13 +34,15 @@ var KONSTR = (function () {
     { id: 'X_KASPI', sec: 'Продажа на Kaspi', name: 'Комиссия Kaspi, %', price: 15 },
     { id: 'X_DLM', sec: 'Продажа на Kaspi', name: 'Доставка Zammler — матрас', price: 4000 },
     { id: 'X_DLT', sec: 'Продажа на Kaspi', name: 'Доставка Zammler — топпер', price: 2000 },
-    { id: 'X_PPU', sec: 'Конструктор', name: 'Поролон (ППУ) за 1 м³', price: 50000 },
-    { id: 'X_PPUH', sec: 'Конструктор', name: 'Поролон повышенной жёсткости за 1 м³', price: 50000, check: true },
-    { id: 'X_S12', sec: 'Конструктор', name: 'Пружина 12 см за 1 м', price: 8000 },
+    // ППУ по плотности, цена за 1 м³ (18 — из листа Excel «ППУ 18 плотность 50*1500*2000», 20 — 50 000 по доске, 22 — уточнить)
+    { id: 'X_PPU18', sec: 'Конструктор', name: 'ППУ 18 плотность за 1 м³', price: 49000, check: true },
+    { id: 'X_PPU', sec: 'Конструктор', name: 'ППУ 20 плотность за 1 м³', price: 50000 },
+    { id: 'X_PPUH', sec: 'Конструктор', name: 'ППУ 22 плотность за 1 м³', price: 50000, check: true },
+    { id: 'X_S12', sec: 'Конструктор', name: 'Пружина 12 см за 1 м (рулон 10 м — 80 000 ₸)', price: 8000 },
     { id: 'X_MEM', sec: 'Конструктор', name: 'Мемори (память формы) за 1 м³', price: 150000 },
     { id: 'X_LAT', sec: 'Конструктор', name: 'Латекс за 1 м³', price: 100000 },
-    { id: 'X_FS', sec: 'Конструктор', name: 'Ткань синтетика за 1 м', price: 1300, check: true },
-    { id: 'X_FV', sec: 'Конструктор', name: 'Ткань вискоза за 1 м', price: 2300, check: true }
+    { id: 'X_FS', sec: 'Конструктор', name: 'Ткань синтетика за 1 м', price: 1400 },
+    { id: 'X_FV', sec: 'Конструктор', name: 'Ткань вискоза за 1 м', price: 2000 }
   ];
   // модели по карточкам: состав сторон «снаружи внутрь», высота по умолчанию, нагрузка и срок службы
   var PRESETS = [
@@ -53,17 +55,15 @@ var KONSTR = (function () {
     { id: 'elitlat', cat: 'spr', name: 'Elite Latex', top: ['l', 'k'], bot: ['l', 'k'], H: 23, kg: '120–140', life: '5–7' },
     { id: 'terapia', cat: 'spr', name: 'Терапия', top: ['k'], bot: ['k'], H: 20, kg: '120–140', life: '5–7' },
     { id: 'terapia2', cat: 'spr', name: 'Терапия New II', top: ['k', 'k'], bot: ['k', 'k'], H: 22, kg: '120–140', life: '5–7' },
-    { id: 'mix', cat: 'ppu', name: 'Mix (цельный ППУ)', top: [], bot: [], H: 20, kg: '80–100', life: '3–5' },
-    { id: 'mixcoco', cat: 'ppu', name: 'Mix Cocos', top: ['k'], bot: [], H: 20, kg: '80–100', life: '3–5' },
-    { id: 'ppuk2', cat: 'ppu', name: 'ППУ + кокос с двух сторон', top: ['k'], bot: ['k'], H: 20 },
-    { id: 'snickers', cat: 'ppu', name: 'Сникерс', top: ['k', 'p', 'k'], bot: ['k', 'p', 'k'], H: 21 },
-    { id: 'ppuh', cat: 'ppu', name: 'ППУ жёсткий', top: ['k'], bot: ['k'], H: 20, firm: true },
+    // беспружинный — одна модель, состав и плотность ППУ меняются в «Изменить состав»
+    { id: 'ppuh', cat: 'ppu', name: 'ППУ жёсткий', top: ['k'], bot: ['k'], H: 20, dens: 22 },
     { id: 'tppu', cat: 'top', name: 'Топпер ППУ', top: [], bot: [], H: 5 },
     { id: 'tkok', cat: 'top', name: 'Топпер кокос', top: ['k'], bot: [], H: 5 },
     { id: 'tmem', cat: 'top', name: 'Топпер мемори + кокос', top: ['m', 'k'], bot: [], H: 8 },
     { id: 'tlat', cat: 'top', name: 'Топпер латекс + кокос', top: ['l', 'k'], bot: [], H: 5 }
   ];
 
+  var DENS = { 18: 'X_PPU18', 20: 'X_PPU', 22: 'X_PPUH' };
   function autoSpring(H) { return H < 16 ? 12 : H <= 23 ? 14 : 17; }
   function r1(x) { return Math.round(x * 10) / 10; }
   function cnt(a, t) { return a.filter(function (x) { return x === t; }).length; }
@@ -71,7 +71,7 @@ var KONSTR = (function () {
   function side(o) { var a = []; if (o.l) a.push('l'); if (o.m) a.push('m'); if (o.p) a.push('p'); for (var i = 0; i < (o.k || 0); i++) a.push('k'); return a; }
   function parse(arr) { return { k: cnt(arr, 'k'), m: cnt(arr, 'm') > 0, l: cnt(arr, 'l') > 0, p: cnt(arr, 'p') > 0 }; }
 
-  // o: {cat,W,L,H,top[],bot[],spring('auto'|12|14|17),fab,pat,firm}, P(id) — цена сырья, th — толщины
+  // o: {cat,W,L,H,top[],bot[],spring('auto'|12|14|17),fab,pat,dens(18|20|22)}, P(id) — цена сырья, th — толщины
   function calc(o, P, th) {
     th = th || TH;
     var cat = o.cat, W = +o.W, L = +o.L, H = +o.H, warn = [], err = '';
@@ -116,7 +116,8 @@ var KONSTR = (function () {
       add('Еврокаркас (боковина ППУ)', Math.max(3, Math.round(per / 1.85)) * P('B31'), Math.max(3, Math.round(per / 1.85)) + ' шт');
     }
     if (nk) add('Кокос, ' + nk + ' сл.', nk * area / 3.2 * P('B1'), nk + ' × ' + r1(area) + ' м²');
-    if (foam > 0) add('Поролон ' + foam + ' см' + (o.firm ? ' (жёсткий)' : ''), foam / 100 * area * P(o.firm ? 'X_PPUH' : 'X_PPU'), (Math.round(foam / 100 * area * 1000) / 1000) + ' м³');
+    var dens = +o.dens || (o.firm ? 22 : 20);
+    if (foam > 0) add('ППУ ' + dens + ' плотн., ' + foam + ' см', foam / 100 * area * P(DENS[dens] || 'X_PPU'), (Math.round(foam / 100 * area * 1000) / 1000) + ' м³');
     if (nm) add('Мемори ' + th.mem + ' см × ' + nm, nm * th.mem / 100 * area * P('X_MEM'), (Math.round(nm * th.mem / 100 * area * 1000) / 1000) + ' м³');
     if (nl) add('Латекс ' + th.lat + ' см × ' + nl, nl * th.lat / 100 * area * P('X_LAT'), (Math.round(nl * th.lat / 100 * area * 1000) / 1000) + ' м³');
     var F = FAB[o.fab] || FAB.jac;
@@ -142,5 +143,5 @@ var KONSTR = (function () {
     return { cost: cost, items: items, warn: warn, foam: foam, spring: sp, layers: Ls, down: down, fixed: fixed, firmTop: cnt(o.top || [], 'k'), firmBot: cnt(o.bot || [], 'k') };
   }
 
-  return { calc: calc, TH: TH, CATS: CATS, LIM: LIM, SPR: SPR, FAB: FAB, FIRM: FIRM, NAME: NAME, RAW: RAW, PRESETS: PRESETS, autoSpring: autoSpring, side: side, parse: parse };
+  return { calc: calc, TH: TH, CATS: CATS, LIM: LIM, SPR: SPR, FAB: FAB, FIRM: FIRM, NAME: NAME, RAW: RAW, PRESETS: PRESETS, DENS: DENS, autoSpring: autoSpring, side: side, parse: parse };
 })();
