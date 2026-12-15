@@ -17,6 +17,17 @@ S.th = S.th || {}; S.markup = S.markup || { top: 0, mat: 0 };
 // наценка на опт по умолчанию 25% (в Excel стоял 0); ставится один раз, дальше — как задал пользователь
 var MK_DEF = { top: 0.25, mat: 0.25 };
 if (!S.mkSet) { S.markup = Object.assign({}, MK_DEF); S.mkSet = true; }
+// модели: свои (отредактированные) или стандартные
+function MODELS() { return S.models && S.models.length ? S.models : K.PRESETS; }
+// правила размеров и пружин: стандартные значения запоминаем, свои накладываем поверх
+var RULES0 = JSON.parse(JSON.stringify({ LIM: K.LIM, SPR: K.SPR }));
+function applyRules() {
+  var r = S.rules || {}, L0 = RULES0.LIM, S0 = RULES0.SPR;
+  K.LIM.W = (r.W || L0.W).slice(); K.LIM.L = (r.L || L0.L).slice();
+  ['spr', 'ppu', 'top'].forEach(function (c) { K.LIM.H[c] = ((r.H || {})[c] || L0.H[c]).slice(); });
+  [12, 14, 17].forEach(function (n) { var x = (r.SPR || {})[n]; K.SPR[n].rng = (x ? [x[0], x[1]] : S0[n].rng).slice(); K.SPR[n].max = x && x[2] ? x[2] : S0[n].max; });
+}
+applyRules();
 var saveOK = true;
 function save() { try { localStorage.setItem('pm_state', JSON.stringify(S)); } catch (e) { saveOK = false; } }
 try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) {}
@@ -29,7 +40,7 @@ function dl(blob, name) { var a = document.createElement('a'); a.href = URL.crea
 
 /* ---------- вкладки ---------- */
 var tab = 'calc', ctl3d = null;
-var TITLES = { help: ['Как пользоваться', 'Коротко о каждой вкладке'], calc: ['Расчёт', 'Себестоимость и оптовая цена любого матраса'], list: ['Прайс-лист', 'Популярные размеры и высоты — распечатать или отправить партнёрам'], raw: ['Сырьё', 'Цены материалов, наценка и толщины слоёв'], more: ['Ещё', 'Excel, резервная копия, сброс'] };
+var TITLES = { help: ['Как пользоваться', 'Коротко о каждой вкладке'], calc: ['Расчёт', 'Себестоимость и оптовая цена любого матраса'], list: ['Прайс-лист', 'Популярные размеры и высоты — распечатать или отправить партнёрам'], raw: ['Сырьё и настройки', 'Цены материалов, наценка, толщины, модели и правила — всё можно менять'], more: ['Ещё', 'Excel, резервная копия, сброс'] };
 $$('nav.tabs button').forEach(function (b) { b.onclick = function () { tab = b.dataset.t; render(); }; });
 function render() {
   $$('nav.tabs button').forEach(function (b) { b.classList.toggle('on', b.dataset.t === tab); });
@@ -53,7 +64,7 @@ function lightbox(src, cap) {
   var close = function () { lb.remove(); document.removeEventListener('keydown', key); }, key = function (e) { if (e.key === 'Escape') close(); };
   lb.onclick = close; document.addEventListener('keydown', key); document.body.appendChild(lb);
 }
-var PRE = function (id) { return K.PRESETS.filter(function (x) { return x.id === id; })[0]; };
+var PRE = function (id) { return MODELS().filter(function (x) { return x.id === id; })[0]; };
 function opt(attr, val, cur, label, sub) { return '<button type="button" class="opt" data-' + attr + '="' + esc(val) + '" aria-pressed="' + (String(cur) === String(val)) + '">' + label + (sub ? '<small>' + sub + '</small>' : '') + '</button>'; }
 function fld(id, label, val, step) { return '<div class="fld" id="f-' + id + '"><label for="i-' + id + '">' + label + ', см</label><input id="i-' + id + '" inputmode="decimal" autocomplete="off" value="' + esc(val) + '"><div class="st"><button type="button" data-st="' + id + ':' + step + '" aria-label="больше">+</button><button type="button" data-st="' + id + ':-' + step + '" aria-label="меньше">−</button></div></div>'; }
 function strip(p) { // мини-разрез модели для карточки выбора
@@ -64,7 +75,7 @@ function strip(p) { // мини-разрез модели для карточк�
 function calcTab() {
   var v = $('#view');
   // всё на одном экране: слева модель, размер и высота; справа фото/3D, цены и вкладки (состав, слои, Kaspi, из чего цена)
-  var cards = '<div class="mcards all">' + K.PRESETS.map(function (p) {
+  var cards = '<div class="mcards all">' + MODELS().map(function (p) {
     var ph = PH[p.id], pic = ph ? '<img class="mimg" loading="lazy" alt="" src="' + img(ph[0] + '-' + p.id + '-s.jpg') + '">' : strip(p);
     return '<button type="button" class="mcard c-' + p.cat + '" data-preset="' + p.id + '" aria-pressed="' + (C.preset === p.id) + '">' + pic + '<b>' + esc(p.name) + '</b><span>' + p.H + ' см' + (p.kg ? ' · до ' + p.kg.split('–')[1] + ' кг' : '') + '</span></button>';
   }).join('') + '</div>';
@@ -158,7 +169,7 @@ function formRender() {
     '<div class="sec"><div class="row2"><div class="fld" style="padding-right:12px"><label for="i-qty">Количество, шт</label><input id="i-qty" inputmode="numeric" value="' + esc(C.qty) + '"></div>' +
     '<div class="fld" style="padding-right:12px"><label for="i-mk">Наценка на опт, %</label><input id="i-mk" inputmode="decimal" placeholder="' + Math.round(MK(C.cat) * 1000) / 10 + ' (общая)" value="' + esc(C.mk) + '"></div></div></div>';
   var own = function () { C.preset = ''; $$('[data-preset]').forEach(function (b) { b.setAttribute('aria-pressed', 'false'); }); };
-  $$('[data-cat]', f).forEach(function (b) { b.onclick = function () { var p = K.PRESETS.filter(function (x) { return x.cat === b.dataset.cat; })[0]; setPreset(p.id); paint(); }; });
+  $$('[data-cat]', f).forEach(function (b) { b.onclick = function () { var p = MODELS().filter(function (x) { return x.cat === b.dataset.cat; })[0] || K.PRESETS.filter(function (x) { return x.cat === b.dataset.cat; })[0]; setPreset(p.id); paint(); }; });
   $$('[data-coco]', f).forEach(function (b) { b.onclick = function () { var s = b.dataset.coco.split(':'), o = K.parse(C[s[0]]); o.k = +s[1]; C[s[0]] = K.side(o); own(); formRender(); update(); }; });
   $$('[data-lay]', f).forEach(function (b) { b.onclick = function () { var s = b.dataset.lay.split(':'), o = K.parse(C[s[0]]); o[s[1]] = !o[s[1]]; C[s[0]] = K.side(o); own(); formRender(); update(); }; });
   var same = $('#same'); if (same) same.onclick = function () { C.bot = C.top.slice(); own(); formRender(); update(); };
@@ -168,6 +179,12 @@ function formRender() {
   $$('[data-pat]', f).forEach(function (b) { b.onclick = function () { C.pat = +b.dataset.pat; formRender(); update(); }; });
   $('#i-qty').oninput = function (e) { C.qty = e.target.value; update(); };
   $('#i-mk').oninput = function (e) { C.mk = e.target.value; update(); };
+  f.insertAdjacentHTML('beforeend', '<div class="sec savem"><div class="lab">Сохранить этот состав как модель <b>появится в списке моделей и в прайс-листе</b></div>' +
+    '<div class="row2"><div class="fld" style="padding-right:12px"><label for="i-mn">Название модели</label><input id="i-mn" value="' + esc((PRE(C.preset) || {}).name || 'Новая модель') + '" style="font-size:16px"></div>' +
+    '<div class="seg" style="align-content:center"><button type="button" class="btn" id="m-new">Сохранить как новую</button>' + (PRE(C.preset) ? '<button type="button" class="btn g" id="m-upd">Обновить «' + esc(PRE(C.preset).name) + '»</button>' : '') + '</div></div></div>');
+  var mk = function () { return { cat: C.cat, name: ($('#i-mn').value || 'Новая модель').trim(), top: C.top.slice(), bot: C.cat === 'top' ? [] : C.bot.slice(), H: +C.H, dens: C.dens || 20 }; };
+  $('#m-new').onclick = function () { var m = mk(); m.id = 'u' + Date.now(); S.models = MODELS().map(function (x) { return Object.assign({}, x); }).concat([m]); save(); C.preset = m.id; toast('Модель «' + m.name + '» сохранена'); render(); };
+  var up = $('#m-upd'); if (up) up.onclick = function () { var m = mk(), cur = PRE(C.preset); S.models = MODELS().map(function (x) { return x.id === cur.id ? Object.assign({}, x, m, { id: x.id, kg: x.kg, life: x.life }) : Object.assign({}, x); }); save(); toast('Модель «' + m.name + '» обновлена'); render(); };
 }
 var last3d = '', VIEW = '';
 // главное окно: живое фото модели (если есть), 3D или карточка сборки
@@ -290,7 +307,7 @@ function listTab() {
     '<div class="btns"><button class="btn" id="pp">Распечатать / PDF</button><button class="btn g" id="px">Скачать Excel</button></div>' +
     '<div class="sub" style="margin-top:8px">' + (PL.sec === 'mat' ? 'Нажмите на цену, чтобы открыть расчёт. «—» — такой размер не собирается по правилам.' : 'Доплата за один слой с одной стороны. С двух сторон — в два раза больше.') + '</div></div>';
   if (PL.sec === 'mat') {
-    K.PRESETS.filter(function (p) { return !PL.only || (PL.only === 'top' ? p.cat === 'top' : p.cat !== 'top'); }).forEach(function (p) {
+    MODELS().filter(function (p) { return !PL.only || (PL.only === 'top' ? p.cat === 'top' : p.cat !== 'top'); }).forEach(function (p) {
       var hs = PL.H[p.cat];
       h += '<div class="card pl"><h3 style="--c:var(--' + p.cat + ')"><i></i>' + esc(p.name) + ' <small>' + { spr: 'пружинный', ppu: 'беспружинный', top: 'топпер' }[p.cat] + ' · ' + desc(p) + '</small></h3>';
       plFabs().forEach(function (fab) {
@@ -319,18 +336,20 @@ function listRows(p) {
   plFabs().forEach(function (fab) { rows.push([K.FAB[fab].name].concat(hs.map(function (x) { return x + ' см'; }))); PL.sizes.forEach(function (w) { rows.push([w + '×200'].concat(hs.map(function (x) { var v2 = plVal(p, w, x, fab); return v2 == null ? '' : v2; }))); }); });
   rows.push([]); return rows;
 }
+// листы прайс-листа (одни и те же для кнопки на вкладке «Прайс-лист» и для «Ещё» → «Выгрузить в Excel»)
+function priceSheets(wb) {
+  var head = (PL.mode === 'cost' ? 'Себестоимость' : 'Цены оптом') + ', ₸ за 1 шт · длина 200 см · ' + new Date().toLocaleDateString('ru-RU');
+  [['spr', 'Матрасы'], ['top', 'Топперы']].forEach(function (c) {
+    var rows = [[head], []];
+    MODELS().filter(function (p) { return c[0] === 'spr' ? p.cat !== 'top' : p.cat === c[0]; }).forEach(function (p) { rows = rows.concat(listRows(p)); });
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(rows), c[1]);
+  });
+  var t = TH(), ad = [[(PL.mode === 'cost' ? 'Себестоимость' : 'Доплата оптом') + ' за один слой, ₸'], ['Размер', 'Латекс ' + t.lat + ' см — 1 сторона', 'Латекс — 2 стороны', 'Мемори ' + t.mem + ' см — 1 сторона', 'Мемори — 2 стороны']]
+    .concat(PL.sizes.map(function (w) { var a = addon('X_LAT', t.lat, w), m = addon('X_MEM', t.mem, w); return [w + '×200', a, a * 2, m, m * 2]; }));
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(ad), 'Латекс и мемори');
+}
 function exportList() {
-  try {
-    var wb = XLSX.utils.book_new();
-    [['spr', 'Матрасы'], ['top', 'Топперы']].forEach(function (c) {
-      var rows = [[(PL.mode === 'cost' ? 'Себестоимость' : 'Цены оптом') + ', ₸ за 1 шт · ' + new Date().toLocaleDateString('ru-RU')], []];
-      K.PRESETS.filter(function (p) { return c[0] === 'spr' ? p.cat !== 'top' : p.cat === c[0]; }).forEach(function (p) { rows = rows.concat(listRows(p)); });
-      XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(rows), c[1]);
-    });
-    var t = TH(), ad = [['Доплата за один слой (одна сторона), ₸'], ['Размер', 'Латекс ' + t.lat + ' см', 'Мемори ' + t.mem + ' см']].concat(PL.sizes.map(function (w) { return [w + '×200', addon('X_LAT', t.lat, w), addon('X_MEM', t.mem, w)]; }));
-    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(ad), 'Латекс и мемори');
-    XLSX.writeFile(wb, 'Прайс-лист_матрасы.xlsx'); toast('Файл выгружен');
-  } catch (e) { toast('Не удалось выгрузить'); }
+  try { var wb = XLSX.utils.book_new(); priceSheets(wb); XLSX.writeFile(wb, 'Прайс-лист_матрасы.xlsx'); toast('Файл выгружен'); } catch (e) { toast('Не удалось выгрузить'); }
 }
 
 /* ---------- Сырьё ---------- */
@@ -340,6 +359,17 @@ function rawTab() {
     '<div class="fld" style="padding-right:12px"><label>Матрасы, %</label><input data-mkk="mat" inputmode="decimal" value="' + Math.round(MK('spr') * 1000) / 10 + '"></div>' +
     '<div class="fld" style="padding-right:12px"><label>Топперы, %</label><input data-mkk="top" inputmode="decimal" value="' + Math.round(MK('top') * 1000) / 10 + '"></div></div></div>' +
     '<div class="card"><div class="lab">Толщины слоёв, см</div><div class="row2">' + [['fab', 'Ткань (одна сторона)'], ['coco', 'Кокос (один слой)'], ['mem', 'Мемори'], ['lat', 'Латекс']].map(function (x) { return '<div class="fld" style="padding-right:12px"><label>' + x[1] + '</label><input data-th="' + x[0] + '" inputmode="decimal" value="' + t[x[0]] + '"></div>'; }).join('') + '</div></div></div>';
+  var CN = { spr: 'пружинный', ppu: 'беспружинный', top: 'топпер' }, nm = { k: 'кокос', p: 'ППУ', m: 'мемори', l: 'латекс' }, sd = function (a) { return a.length ? a.map(function (x) { return nm[x]; }).join(' + ') : '—'; };
+  h += '<div class="card"><div class="lab">Модели <b>' + (S.models ? 'изменены' : 'стандартные') + '</b></div><div class="sub" style="margin-bottom:8px">Состав меняется на вкладке «Расчёт» → «Изменить состав» → «Обновить модель». Здесь — название, высота, нагрузка и срок службы.</div><div class="tbl"><table class="medit"><thead><tr><th>Название</th><th>Тип и состав</th><th>Высота</th><th>Нагрузка, кг</th><th>Срок, лет</th><th></th></tr></thead><tbody>' +
+    MODELS().map(function (p, i) { return '<tr data-mi="' + i + '"><td><input class="in" data-mf="name" value="' + esc(p.name) + '"></td><td class="sub">' + CN[p.cat] + ' · ' + (p.cat === 'top' ? sd(p.top) : 'верх ' + sd(p.top) + ', низ ' + sd(p.bot)) + (p.dens ? ' · ППУ ' + p.dens : '') + '</td><td><input class="in" data-mf="H" inputmode="decimal" value="' + p.H + '"></td><td><input class="in" data-mf="kg" value="' + esc(p.kg || '') + '"></td><td><input class="in" data-mf="life" value="' + esc(p.life || '') + '"></td><td><button type="button" class="btn r" data-mdel="' + i + '" aria-label="Удалить">Удалить</button></td></tr>'; }).join('') +
+    '</tbody></table></div><div class="btns"><button type="button" class="btn g" id="m-reset">Вернуть стандартные модели</button></div></div>';
+  var lim = K.LIM, sp = K.SPR, nf = function (k, v) { return '<input class="in" data-rl="' + k + '" inputmode="decimal" value="' + v + '">'; };
+  h += '<div class="card"><div class="lab">Правила размеров и пружин <b>' + (S.rules ? 'изменены' : 'стандартные') + '</b></div><div class="tbl"><table class="redit"><tbody>' +
+    '<tr><td>Ширина, см</td><td>от ' + nf('W0', lim.W[0]) + ' до ' + nf('W1', lim.W[1]) + '</td></tr>' +
+    '<tr><td>Длина, см</td><td>от ' + nf('L0', lim.L[0]) + ' до ' + nf('L1', lim.L[1]) + '</td></tr>' +
+    [['spr', 'Высота пружинного'], ['ppu', 'Высота беспружинного'], ['top', 'Высота топпера']].map(function (c) { return '<tr><td>' + c[1] + ', см</td><td>от ' + nf('H' + c[0] + '0', lim.H[c[0]][0]) + ' до ' + nf('H' + c[0] + '1', lim.H[c[0]][1]) + '</td></tr>'; }).join('') +
+    [12, 14, 17].map(function (n) { return '<tr><td>Пружина ' + n + ' см — для матрасов</td><td>от ' + nf('S' + n + '0', sp[n].rng[0]) + ' до ' + nf('S' + n + '1', sp[n].rng[1]) + (n === 17 ? ', в исключение до ' + nf('S172', sp[17].max || 40) : '') + '</td></tr>'; }).join('') +
+    '</tbody></table></div><div class="btns"><button type="button" class="btn g" id="r-reset">Вернуть стандартные правила</button></div></div>';
   var used = {}; DATA.variants.forEach(function (vv) { vv.comps.forEach(function (c) { Object.keys(c.t).forEach(function (id) { used[id] = 1; }); }); });
   var secs = []; RAW.forEach(function (r) { if (secs.indexOf(r.sec) < 0) secs.push(r.sec); });
   var ORD = ['Продажа на Kaspi', 'Конструктор']; secs.sort(function (a, b) { var x = ORD.indexOf(a), y = ORD.indexOf(b); return (x < 0 ? 99 : x) - (y < 0 ? 99 : y); });
@@ -352,6 +382,20 @@ function rawTab() {
   });
   v.innerHTML = h;
   $$('[data-mkk]', v).forEach(function (e) { e.onchange = function () { var n = num(e.value); if (n != null && !isNaN(n)) { S.markup[e.dataset.mkk] = n / 100; save(); toast('Наценка сохранена'); $('#mkpill').textContent = 'Наценка: матрасы ' + Math.round(MK('spr') * 1000) / 10 + '%, топперы ' + Math.round(MK('top') * 1000) / 10 + '%'; } }; });
+  $$('[data-mf]', v).forEach(function (e) { e.onchange = function () { var i = +e.closest('tr').dataset.mi, k = e.dataset.mf, ms = MODELS().map(function (x) { return Object.assign({}, x); }), val = e.value.trim();
+    if (k === 'H') { var n = num(val); if (n == null || isNaN(n) || n <= 0) { toast('Введите высоту числом'); e.value = ms[i].H; return; } val = n; }
+    ms[i][k] = val; S.models = ms; save(); toast('Модель сохранена'); }; });
+  $$('[data-mdel]', v).forEach(function (b) { b.onclick = function () { var ms = MODELS().map(function (x) { return Object.assign({}, x); }), i = +b.dataset.mdel;
+    if (ms.length < 2) { toast('Должна остаться хотя бы одна модель'); return; }
+    var gone = ms.splice(i, 1)[0]; S.models = ms; save(); toast('Модель «' + gone.name + '» удалена'); rawTab(); }; });
+  $('#m-reset').onclick = function () { S.models = null; save(); toast('Модели как по умолчанию'); rawTab(); };
+  $$('[data-rl]', v).forEach(function (e) { e.onchange = function () {
+    var g = function (k) { var x = $('[data-rl="' + k + '"]', v); return x ? num(x.value) : null; }, bad = false, pair = function (a, b) { var x = g(a), y = g(b); if (x == null || y == null || isNaN(x) || isNaN(y) || x <= 0 || y < x) bad = true; return [x, y]; };
+    var r = { W: pair('W0', 'W1'), L: pair('L0', 'L1'), H: { spr: pair('Hspr0', 'Hspr1'), ppu: pair('Hppu0', 'Hppu1'), top: pair('Htop0', 'Htop1') }, SPR: {} };
+    [12, 14].forEach(function (n) { r.SPR[n] = pair('S' + n + '0', 'S' + n + '1'); }); r.SPR[17] = pair('S170', 'S171').concat([g('S172') || 40]);
+    if (bad) { toast('Проверьте: «от» должно быть меньше «до»'); return; }
+    S.rules = r; save(); applyRules(); toast('Правила сохранены'); }; });
+  $('#r-reset').onclick = function () { S.rules = null; save(); applyRules(); toast('Правила как по умолчанию'); rawTab(); };
   $$('[data-th]', v).forEach(function (e) { e.onchange = function () { var n = num(e.value); if (n != null && !isNaN(n) && n >= 0) { S.th[e.dataset.th] = n; save(); toast('Толщина сохранена'); } else e.value = TH()[e.dataset.th]; }; });
   $$('[data-r]', v).forEach(function (e) { e.onchange = function () { var n = num(e.value); if (n == null || isNaN(n) || n < 0) { toast('Введите число'); e.value = P(e.dataset.r); return; } S.raw[e.dataset.r] = { price: n, expr: /[+\-*/]/.test(e.value) ? e.value : null }; save(); toast('Сохранено, расчёты обновятся'); }; });
 }
@@ -365,7 +409,7 @@ var HELP = [
   ['Продажа на Kaspi', ['Вкладка «Kaspi» под ценами. Впишите цену, по которой ставите на Kaspi, и выберите доставку (Zammler или город).', 'Сразу видно комиссию, доставку и чистую прибыль. Красное — продажа в минус.']],
   ['Фото, 3D и карточка сборки', ['Над картинкой переключатели: «Фото» — настоящее фото модели, «3D» — модель по слоям (кнопка «Разобрать»), «Карточка сборки» — схема для цеха.', 'Нажмите на фото — откроется на весь экран.', 'Кнопка «Карточка сборки» под ценами печатает лист для цеха под этот заказ: размер, высота, слои с толщинами.', 'Вкладка «Слои» — тот же состав списком, там же фото модели и карточка сборки. «Из чего цена» — себестоимость по статьям.']],
   ['Прайс-лист для партнёров', ['Вкладка «Прайс-лист», два раздела: ① матрасы — по каждой ткани и высоте, ② латекс и мемори — доплата за одну сторону по размерам.', 'Можно переключить «Цена оптом» / «Себестоимость» и ткань, поменять список размеров и высот.', 'Нажмите на цену — откроется её расчёт. «Распечатать / PDF» и «Скачать Excel» — чтобы отправить партнёру.']],
-  ['Цены сырья и наценка', ['Вкладка «Сырьё»: цены всех материалов, наценка и толщины слоёв. Поменяли цену — все расчёты сразу пересчитаются.', 'Оранжевая пометка «уточнить цену» — цена примерная, впишите настоящую.', 'Цены хранятся на этом телефоне или компьютере. Чтобы перенести на другой — «Ещё» → «Скачать копию», на другом — «Восстановить».']]
+  ['Цены сырья и наценка', ['Вкладка «Сырьё»: цены всех материалов, наценка и толщины слоёв. Поменяли цену — все расчёты сразу пересчитаются.', 'Оранжевая пометка «уточнить цену» — цена примерная, впишите настоящую.', 'Там же «Модели» (название, высота, нагрузка, срок, удалить) и «Правила» (допустимые размеры и какая пружина на какую высоту).', 'Свою модель: «Расчёт» → «Изменить состав» → соберите состав → «Сохранить как новую».', 'Цены хранятся на этом телефоне или компьютере. Чтобы перенести на другой — «Ещё» → «Скачать копию», на другом — «Восстановить».']]
 ];
 function helpTab() {
   $('#view').innerHTML = '<div class="help">' + HELP.map(function (h, i) { return '<div class="card"><div class="step"><i>' + (i + 1) + '</i>' + esc(h[0]) + '</div><ul>' + h[1].map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>'; }).join('') + '</div>';
@@ -380,13 +424,12 @@ function moreTab() {
     '<div class="sub" style="text-align:center;margin-top:16px">' + (saveOK ? 'Данные хранятся на этом устройстве' : 'Внимание: браузер не даёт сохранять данные') + '</div>';
   $('#ex').onclick = function () {
     try { var wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(RAW.map(function (x) { return [x.name, P(x.id)]; }).concat([['Наценка топпер', MK('top')], ['Наценка матрас', MK('spr')]])), 'Сырье');
-      [['spr', 'Пружинные'], ['ppu', 'ППУ'], ['top', 'Топперы']].forEach(function (c) { var rows = []; K.PRESETS.filter(function (p) { return p.cat === c[0]; }).forEach(function (p) { rows = rows.concat(listRows(p)); }); XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(rows), c[1]); });
-      XLSX.writeFile(wb, 'Калькулятор_матрасы.xlsx'); toast('Файл выгружен'); } catch (e) { toast('Не удалось выгрузить'); }
+      priceSheets(wb); XLSX.writeFile(wb, 'Калькулятор_матрасы.xlsx'); toast('Файл выгружен'); } catch (e) { toast('Не удалось выгрузить'); }
   };
   $('#im').onclick = function () { $('#fx').click(); };
   $('#bj').onclick = function () { dl(new Blob([JSON.stringify(S)], { type: 'application/json' }), 'kalkulyator-backup.json'); };
   $('#rj').onclick = function () { $('#fj').click(); };
-  $('#rst').onclick = function () { if (confirm('Сбросить все правки цен, наценок и толщин?')) { S = { v: 1, raw: {}, markup: Object.assign({}, MK_DEF), over: {}, th: {}, mkSet: true }; save(); toast('Сброшено'); render(); } };
+  $('#rst').onclick = function () { if (confirm('Сбросить все правки цен, наценок и толщин?')) { S = { v: 1, raw: {}, markup: Object.assign({}, MK_DEF), over: {}, th: {}, mkSet: true }; save(); applyRules(); toast('Сброшено'); render(); } };
 }
 var nn = function (s) { return String(s).toLowerCase().replace(/\s+/g, ' ').trim(); };
 $('#fx').onchange = function (e) {
@@ -402,7 +445,7 @@ $('#fx').onchange = function (e) {
     save(); toast('Обновлено значений: ' + n); render();
   }).catch(function () { toast('Не удалось прочитать файл'); });
 };
-$('#fj').onchange = function (e) { var f = e.target.files[0]; e.target.value = ''; if (!f) return; f.text().then(function (t) { var s = JSON.parse(t); if (s.v !== 1) throw 0; S = s; S.th = S.th || {}; S.mkSet = true; save(); toast('Восстановлено'); render(); }).catch(function () { toast('Неверный файл'); }); };
+$('#fj').onchange = function (e) { var f = e.target.files[0]; e.target.value = ''; if (!f) return; f.text().then(function (t) { var s = JSON.parse(t); if (s.v !== 1) throw 0; S = s; S.th = S.th || {}; S.mkSet = true; save(); applyRules(); toast('Восстановлено'); render(); }).catch(function () { toast('Неверный файл'); }); };
 try { if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(function () {}); } catch (e) {}
 render();
 })();
