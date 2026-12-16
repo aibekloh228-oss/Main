@@ -376,6 +376,26 @@ body.on-calc{padding-bottom:0!important}
 .medit .btn{padding:7px 10px;font-size:13px}
 .redit .in{display:inline-block;width:80px;padding:7px 10px;text-align:center;margin:0 4px}
 .savem .btn{padding:9px 12px;font-size:13.5px}
+/* v6: доп. опции, живая карточка сборки, сохранение в файл, добавление модели */
+.one .step.sm{font-size:13px;color:var(--mut);margin:8px 0 6px}
+.one .mcards.tops{flex:none}
+.xopts{display:grid;gap:6px;flex:none}
+.xo{display:grid;grid-template-columns:104px minmax(0,1fr);align-items:center;gap:8px}
+.xo>span{font-size:13px;font-weight:600}
+.xo .seg{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:5px}
+.xo .opt{flex:none;padding:5px 10px;font-size:12.5px}
+.xo .sep{flex:none;width:1px;align-self:stretch;background:var(--line);margin:0 3px}
+.stage .cardv{position:absolute;inset:0;padding:46px 10px 8px;background:#f5f7f9;display:flex;align-items:center;justify-content:center;cursor:zoom-in}
+.stage .cardv[hidden]{display:none}
+.stage .cardv svg{width:100%;height:100%}
+.lbc svg{display:block;width:100%;height:auto}
+.savebar{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:14px;border-color:var(--a)}
+.savebar .btn{flex:none;padding:12px 22px;font-size:15px}
+.medit .mb{white-space:nowrap}.medit .mb .btn+.btn{margin-left:6px}
+.madd{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.maddrow{display:grid;grid-template-columns:minmax(180px,2fr) 1fr 110px 1fr auto;gap:8px;margin-top:8px}
+.maddrow .in{padding:9px 10px;min-width:0}
+@media(max-width:999px){.savebar{flex-direction:column;align-items:stretch}.maddrow{grid-template-columns:1fr 1fr}.maddrow #ma-n{grid-column:1/-1}.xo{grid-template-columns:78px minmax(0,1fr)}}
 </style>
 </head>
 <body>
