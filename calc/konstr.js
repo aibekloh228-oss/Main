@@ -11,7 +11,7 @@
    Цены сырья берутся из листа «Сырьё» (их можно менять в калькуляторе). */
 var KONSTR = (function () {
   // толщины слоёв, см (можно поменять на вкладке «Сырьё» → «Толщины»)
-  var TH = { fab: 1, coco: 1, mem: 3, lat: 2 };   // по доске: мемори 3 см, латекс 2 см
+  var TH = { fab: 1, coco: 1, mem: 4, lat: 2 };   // по карточкам сборки: мемори 4 см, латекс 2 см
   var CATS = { spr: 'Пружинный', ppu: 'Беспружинный', top: 'Топпер' };
   var LIM = {
     W: [40, 250], Wn: [80, 200], L: [70, 250], Ln: [186, 200],   // по доске: длина 70–250, ширина 40–250
@@ -41,22 +41,20 @@ var KONSTR = (function () {
     { id: 'X_S12', sec: 'Конструктор', name: 'Пружина 12 см за 1 м (рулон 10 м — 80 000 ₸)', price: 8000 },
     { id: 'X_MEM', sec: 'Конструктор', name: 'Мемори (память формы) за 1 м³', price: 150000 },
     { id: 'X_LAT', sec: 'Конструктор', name: 'Латекс за 1 м³', price: 100000 },
-    { id: 'X_FS', sec: 'Конструктор', name: 'Ткань синтетика за 1 м', price: 1400 },
-    { id: 'X_FV', sec: 'Конструктор', name: 'Ткань вискоза за 1 м', price: 2000 }
+    { id: 'X_FS', sec: 'Конструктор', name: 'Ткань синтетика за 1 м²', price: 1400 },
+    { id: 'X_FV', sec: 'Конструктор', name: 'Ткань вискоза за 1 м²', price: 2000 }
   ];
   // модели по карточкам: состав сторон «снаружи внутрь», высота по умолчанию, нагрузка и срок службы
+  // модели — по карточкам сборки цеха (01–08) + топперы. top/bot — слои стороны снаружи внутрь; поролон добирает высоту
   var PRESETS = [
-    { id: 'comfort', cat: 'spr', name: 'Comfort', top: [], bot: [], H: 18, kg: '80–100', life: '3–5' },
+    { id: 'ppu1', cat: 'ppu', name: 'Цельный ППУ', top: [], bot: [], H: 20, dens: 20 },
+    { id: 'ppuk1', cat: 'ppu', name: 'ППУ с кокосом с одной стороны', top: ['k'], bot: [], H: 20, dens: 20 },
+    { id: 'ppuk2', cat: 'ppu', name: 'ППУ с кокосом с двух сторон', top: ['k'], bot: ['k'], H: 20, dens: 20 },
+    { id: 'snickers', cat: 'ppu', name: 'Сникерс', top: ['k', 'p', 'k'], bot: ['k', 'p', 'k'], H: 21, dens: 20 },
+    { id: 'zimaleto', cat: 'spr', name: 'Зима-лето', top: ['p'], bot: ['k'], H: 20, kg: '100–120', life: '3–5', sides: ['ЛЕТО · ППУ', 'ЗИМА · КОКОСОВАЯ КОЙРА'] },
     { id: 'standart', cat: 'spr', name: 'Стандарт', top: ['p'], bot: ['p'], H: 20, kg: '80–100', life: '3–5' },
-    { id: 'zimaleto', cat: 'spr', name: 'Зима-лето', top: ['k'], bot: ['p'], H: 20, kg: '100–120', life: '3–5' },
-    { id: 'zimalat', cat: 'spr', name: 'Зима-лето Latex', top: ['k'], bot: ['l'], H: 20, kg: '100–120', life: '5–7' },
-    { id: 'zimamem', cat: 'spr', name: 'Зима-лето Memory', top: ['m'], bot: ['k'], H: 22, kg: '100–120', life: '5–7' },
     { id: 'elit', cat: 'spr', name: 'Элит', top: ['p', 'k'], bot: ['p', 'k'], H: 23, kg: '120–140', life: '5–7' },
-    { id: 'elitlat', cat: 'spr', name: 'Elite Latex', top: ['l', 'k'], bot: ['l', 'k'], H: 23, kg: '120–140', life: '5–7' },
     { id: 'terapia', cat: 'spr', name: 'Терапия', top: ['k'], bot: ['k'], H: 20, kg: '120–140', life: '5–7' },
-    { id: 'terapia2', cat: 'spr', name: 'Терапия New II', top: ['k', 'k'], bot: ['k', 'k'], H: 22, kg: '120–140', life: '5–7' },
-    // беспружинный — одна модель, состав и плотность ППУ меняются в «Изменить состав»
-    { id: 'ppuh', cat: 'ppu', name: 'ППУ жёсткий', top: ['k'], bot: ['k'], H: 20, dens: 22 },
     { id: 'tppu', cat: 'top', name: 'Топпер ППУ', top: [], bot: [], H: 5 },
     { id: 'tkok', cat: 'top', name: 'Топпер кокос', top: ['k'], bot: [], H: 5 },
     { id: 'tmem', cat: 'top', name: 'Топпер мемори + кокос', top: ['m', 'k'], bot: [], H: 8 },
@@ -121,7 +119,8 @@ var KONSTR = (function () {
     if (nm) add('Мемори ' + th.mem + ' см × ' + nm, nm * th.mem / 100 * area * P('X_MEM'), (Math.round(nm * th.mem / 100 * area * 1000) / 1000) + ' м³');
     if (nl) add('Латекс ' + th.lat + ' см × ' + nl, nl * th.lat / 100 * area * P('X_LAT'), (Math.round(nl * th.lat / 100 * area * 1000) / 1000) + ' м³');
     var F = FAB[o.fab] || FAB.jac;
-    add('Ткань: ' + F.name.toLowerCase(), 2 * (W + 5) / 100 * kL * P(F.raw), r1(2 * (W + 5) / 100 * kL) + ' м');
+    var fa = 2 * (W + 5) / 100 * (L + 5) / 100;   // ткань считаем за 1 м²: верх и низ чехла, +5 см на шов
+    add('Ткань: ' + F.name.toLowerCase(), fa * P(F.raw), r1(fa) + ' м²');
     add('Боковина (ткань)', (per + 0.2) * P('B8') * Math.max(1, H / 25), r1(per + 0.2) + ' м');
     add('Кантик', P('B14'));
     var tp = cat === 'top';
