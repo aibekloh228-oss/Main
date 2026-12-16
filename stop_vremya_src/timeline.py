@@ -3,7 +3,7 @@ S=json.load(open('script.json'))
 def dur(f): return float(subprocess.check_output(['ffprobe','-v','error','-show_entries','format=duration','-of','csv=p=0',f]))
 t=0.35; lines=[]
 for L in S:
-    f=f"audio_s/{L['id']:02d}.wav"; d=dur(f)
+    f=f"audio_g/{L['id']:02d}.wav"; d=dur(f)
     # words with highlight flags
     toks=[]; hl=False
     for w in L['t'].split():
