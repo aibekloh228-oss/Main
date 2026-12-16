@@ -1,0 +1,36 @@
+<html><head><meta charset="utf-8"><style>body{margin:0;background:#000}svg{display:block}</style></head><body><div id="v"></div>
+<script src="chars.js"></script><script src="scenes_base.js"></script><script src="scenes2.js"></script>
+<script>
+let TL=null, ENV={};
+function setData(tl,env){ TL=tl; ENV=env; }
+function subSVG(L, at){
+  let pi=0; for(let i=0;i<L.pages.length;i++) if(at>=L.pages[i].s-0.02) pi=i;
+  const P=L.pages[pi]; const pop=easeOut(clamp((at-P.s)/0.12));
+  // split page into 2 lines balanced
+  const ws=P.words; let best=ws.length, bd=1e9;
+  const tot=ws.reduce((a,w)=>a+w.w.length+1,0);
+  if(tot>15){ let acc=0; for(let i=1;i<ws.length;i++){ acc+=ws[i-1].w.length+1; const d=Math.abs(tot/2-acc); if(d<bd){bd=d;best=i;} } }
+  const rows=[ws.slice(0,best), ws.slice(best)].filter(r=>r.length);
+  const y0=1400-(rows.length-1)*38;
+  let s='';
+  rows.forEach((r,i)=>{ const len=r.reduce((a,w)=>a+w.w.length+1,0); const fs=Math.min(68, 980/(len*0.56));
+    const spans=r.map(w=>`<tspan fill="${w.h?'#FFC83D':'#ffffff'}">${w.w}</tspan>`).join(' ');
+    s+=`<text x="540" y="${y0+i*80}" font-family="Inter" font-weight="800" font-size="${fs}" text-anchor="middle" paint-order="stroke" stroke="#120a1c" stroke-width="14" stroke-linejoin="round" xml:space="preserve">${spans}</text>`; });
+  return `<g transform="translate(540 1400) scale(${0.86+0.14*pop}) translate(-540 -1400)" opacity="${pop}">${s}</g>`;
+}
+function frame(t){
+  let si=TL.shots.length-1; for(let i=0;i<TL.shots.length;i++){ if(t<TL.shots[i].end){ si=i; break; } }
+  const S=TL.shots[si]; const L=TL.lines[S.line];
+  const sdur=S.end-S.start, lt=t-S.start, at=t-L.start;
+  const env=ENV[L.id]; let amp=0; if(env&&at>=0){ const fi=Math.floor(at*30); if(fi<env.length) amp=env[fi]; }
+  const r=SC2[S.scene]({t, lt, dur:sdur, k:clamp(lt/sdur), amp});
+  const punch=1+0.05*(1-easeOut(clamp(lt/0.22)));
+  const z=r.cam.z*punch;
+  let svg=`<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920" viewBox="0 0 1080 1920">${DEFS}${DEFS2}`+
+   `<g transform="translate(540 960) scale(${z}) translate(${-540+r.cam.x} ${-960+r.cam.y})">${r.svg}</g>`+
+   `<rect width="1080" height="1920" fill="url(#vign)"/>`;
+  if(at>=-0.05 && at<=L.dur+0.2) svg+=subSVG(L,Math.max(0,at));
+  const fo=clamp((t-(TL.total-0.9))/0.8); if(fo>0) svg+=`<rect width="1080" height="1920" fill="#000" opacity="${fo}"/>`;
+  document.getElementById('v').innerHTML=svg+'</svg>';
+}
+</script></body></html>
