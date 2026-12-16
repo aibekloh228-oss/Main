@@ -1,0 +1,42 @@
+<html><head><meta charset="utf-8"><style>body{margin:0;background:#000}svg{display:block}</style></head><body><div id="v"></div>
+<script src="chars.js"></script><script src="scenes.js"></script>
+<script>
+let TL=null, ENV={};
+function setData(tl,env){ TL=tl; ENV=env; }
+function subSVG(line, lt){
+  // pages of up to 2 lines
+  const rows=line.sub.split('|'); const pages=[]; for(let i=0;i<rows.length;i+=2) pages.push(rows.slice(i,i+2));
+  if(rows.length===3) { pages.length=0; pages.push(rows.slice(0,1)); pages.push(rows.slice(1)); }
+  const lens=pages.map(p=>p.join('').length); const tot=lens.reduce((a,b)=>a+b,0);
+  let acc=0, pi=0, pst=0; const d=line.dur;
+  for(let i=0;i<pages.length;i++){ const st=acc/tot*d; acc+=lens[i]; if(lt>=st){pi=i;pst=st;} }
+  const pop=easeOut(clamp((lt-pst)/0.14));
+  const rowsP=pages[pi];
+  let s=''; const y0=1330 - (rowsP.length-1)*40;
+  rowsP.forEach((r,i)=>{
+    const parts=r.split('*'); let spans=parts.map((p,j)=>`<tspan fill="${j%2?'#FFC83D':'#ffffff'}">${p}</tspan>`).join('');
+    const fs=Math.min(64, 1000/(r.replace(/\*/g,'').length*0.56));
+    s+=`<text x="540" y="${y0+i*82}" font-family="Inter" font-weight="800" font-size="${fs}" text-anchor="middle" paint-order="stroke" stroke="#120a1c" stroke-width="14" stroke-linejoin="round">${spans}</text>`;
+  });
+  return `<g transform="translate(540 1280) scale(${0.85+0.15*pop}) translate(-540 -1280)" opacity="${pop}" filter="drop-shadow(0 6px 8px rgba(0,0,0,.5))">${s}</g>`;
+}
+function frame(t){
+  let li=TL.lines.length-1; for(let i=0;i<TL.lines.length;i++){ if(t < TL.lines[i].sceneEnd){ li=i; break; } }
+  const L=TL.lines[li];
+  const sdur=L.sceneEnd-L.sceneStart, lt=t-L.sceneStart;
+  const at=t-L.start; const env=ENV[L.id]; let amp=0;
+  if(env && at>=0){ const fi=Math.floor(at*30); if(fi<env.length) amp=env[fi]; }
+  const r=SC[L.scene]({t, lt, dur:sdur, k:clamp(lt/sdur), amp});
+  const punch = 1+0.04*(1-easeOut(clamp(lt/0.25)));
+  const z=r.cam.z*punch;
+  let svg=`<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920" viewBox="0 0 1080 1920">${DEFS}`+
+   `<g transform="translate(540 960) scale(${z}) translate(${-540+r.cam.x} ${-960+r.cam.y})">${r.svg}</g>`+
+   `<rect width="1080" height="1920" fill="url(#vign)"/>`;
+  if(at>=-0.05 && at<=L.dur+0.25) svg+=subSVG(L, Math.max(0,at));
+  // global fades
+  const fadeIn=1-clamp(t/0.5), fadeOut=clamp((t-(TL.total-1.6))/1.4);
+  const fl=Math.max(fadeIn,fadeOut); if(fl>0) svg+=`<rect width="1080" height="1920" fill="#000" opacity="${fl}"/>`;
+  svg+='</svg>';
+  document.getElementById('v').innerHTML=svg;
+}
+</script></body></html>
