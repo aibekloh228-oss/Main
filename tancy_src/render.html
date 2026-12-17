@@ -1,0 +1,29 @@
+<html><head><meta charset="utf-8"><style>body{margin:0;background:#000;overflow:hidden}#stage{position:absolute;left:0;top:0;width:1080px;height:1920px}#ov{position:absolute;left:0;top:0}</style></head><body>
+<div id="stage"></div><svg id="ov" width="1080" height="1920" viewBox="0 0 1080 1920"></svg>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+import * as Wd from './world.js';
+import { SHOTS, hideAll } from './shots.js';
+const ov=document.getElementById('ov');
+let TL=null; const TRACK={A:1,B:2,D:3,F1:5,F2:5,G:4};
+window.setData=(tl)=>{TL=tl;};
+function sub(t){
+  for(const L of TL.lines){ for(const w of L.words){ if(t>=w.s-0.02 && t<w.e+0.04){ const k=Wd.clamp((t-w.s)/0.09); const sc=0.7+0.3*Wd.easeOut(k);
+    const fs=Math.min(118, 1500/Math.max(4,w.w.length)*0.9);
+    return `<g transform="translate(540 1230) scale(${sc*0.84} ${sc})"><text x="0" y="0" font-family="Inter" font-weight="900" font-size="${fs}" text-anchor="middle" fill="#fff" stroke="#000" stroke-width="18" stroke-linejoin="round" paint-order="stroke" style="filter:drop-shadow(0 8px 6px rgba(0,0,0,.45))">${w.w}</text></g>`; } } }
+  return '';
+}
+window.frame=(t)=>{
+  let si=TL.shots.length-1; for(let i=0;i<TL.shots.length;i++){ if(t<TL.shots[i].end){si=i;break;} }
+  const S=TL.shots[si]; const sec=TL.music.find(m=>t>=m.start&&t<m.end)||TL.music[TL.music.length-1];
+  const tr=TRACK[sec.sec]; const bpm=tr?TL.beats[tr].bpm:110; const beat=(t-sec.start)*bpm/60;
+  const lt=t-S.start, dur=S.end-S.start;
+  hideAll();
+  let o=SHOTS[S.scene]({t,lt,dur,k:Wd.clamp(lt/dur),beat})||'';
+  Wd.renderer.render(Wd.scene,Wd.camera);
+  const flash=Math.max(0,1-lt/0.12)*0.0;
+  const fade=Wd.clamp((t-(TL.total-0.8))/0.7);
+  ov.innerHTML=o+sub(t)+(fade>0?`<rect width="1080" height="1920" fill="#000" opacity="${fade}"/>`:'');
+};
+window.ready=true;
+</script></body></html>
