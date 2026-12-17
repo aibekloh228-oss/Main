@@ -6,7 +6,7 @@ import * as Wd from './world.js';
 import { SHOTS, hideAll } from './shots.js';
 const ov=document.getElementById('ov');
 let TL=null; const TRACK={A:1,B:2,D:3,F1:5,F2:5,G:4};
-window.setData=(tl)=>{TL=tl;};
+window.setData=async(tl)=>{TL=tl; await Promise.all(['s5','s2','s3'].map(n=>Wd.loadMocap(n,`./${n}_rig.json`)));};
 function sub(t){
   for(const L of TL.lines){ for(const w of L.words){ if(t>=w.s-0.02 && t<w.e+0.04){ const k=Wd.clamp((t-w.s)/0.09); const sc=0.7+0.3*Wd.easeOut(k);
     const fs=Math.min(118, 1500/Math.max(4,w.w.length)*0.9);
@@ -17,9 +17,10 @@ window.frame=(t)=>{
   let si=TL.shots.length-1; for(let i=0;i<TL.shots.length;i++){ if(t<TL.shots[i].end){si=i;break;} }
   const S=TL.shots[si]; const sec=TL.music.find(m=>t>=m.start&&t<m.end)||TL.music[TL.music.length-1];
   const tr=TRACK[sec.sec]; const bpm=tr?TL.beats[tr].bpm:110; const beat=(t-sec.start)*bpm/60;
-  const lt=t-S.start, dur=S.end-S.start;
+  const lt=t-S.start, dur=S.end-S.start; const x=t-sec.start; const P=TL.place[sec.sec]; let song=x;
+  if(P){ song=P[1]+x; if(P[3] && song>P[3]) song=P[2]+((song-P[2])%(P[3]-P[2])); }
   hideAll();
-  let o=SHOTS[S.scene]({t,lt,dur,k:Wd.clamp(lt/dur),beat})||'';
+  let o=SHOTS[S.scene]({t,lt,dur,k:Wd.clamp(lt/dur),beat,x,song})||'';
   Wd.renderer.render(Wd.scene,Wd.camera);
   const flash=Math.max(0,1-lt/0.12)*0.0;
   const fade=Wd.clamp((t-(TL.total-0.8))/0.7);

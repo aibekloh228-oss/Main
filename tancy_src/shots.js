@@ -1,8 +1,13 @@
 import * as THREE from 'three';
 import * as Wd from './world.js';
 import { danceKF, kfPose, applyPose, robotPose } from './dances.js';
-const { scene, camera, renderer, makeChar, dance, resetPose, makeRobot, building, tree, cloud, skyTex, box, at, rnd, clamp, lerp, ease, easeOut, glow, textPlane, canvasTex, mat } = Wd;
+const { mocapPose, mocapRobot, scene, camera, renderer, makeChar, dance, resetPose, makeRobot, building, tree, cloud, skyTex, box, at, rnd, clamp, lerp, ease, easeOut, glow, textPlane, canvasTex, mat } = Wd;
 
+const VALID = { s5: [0.2, 13.9], s2: [2.3, 14.6], s3: [0.4, 44.4] };
+const RATE = { s5: 135, s2: 124.25, s3: 103.5 };
+export function ct(clip, sec) { const [a, b] = VALID[clip]; const L = b - a; let x = sec; if (x < a) x = a + ((x - a) % L + L) % L; if (x > b) x = a + ((x - a) % L); return x; }
+// play clip retimed to another song's bpm (bpm), starting at clip second `from`, x = seconds into section
+const MX = (clip, x, bpm, from) => ct(clip, from + x * bpm / RATE[clip]);
 // ---------- shared characters ----------
 export const CH = {
   hero: makeChar({ shirt: '#ff7a2a', hood: true, pants: '#2a2f45', shoes: '#f4f4f4', hat: 'hair', hairCol: '#1c1420', face: 'neutral', skin: '#f2c49b' }),
@@ -238,11 +243,13 @@ const stomp = (t, speed = 1) => { const p = (t * 2 * speed) % Math.PI; return p 
 // ---------- shots ----------
 // ctx: {t, lt, dur, k, beat(sec) }
 export const SHOTS = {
-  intro(c) { const s = use('city'); put(s.g, ROB.root); ROB.root.position.set(0, 0, lerp(-150, -120, c.k)); ROB.root.rotation.y = 0; ROB.setEye('#ff3020'); robotWalk(ROB, c.lt, 1);
-    camLerp([0, 3, 30], [0, 6, 22], [0, 30, -100], [0, 42, -110], ease(c.k), stomp(c.lt) * 0.8, c.t); return ''; },
-  city_stamp(c) { const s = use('city'); put(s.g, ROB.root); ROB.root.position.set(0, 0, -130); ROB.pose({ look: Math.sin(c.t * 0.7) * 0.4 });
+  intro(c) { const s = use('city'); put(s.g, ROB.root); ROB.root.position.set(0, 0, -120); ROB.root.rotation.y = 0; ROB.setEye('#ff3020'); mocapRobot(ROB, 's3', MX('s3', c.x, 80, 9.3));
+    camLerp([0, 3, 40], [0, 6, 26], [0, 34, -100], [0, 42, -110], ease(c.k), 0, c.t); return ''; },
+  city_stamp(c) { const s = use('city'); put(s.g, ROB.root); ROB.root.position.set(0, 0, -130); mocapRobot(ROB, 's3', MX('s3', c.x, 80, 9.3));
     camLerp([60, 120, 90], [50, 110, 70], [0, 20, -60], [0, 20, -70], c.k); return stampCard('ПРИГОВОР № 0421', '10 ЛЕТ', c.lt / 0.9, { y: 820 }); },
-  robot_low(c) { const s = use('city'); put(s.g, ROB.root); ROB.root.position.set(0, 0, -60); ROB.pose({ look: Math.sin(c.t * 0.6) * 0.5, nod: 0.25 });
+  robot_dance_day(c) { const s = use('city'); put(s.g, ROB.root); ROB.root.position.set(0, 0, -90); ROB.setEye('#ff3020'); mocapRobot(ROB, 's3', MX('s3', c.x, 80, 9.3));
+    camLerp([4, 6, 48], [0, 10, 36], [0, 38, -90], [0, 44, -90], c.k); return ''; },
+  robot_low(c) { const s = use('city'); put(s.g, ROB.root); ROB.root.position.set(0, 0, -60); mocapRobot(ROB, 's3', MX('s3', c.x, 80, 9.3));
     camLerp([6, 1.5, 10], [4, 2, 4], [0, 50, -60], [0, 62, -60], ease(c.k)); return ''; },
   eye_close(c) { const s = use('city'); put(s.g, ROB.root); ROB.root.position.set(0, 0, -60); ROB.pose({ look: Math.sin(c.t * 1.5) * 0.15 }); ROB.setEye('#ff3020');
     const ey = new THREE.Vector3(); ROB.eye.getWorldPosition(ey);
@@ -253,20 +260,20 @@ export const SHOTS = {
     camLerp([-26, 70, -78], [-22, 66, -70], [0, 8, -20], [0, 6, -10], c.k); return ''; },
   busstop(c) { const s = use('bus'); if (s.scanL) s.scanL.visible = false; const D = CH.dancer; place(D, s.g, -8, 5, 0.15);
     const grabT = c.dur - 1.5; const b = c.beat;
-    if (c.lt < grabT) { danceKF(D, 'bug', b); D.setFace('happy'); } else { resetPose(D); DANCES_shock(D); D.setFace('shock'); }
+    if (c.lt < grabT) { danceKF(D, 'bug', b); D.setFace('happy'); mocapPose(D, 's2', ct('s2', c.song), { noYaw: true }); } else { resetPose(D); DANCES_shock(D); D.setFace('shock'); }
     put(s.g, ROB.root); ROB.root.position.set(-30, 0, -70); ROB.pose({ look: 0.5, nod: 0.3, armX: [0, -1.1], armZ: [0.15, 0.15], elX: [-0.4, -0.6] }); ROB.setEye('#ff3020');
     if (!s.claw) { s.claw = SETS.garage.claw.clone(true); s.g.add(s.claw); }
     const gk = clamp((c.lt - grabT) / 1.0); s.claw.visible = c.lt > grabT - 0.6; s.claw.position.set(-8, lerp(30, 9.5, easeOut(clamp((c.lt - grabT + 0.6) / 0.7))) + (gk > 0.6 ? (gk - 0.6) * 40 : 0), 5);
     if (gk > 0.6) D.root.position.y = (gk - 0.6) * 40;
     camLerp([-8, 3.8, 22], [-8, 4.2, 19], [-8, 3.6, 3], [-8, 5, 3], c.k, c.lt > grabT ? 0.15 : 0, c.t); return ''; },
   windows(c) { const s = use('windows'); const ppl = [CROWD[0], CROWD[1], CROWD[2], CROWD[3], CROWD[4], CROWD[5]];
-    ppl.forEach((p, i) => { const [x, y] = s.wins[i]; place(p, s.g, x, -2.5, 0, 0.9); p.root.position.y = y - 4.4; danceKF(p, ['bug', 'every', 'stay', 'adt', 'bug', 'every'][i], c.beat + i * 0.5); });
+    ppl.forEach((p, i) => { const [x, y] = s.wins[i]; place(p, s.g, x, -2.5, 0, 0.9); p.root.position.y = y - 4.4; mocapPose(p, 's2', ct('s2', c.song), { noYaw: true }); });
     camLerp([0, 12, 34], [0, 12, 28], [0, 12, 0], [0, 12, 0], c.k); return ''; },
-  freezer(c) { const s = use('freezer'); place(CH.chef1, s.g, -2.4, 0, 0.25); place(CH.chef2, s.g, 2.4, -0.5, -0.25); danceKF(CH.chef1, 'bug', c.beat); danceKF(CH.chef2, 'bug', c.beat + 0.0);
+  freezer(c) { const s = use('freezer'); place(CH.chef1, s.g, -2.4, 0, 0.25); place(CH.chef2, s.g, 2.4, -0.5, -0.25); mocapPose(CH.chef1, 's2', ct('s2', c.song), { noYaw: true }); mocapPose(CH.chef2, 's2', ct('s2', c.song), { noYaw: true });
     CH.chef1.setFace('laugh'); orbit(0, 0, 0, 24, 6, lerp(-0.3, 0.25, c.k), 3.6); return ''; },
-  vault(c) { const s = use('vault'); place(CH.guard, s.g, 0, 0, 0); CH.guard.root.position.y = 2.4; danceKF(CH.guard, 'every', c.beat);
+  vault(c) { const s = use('vault'); place(CH.guard, s.g, 0, 0, 0); CH.guard.root.position.y = 2.4; mocapPose(CH.guard, 's2', ct('s2', c.song), { noYaw: true });
     camLerp([0, 4, 26], [4, 6, 21], [0, 5, 0], [0, 5.5, 0], ease(c.k)); return ''; },
-  court(c) { const s = use('court'); place(CH.judge, s.g, 0, -6.5, 0); danceKF(CH.judge, 'stay', c.beat); CH.judge.root.position.y = 3.6;
+  court(c) { const s = use('court'); place(CH.judge, s.g, 0, -6.5, 0); mocapPose(CH.judge, 's2', ct('s2', c.song), { noYaw: true }); CH.judge.root.position.y = 3.6;
     camLerp([0, 8, 15], [-1.5, 8.5, 12], [0, 8, -6], [0, 8.5, -6], c.k); return ''; },
   room_sad(c) { const s = use('room'); const h = CH.hero; place(h, s.g, -1, -2, 0.2); resetPose(h); h.setFace('sad'); h.hips.position.y = 1.2; h.legL.rotation.x = -1.4; h.legR.rotation.x = -1.4; h.torso.rotation.x = 0.25; h.neck.rotation.x = 0.35; h.armL.rotation.x = -0.6; h.armR.rotation.x = -0.6; h.root.position.y = 1.4;
     camLerp([4, 6, 20], [3, 6, 17], [-1, 4, -2], [-1, 4.2, -2], c.k); return counterCard('ДНЕЙ БЕЗ ТАНЦЕВ:', '5844', (c.lt - 0.5) / 0.4); },
@@ -277,7 +284,7 @@ export const SHOTS = {
     if (!s.crackL) { s.crackL = new THREE.SpotLight('#ffcf70', 140, 14, 0.2, 0.85, 1.2); s.crackL.position.set(6.6, 5.0, 11); s.crackL.target.position.set(6.1, 4.6, 6); s.g.add(s.crackL, s.crackL.target); }
     s.crackL.visible = true;
     camLerp([7.6, 4.9, 14.5], [7.1, 4.8, 12.5], [6.1, 4.5, 6], [6.1, 4.6, 6], c.k); return ''; },
-  dad_dance(c) { const s = use('garage'); const d = CH.dad; place(d, s.g, 0, 0, 0); CH.hero.root.visible = false; danceKF(d, 'stay', c.beat); d.setFace('happy');
+  dad_dance(c) { const s = use('garage'); const d = CH.dad; place(d, s.g, 0, 0, 0); CH.hero.root.visible = false; mocapPose(d, 's3', ct('s3', c.song), { noYaw: true }); d.setFace('happy');
     s.ball.rotation.y = c.t * 2; s.dl[0].intensity = 60 + 40 * Math.sin(c.t * 8); s.dl[1].intensity = 60 + 40 * Math.cos(c.t * 8); s.eye.visible = false; s.el.intensity = 0; s.claw.visible = false;
     orbit(0, 0, 0, 18, 5, lerp(-0.45, 0.45, c.k), 3.8); return ''; },
   shake(c) { const s = use('garage'); const d = CH.dad; place(d, s.g, 0, 0, 0); dance(d, 'shock', c.t); d.setFace('scared'); s.eye.visible = false; s.claw.visible = false;
@@ -291,25 +298,25 @@ export const SHOTS = {
   hero_step(c) { const s = use('garage'); const h = CH.hero, d = CH.dad; place(d, s.g, 0, -2, 0); dance(d, 'shock', c.t); d.setFace('scared'); place(h, s.g, lerp(5, 0.4, easeOut(clamp(c.lt / 0.9))), 1.5, Math.PI); if (c.lt < 0.9) dance(h, 'walk', c.t); else dance(h, 'idle', c.t); h.setFace('determined');
     s.claw.visible = true; s.claw.position.set(0, 10.5, -1); s.el.intensity = 220;
     camLerp([3, 8, 17], [2.5, 8, 15], [0, 4.5, -1], [0, 5, -1], c.k); return ''; },
-  hero_dance(c) { const s = use('garage'); const h = CH.hero, d = CH.dad; place(d, s.g, -3, -3, 0.4); dance(d, 'shock', c.t); d.setFace('amazed'); place(h, s.g, 0.4, 1.5, 0); danceKF(h, 'adt', c.beat); h.setFace(c.beat % 8 < 4 ? 'determined' : 'happy');
+  hero_dance(c) { const s = use('garage'); const h = CH.hero, d = CH.dad; place(d, s.g, -3, -3, 0.4); dance(d, 'shock', c.t); d.setFace('amazed'); place(h, s.g, 0.4, 1.5, 0); mocapPose(h, 's5', ct('s5', c.song), { noYaw: true }); h.setFace(c.lt < 2.5 ? 'determined' : 'happy');
     s.claw.visible = true; s.claw.position.set(0, 12, -1); s.el.intensity = 160; s.ball.rotation.y = c.t * 3; s.dl[0].intensity = 80 + 60 * Math.sin(c.t * 8); s.dl[1].intensity = 80 + 60 * Math.cos(c.t * 8);
     orbit(0.4, 0, 1.5, lerp(19, 15, c.k), lerp(3.5, 4.5, c.k), lerp(-0.4, 0.4, c.k), 3.6); return ''; },
   eye_green(c) { const s = use('city'); put(s.g, ROB.root); ROB.root.position.set(0, 0, -60); ROB.pose({ nod: 0.3 }); const bl = c.lt > 1.2 && c.lt < 1.45; const g = c.lt > 1.7;
     ROB.setEye(g ? '#30ff70' : '#ff3020'); ROB.eye.scale.y = bl ? 0.05 : 1; scene.background = SETS.cityN.bg;
     const ey = new THREE.Vector3(); ROB.eye.getWorldPosition(ey); camLerp([ey.x, ey.y - 1, ey.z + 22], [ey.x, ey.y - 0.5, ey.z + 15], [ey.x, ey.y, ey.z], [ey.x, ey.y, ey.z], ease(c.k)); ROB.eye.scale.y = bl ? 0.05 : 1; return ''; },
-  robot_dance(c) { const s = use('cityN'); put(s.g, ROB.root); ROB.eye.scale.y = 1; ROB.root.position.set(0, 0, -80); ROB.setEye('#30ff70'); robotPose(ROB, kfPose('adt', c.beat));
-    camLerp([0, 4, 40], [6, 8, 24], [0, 40, -80], [0, 46, -80], c.k, 0, c.t); return ''; },
+  robot_dance(c) { const s = use('cityN'); put(s.g, ROB.root); ROB.eye.scale.y = 1; ROB.root.position.set(0, 0, -80); ROB.setEye('#30ff70'); mocapRobot(ROB, 's5', ct('s5', c.song));
+    camLerp([0, 5, 70], [8, 10, 52], [0, 38, -80], [0, 44, -80], c.k, 0, c.t); return ''; },
   dad_goal(c) { use('room'); camAt([0, 6, 12], [0, 5, 0]); return blueprint(Math.min(1, 0.62 + c.lt * 0.25), c.t, true); },
   hall(c) { const s = use('hall'); s.tiles.forEach((t, i) => { const on = ((i + Math.floor(c.beat)) % 3) === 0; t.material.emissive.set(['#ff3aa0', '#3ad0ff', '#f2c14e', '#7aff7a'][(i + Math.floor(c.beat / 2)) % 4]); t.material.emissiveIntensity = on ? 1.4 : 0.15; });
     s.ball.rotation.y = c.t; s.spots.forEach((sp, i) => sp.target.position.set(Math.sin(c.t * 1.3 + i) * 8, 0, -4 + Math.cos(c.t + i) * 5));
-    const ppl = [CH.dancer, ...CROWD.slice(0, 9)]; ppl.forEach((p, i) => { place(p, s.g, (i % 5 - 2) * 4.2, -2 - Math.floor(i / 5) * 5 + (i % 2), 0); danceKF(p, ['bug', 'every', 'adt', 'stay'][i % 4], c.beat + (i % 3) * 0.25); });
+    const ppl = [CH.dancer, ...CROWD.slice(0, 9)]; ppl.forEach((p, i) => { place(p, s.g, (i % 5 - 2) * 4.2, -2 - Math.floor(i / 5) * 5 + (i % 2), 0); const cl = ['s2', 's3', 's5'][i % 3]; mocapPose(p, cl, MX(cl, c.x, 113.25, [4, 12, 1][i % 3] + (i % 2) * 2), { noYaw: true }); });
     camLerp([0, 7, 26], [4, 8, 21], [0, 3.5, -4], [0, 3.5, -4], c.k); return ''; },
-  party(c) { const s = use('cityN'); put(s.g, ROB.root); ROB.root.position.set(0, 0, -110); ROB.setEye('#30ff70'); robotPose(ROB, kfPose('every', c.beat));
-    const ppl = CROWD.slice(0, 14); ppl.forEach((p, i) => { place(p, s.g, (i % 7 - 3) * 3.4 + (Math.floor(i / 7) % 2) * 1.5, 6 - Math.floor(i / 7) * 5, 0); danceKF(p, 'every', c.beat + (i % 2) * 0.5); });
+  party(c) { const s = use('cityN'); put(s.g, ROB.root); ROB.root.position.set(0, 0, -110); ROB.setEye('#30ff70'); mocapRobot(ROB, 's3', MX('s3', c.x, 113.25, 20));
+    const ppl = CROWD.slice(0, 14); ppl.forEach((p, i) => { place(p, s.g, (i % 7 - 3) * 3.4 + (Math.floor(i / 7) % 2) * 1.5, 6 - Math.floor(i / 7) * 5, 0); mocapPose(p, 's3', MX('s3', c.x, 113.25, 20), { noYaw: true }); });
     camLerp([0, 4, 32], [0, 7, 26], [0, 10, -20], [0, 22, -40], ease(c.k)); return ''; },
-  finale(c) { const s = use('cityN'); put(s.g, ROB.root); ROB.root.position.set(0, 0, -110); robotPose(ROB, kfPose('every', c.beat));
+  finale(c) { const s = use('cityN'); put(s.g, ROB.root); ROB.root.position.set(0, 0, -110); mocapRobot(ROB, 's3', MX('s3', c.x, 113.25, 20));
     CROWD.forEach(p => p.root.visible = false); const h = CH.hero, d = CH.dad; place(h, s.g, 2.2, 6, -0.3); place(d, s.g, -2.2, 6, 0.3);
-    const half = c.lt < c.dur * 0.5; danceKF(h, 'adt', c.beat); danceKF(d, 'stay', c.beat); h.setFace('happy'); d.setFace(half ? 'happy' : 'smirk');
+    const half = c.lt < c.dur * 0.5; mocapPose(h, 's5', MX('s5', c.x, 113.25, 0.5), { noYaw: true }); mocapPose(d, 's3', MX('s3', c.x, 113.25, 14), { noYaw: true }); h.setFace('happy'); d.setFace(half ? 'happy' : 'smirk');
     camLerp([0, 5, 30], [0, 5.5, 25], [0, 4.5, 6], [0, 5, 6], c.k); return ''; },
 };
 function DANCES_shock(c) { c.armL.rotation.z = -0.8; c.armR.rotation.z = 0.8; c.armL.rotation.x = -0.6; c.armR.rotation.x = -0.6; }

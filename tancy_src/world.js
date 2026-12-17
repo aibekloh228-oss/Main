@@ -93,20 +93,44 @@ export function makeChar(o = {}) {
   if (hat === 'wig') { for (let i = 0; i < 7; i++) { const a = box(0.42, 0.42, 0.42, '#f4f0e8', { r: 0.2 }); const ang = (i / 6) * Math.PI; a.position.set(Math.cos(ang) * 0.68, 0.35 - Math.sin(ang) * -0.4 + (i % 2) * 0.05, -0.1); hg.add(a); } const t = box(1.3, 0.35, 1.3, '#f4f0e8', { r: 0.15 }); t.position.y = 0.62; hg.add(t); for (const s of [-1, 1]) for (let k = 0; k < 3; k++) { const a = box(0.36, 0.36, 0.36, '#f4f0e8', { r: 0.17 }); a.position.set(s * 0.74, 0.2 - k * 0.36, -0.15); hg.add(a); } }
   if (hat === 'beanie') { const a = box(1.32, 0.55, 1.32, hc, { r: 0.2 }); a.position.y = 0.55; hg.add(a); }
   if (hat === 'cap') { const a = box(1.32, 0.4, 1.32, hc, { r: 0.15 }); a.position.y = 0.6; hg.add(a); const b = box(1.2, 0.08, 0.6, hc); b.position.set(0, 0.45, 0.8); hg.add(b); }
-  const mkLimb = (x, y, col, len, isArm) => { const p = new THREE.Group(); p.position.set(x, y, 0); const m = box(isArm ? 0.95 : 0.98, len, 1, col, { r: 0.12 }); m.position.y = -len / 2 + (isArm ? 0.3 : 0); p.add(m);
-    if (isArm) { const hnd = box(0.9, 0.4, 0.9, skin, { r: 0.15 }); hnd.position.y = -len + 0.3 - 0.05; p.add(hnd); }
-    else { const sh = box(1.02, 0.35, 1.15, o.shoes || '#222', { r: 0.1 }); sh.position.set(0, -len + 0.16, 0.08); p.add(sh); }
-    return p; };
+  const mkLimb = (x, y, col, isArm) => { const p = new THREE.Group(); p.position.set(x, y, 0);
+    const j = new THREE.Group(); p.add(j);
+    if (isArm) { const up = box(0.95, 1.1, 1, col, { r: 0.12 }); up.position.y = -0.2; p.add(up); j.position.y = -0.8;
+      const lo = box(0.9, 0.85, 0.95, col, { r: 0.12 }); lo.position.y = -0.35; j.add(lo); const hnd = box(0.88, 0.42, 0.88, skin, { r: 0.16 }); hnd.position.y = -0.95; j.add(hnd); }
+    else { const up = box(0.98, 1.05, 1, col, { r: 0.12 }); up.position.y = -0.5; p.add(up); j.position.y = -1.0;
+      const lo = box(0.96, 0.75, 0.98, col, { r: 0.12 }); lo.position.y = -0.38; j.add(lo); const sh = box(1.02, 0.32, 1.15, o.shoes || '#222', { r: 0.1 }); sh.position.set(0, -0.84, 0.08); j.add(sh); }
+    p.userData.j = j; return p; };
   const sleeve = o.sleeve || o.shirt || '#3a6ad0';
-  const armL = mkLimb(-1.48, 1.7, sleeve, 2, true), armR = mkLimb(1.48, 1.7, sleeve, 2, true);
+  const armL = mkLimb(-1.48, 1.7, sleeve, true), armR = mkLimb(1.48, 1.7, sleeve, true);
   torso.add(armL, armR);
-  const legL = mkLimb(-0.5, 0, o.pants || '#2a2a3a', 2, false), legR = mkLimb(0.5, 0, o.pants || '#2a2a3a', 2, false);
+  const legL = mkLimb(-0.5, 0, o.pants || '#2a2a3a', false), legR = mkLimb(0.5, 0, o.pants || '#2a2a3a', false);
   hips.add(legL, legR);
-  const c = { root, hips, torso, neck, head, armL, armR, legL, legR, faceMat: headM[4], skin, extra: o.extra || {}, face: o.face || 'smile' };
+  const c = { root, hips, torso, neck, head, armL, armR, legL, legR, elbowL: armL.userData.j, elbowR: armR.userData.j, kneeL: legL.userData.j, kneeR: legR.userData.j, faceMat: headM[4], skin, extra: o.extra || {}, face: o.face || 'smile' };
   c.setFace = (ex) => { if (c.face !== ex) { c.face = ex; headM[4].map = faceTex(skin, ex, c.extra); headM[4].needsUpdate = true; } };
   return c;
 }
-export function resetPose(c) { for (const p of [c.hips, c.torso, c.neck, c.armL, c.armR, c.legL, c.legR]) p.rotation.set(0, 0, 0); c.hips.position.set(0, 2, 0); }
+export function resetPose(c) { for (const p of [c.hips, c.torso, c.neck, c.armL, c.armR, c.legL, c.legR, c.elbowL, c.elbowR, c.kneeL, c.kneeR]) p.rotation.set(0, 0, 0); c.hips.position.set(0, 2, 0); }
+// ---------- motion capture playback ----------
+export const MOCAP = {};
+export async function loadMocap(name, url) { MOCAP[name] = await (await fetch(url)).json(); }
+const _q = new THREE.Quaternion(), _q2 = new THREE.Quaternion();
+function mfr(name, sec) { const M = MOCAP[name]; const n = M.frames.length; const x = Math.max(0, Math.min(n - 1.001, sec * 30)); const i = Math.floor(x); return [M.frames[i], M.frames[Math.min(n - 1, i + 1)], x - i]; }
+const JOINTS = ['hips', 'torso', 'neck', 'armL', 'elbowL', 'armR', 'elbowR', 'legL', 'kneeL', 'legR', 'kneeR'];
+export function mocapPose(c, name, sec, o = {}) {
+  resetPose(c); const [A, B, f] = mfr(name, sec);
+  JOINTS.forEach((j, k) => { _q.set(...A[k]); _q2.set(...B[k]); _q.slerp(_q2, f); c[j].quaternion.copy(_q); });
+  if (o.noYaw) { const e = new THREE.Euler().setFromQuaternion(c.hips.quaternion, 'YXZ'); e.y *= 0.25; c.hips.quaternion.setFromEuler(e); }
+  const hy = A[11] * (1 - f) + B[11] * f; c.hips.position.y = Math.min(2.05, hy + 0.02);
+}
+export function mocapRobot(rob, name, sec) {
+  const [A, B, f] = mfr(name, sec); const R = (k) => { _q.set(...A[k]); _q2.set(...B[k]); return _q.clone().slerp(_q2, f); };
+  rob.pose({}); rob.body.quaternion.copy(R(1)); const hq = new THREE.Euler().setFromQuaternion(R(0), 'YXZ'); rob.root.userData.yaw = hq.y * 0.3;
+  rob.arms[0].sh.quaternion.copy(R(3)); rob.arms[0].el.quaternion.copy(R(4)); rob.arms[1].sh.quaternion.copy(R(5)); rob.arms[1].el.quaternion.copy(R(6));
+  rob.neck.quaternion.copy(R(2));
+  rob.legs[0].quaternion.copy(R(7)); rob.legs[1].quaternion.copy(R(9));
+  const hy = A[11] * (1 - f) + B[11] * f; rob.body.position.y = 34 - (2 - Math.min(2, hy)) * 6;
+  rob.legs.forEach(l => { l.position.y = 34; });
+}
 
 // ---------- dances ----------
 const S = Math.sin, C = Math.cos;

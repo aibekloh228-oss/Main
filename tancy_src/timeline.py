@@ -5,14 +5,14 @@ def dur(f): return float(subprocess.check_output(['ffprobe','-v','error','-show_
 VOW='аеёиоуыэюяАЕЁИОУЫЭЮЯ'
 # (line id or None, shot name(s), hold after, music section)
 PLAN=[
- (None,[('intro',0)],1.6,'A'),
- (1,[('city_stamp',0)],0.25,'A'),(2,[('robot_low',0)],0.25,'A'),(3,[('eye_close',0),('scan',0.42)],0.3,'A'),
- (4,[('busstop',0)],2.6,'B'),(5,[('windows',0)],0.3,'B'),(6,[('freezer',0)],1.8,'B'),(7,[('vault',0)],1.6,'B'),(8,[('court',0)],1.6,'B'),
+ (None,[('intro',0)],2.8,'A'),
+ (1,[('city_stamp',0)],0.25,'A'),(25,[('robot_dance_day',0)],1.6,'A'),(2,[('robot_low',0)],0.25,'A'),(3,[('eye_close',0),('scan',0.42)],0.3,'A'),
+ (4,[('busstop',0)],4.2,'B'),(5,[('windows',0)],0.8,'B'),(6,[('freezer',0)],3.0,'B'),(7,[('vault',0)],2.8,'B'),(8,[('court',0)],2.8,'B'),
  (9,[('room_sad',0)],0.35,'C'),(10,[('blueprint',0)],0.3,'C'),(11,[('garage_ext',0)],0.3,'C'),(12,[('peek',0)],0.4,'C'),
- (13,[('dad_dance',0)],4.2,'D'),
+ (13,[('dad_dance',0)],6.0,'D'),
  (14,[('shake',0)],0.25,'E'),(15,[('eye_window',0)],0.25,'E'),(16,[('claw',0)],0.2,'E'),(17,[('hero_step',0)],0.3,'E'),
- (18,[('hero_dance',0)],5.2,'F1'),(19,[('eye_green',0)],0.4,'F0'),(20,[('robot_dance',0)],4.2,'F2'),
- (21,[('dad_goal',0)],0.3,'G'),(22,[('hall',0)],1.2,'G'),(23,[('party',0)],2.6,'G'),(24,[('finale',0)],2.4,'G'),
+ (18,[('hero_dance',0)],7.2,'F1'),(19,[('eye_green',0)],0.4,'F0'),(20,[('robot_dance',0)],6.0,'F2'),
+ (21,[('dad_goal',0)],0.3,'G'),(22,[('hall',0)],3.0,'G'),(23,[('party',0)],4.0,'G'),(24,[('finale',0)],4.0,'G'),
 ]
 t=0.0; lines=[]; shots=[]; secs=[]
 for lid,sh,hold,sec in PLAN:
@@ -53,5 +53,12 @@ ms=[]
 for sec,a,b in secs:
     if ms and ms[-1]['sec']==sec: ms[-1]['end']=b
     else: ms.append({'sec':sec,'start':a,'end':b})
-json.dump({'lines':lines,'shots':shots,'music':ms,'total':round(t,3),'beats':B},open('timeline.json','w'),ensure_ascii=False)
+bl=lambda i:60/B[str(i)]['bpm']; ph=lambda i:B[str(i)]['phase']
+PL={'A':[1,ph(1),ph(1)+4*bl(1),ph(1)+20*bl(1)],
+    'B':[2,ph(2)+4*bl(2),ph(2)+4*bl(2),ph(2)+28*bl(2)],
+    'D':[3,ph(3)+16*bl(3),ph(3)+16*bl(3),ph(3)+64*bl(3)],
+    'F1':[5,ph(5),ph(5),ph(5)+30*bl(5)],
+    'F2':[5,ph(5)+16*bl(5),ph(5)+16*bl(5),ph(5)+30*bl(5)],
+    'G':[4,ph(4),ph(4),ph(4)+80*bl(4)]}
+json.dump({'lines':lines,'shots':shots,'music':ms,'place':PL,'total':round(t,3),'beats':B},open('timeline.json','w'),ensure_ascii=False)
 print('total',round(t,2)); [print(m) for m in ms]

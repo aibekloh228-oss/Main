@@ -19,12 +19,8 @@ def place(i, at, dur, start, loopA=None, loopB=None, fade=0.08):
 bl=lambda i:60/B[str(i)]['bpm']; ph=lambda i:B[str(i)]['phase']
 sec={m['sec']:m for m in tl['music']}
 def span(k): return sec[k]['start'], sec[k]['end']-sec[k]['start']
-a,d=span('A'); place(1,a,d,ph(1),ph(1)+4*bl(1),ph(1)+20*bl(1))
-a,d=span('B'); s2=ph(2)+8*bl(2); place(2,a,d,s2,s2,s2+20*bl(2))
-a,d=span('D'); place(3,a,d,ph(3)+16*bl(3))
-a,d=span('F1'); place(5,a,d,ph(5))
-a,d=span('F2'); place(5,a,d,ph(5)+8*bl(5),ph(5)+8*bl(5),ph(5)+28*bl(5))
-a,d=span('G'); place(4,a,d+0.3,ph(4))
+for k,(i,st,la,lb) in tl['place'].items():
+    if k in sec: a,d=span(k); place(i,a,d+(0.3 if k=='G' else 0),st,la,lb)
 # sad pad for C
 a,d=span('C'); t=np.arange(int(d*SR))/SR
 pad=sum(np.sin(2*np.pi*f*t+0.4*np.sin(2*np.pi*0.25*t))*w for f,w in [(110,0.5),(130.8,0.35),(164.8,0.3),(220,0.15)])
