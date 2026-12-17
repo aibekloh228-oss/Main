@@ -1,0 +1,118 @@
+// ===== 2D flat graphics for SCP-096 vs SCP-173 =====
+const W = 1080, H = 1920, OL = '#121016';
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), lerp = (a, b, k) => a + (b - a) * k;
+const ease = k => k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2, easeOut = k => 1 - Math.pow(1 - k, 3);
+const hash = n => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+const g = (tr, s) => `<g transform="${tr}">${s}</g>`;
+const P = (d, f, sw = 7, ex = '') => `<path d="${d}" fill="${f}" stroke="${OL}" stroke-width="${sw}" stroke-linejoin="round" stroke-linecap="round" ${ex}/>`;
+const L = (d, w, c = OL, ex = '') => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${ex}/>`;
+const T = (x, y, s, size, fill, w = 900, anchor = 'middle', ex = '') => `<text x="${x}" y="${y}" font-family="Inter" font-weight="${w}" font-size="${size}" fill="${fill}" text-anchor="${anchor}" ${ex}>${s}</text>`;
+const R = (x, y, w, h, f, rx = 0, ex = '') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${f}" ${ex}/>`;
+const limb = (x1, y1, x2, y2, w, col) => L(`M${x1} ${y1} L${x2} ${y2}`, w + 10) + L(`M${x1} ${y1} L${x2} ${y2}`, w, col);
+const pol = (x, y, a, l) => [x + Math.sin(a) * l, y + Math.cos(a) * l];
+const D = Math.PI / 180;
+
+const DEFS = `<defs>
+<radialGradient id="vig" cx="50%" cy="45%" r="75%"><stop offset="50%" stop-color="#000" stop-opacity="0"/><stop offset="100%" stop-color="#000" stop-opacity="0.7"/></radialGradient>
+<radialGradient id="redglow" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#ff2a2a" stop-opacity="0.75"/><stop offset="100%" stop-color="#ff2a2a" stop-opacity="0"/></radialGradient>
+<radialGradient id="lamp" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#ff3a2a" stop-opacity="0.9"/><stop offset="100%" stop-color="#ff1a1a" stop-opacity="0"/></radialGradient>
+<radialGradient id="white" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#fff" stop-opacity="0.85"/><stop offset="100%" stop-color="#fff" stop-opacity="0"/></radialGradient>
+<pattern id="tiles" width="150" height="150" patternUnits="userSpaceOnUse"><rect width="150" height="150" fill="#2c2d33"/><rect x="3" y="3" width="144" height="144" rx="6" fill="#323339"/></pattern>
+<pattern id="concrete" width="40" height="40" patternUnits="userSpaceOnUse"><rect width="40" height="40" fill="#b9ab92"/><circle cx="8" cy="10" r="2.5" fill="#a0927a"/><circle cx="27" cy="25" r="2" fill="#9a8c74"/><circle cx="33" cy="6" r="1.6" fill="#cbbda4"/></pattern>
+</defs>`;
+
+// ---------- backgrounds ----------
+function room(o = {}) {
+  let s = R(0, 0, W, H, 'url(#tiles)');
+  if (o.dark) s += R(0, 0, W, H, '#000', 0, `opacity="${o.dark}"`);
+  s += R(0, 1520, W, 400, '#1c1d22') + R(0, 1520, W, 8, '#2a2b31');
+  for (let i = 0; i < 14; i++) s += R(-40 + i * 90 + ((o.scroll || 0) % 90), 1650, 56, 12, '#29a35a', 3);
+  return s;
+}
+function topLabel() { return g('translate(540 70)', R(-330, -26, 660, 52, '#16171b', 8, 'stroke="#e0322f" stroke-width="3"') + T(0, 9, 'ГИПОТЕТИЧЕСКИЙ ЭКСПЕРИМЕНТ · НЕ КАНОН SCP', 24, '#fff', 800)); }
+function chip(txt, k = 1, col = '#e0322f', y = 300) { if (!txt) return ''; const sc = 0.8 + 0.2 * easeOut(clamp(k * 4)); const w = txt.length * 26 + 70;
+  return g(`translate(540 ${y}) scale(${sc})`, `<g opacity="${clamp(k * 5)}">` + R(-w / 2, -40, w, 80, '#16171b', 10, `stroke="${col}" stroke-width="4"`) + T(0, 16, txt, 44, col === '#e0322f' ? '#ff4a3f' : col, 900) + `</g>`); }
+function hud(label, val, k = 1) { return g('translate(890 200)', `<g opacity="${clamp(k * 4)}">` + R(-170, -70, 340, 140, '#16171b', 14, 'stroke="#3a3b42" stroke-width="3"') + T(0, -22, label, 28, '#a8a8b0', 800) + T(0, 42, val, 60, '#ffc83d', 900) + `</g>`); }
+function bar(x, y, w, label, val, k = 1, col = '#ffc83d') { return g(`translate(${x} ${y})`, T(0, 0, label, 40, '#e8e8ee', 900, 'start') + T(w, 0, Math.round(val) + '%', 40, col, 900, 'end') + R(0, 20, w, 26, '#16171b', 13, 'stroke="#3a3b42" stroke-width="3"') + R(4, 24, Math.max(0, (w - 8) * val / 100 * clamp(k * 2)), 18, col, 9)); }
+function vignette() { return R(0, 0, W, H, 'url(#vig)'); }
+
+// ---------- SCP-096 ----------
+// pose: {arms:'down'|'up'|'cover'|'run'|'reach', mouth:0..1, walk:phase, lean:deg, tremble, eyes:true}
+function scp096(x, y, sc, p = {}, t = 0) {
+  const skin = '#ece6dc', sh = '#cfc6b8';
+  const tr = p.tremble ? Math.sin(t * 70) * p.tremble : 0;
+  let s = '';
+  const hipY = -430, shY = -800, neckY = -850;
+  const wk = p.walk || 0; const run = p.arms === 'run';
+  // legs
+  const la = run ? Math.sin(wk) * 32 * D : Math.sin(wk) * 14 * D, ra = -la;
+  for (const [a, dx] of [[la, -28], [ra, 28]]) { const [kx, ky] = pol(dx, hipY, a, 220); const [fx, fy] = pol(kx, ky, a * (run ? -0.4 : 0.3) + (run ? 0.25 : 0), 220); s += limb(dx, hipY, kx, ky, 34, skin) + limb(kx, ky, fx, fy, 30, skin); }
+  // torso (thin, ribs)
+  s += P(`M-70 ${shY} C-80 ${shY + 120} -50 ${hipY - 60} -42 ${hipY + 20} L42 ${hipY + 20} C50 ${hipY - 60} 80 ${shY + 120} 70 ${shY} C40 ${shY - 30} -40 ${shY - 30} -70 ${shY}Z`, skin);
+  for (let i = 0; i < 4; i++) s += L(`M-38 ${shY + 70 + i * 40} Q0 ${shY + 85 + i * 40} 38 ${shY + 70 + i * 40}`, 5, sh);
+  // arms (very long)
+  const A = { down: [[8, 4], [-8, -4]], up: [[160, 170], [-160, -170]], run: [[Math.sin(wk + 3.14) * 50, 20], [Math.sin(wk) * 50, -20]], reach: [[80, 60], [-80, -60]], cover: [[150, 230], [-150, -230]] }[p.arms || 'down'];
+  const arms = [];
+  for (const [i, sx] of [[0, -62], [1, 62]]) {
+    if (p.arms === 'cover') { // 2-bone IK: hands onto the face
+      const tx = sx * 0.25, ty = neckY - 95, dx = tx - sx, dy = ty - (shY + 10), dd = Math.min(590, Math.hypot(dx, dy)), h = Math.sqrt(Math.max(0, 300 * 300 - (dd / 2) ** 2));
+      const mx = sx + dx / 2, my = shY + 10 + dy / 2, nx = -dy / Math.hypot(dx, dy), ny = dx / Math.hypot(dx, dy), side = sx < 0 ? 1 : -1;
+      const ex = mx + nx * h * side, ey = my + ny * h * side; arms.push([sx, ex, ey, tx, ty]); continue; }
+    const [a1, a2] = A[i]; const [ex, ey] = pol(sx, shY + 10, a1 * D, 300); const [hx, hy] = pol(ex, ey, a2 * D, 300); arms.push([sx, ex, ey, hx, hy]); }
+  const drawArm = ([sx, ex, ey, hx, hy]) => limb(sx, shY + 10, ex, ey, 26, skin) + limb(ex, ey, hx, hy, 22, skin) + P(`M${hx - 18} ${hy - 6} l36 0 l10 50 l-12 0 l-6 -28 l-6 34 l-12 0 l-2 -34 l-8 30 l-12 -2Z`, skin, 5);
+  if (p.arms !== 'cover') s += arms.map(drawArm).join('');
+  // neck + head (small)
+  s += limb(0, shY - 10, 0, neckY, 26, skin);
+  const hy0 = neckY - 85; const m = p.mouth || 0;
+  s += g(`translate(0 ${hy0}) rotate(${p.headRot || 0})`, P(`M-62 -60 C-70 -120 70 -120 62 -60 L58 ${30 + m * 90} C40 ${70 + m * 110} -40 ${70 + m * 110} -58 ${30 + m * 90}Z`, skin) +
+    (p.eyes === false ? '' : `<ellipse cx="-24" cy="-40" rx="13" ry="${16 + m * 6}" fill="#141214"/><ellipse cx="24" cy="-40" rx="13" ry="${16 + m * 6}" fill="#141214"/>`) +
+    (m > 0.05 ? P(`M-30 ${0 + m * 10} Q0 ${-10} 30 ${0 + m * 10} L26 ${20 + m * 150} Q0 ${40 + m * 170} -26 ${20 + m * 150}Z`, '#1a0d10', 5) : L('M-18 10 Q0 16 18 10', 6)) +
+    (p.pixel ? pixelFace(0, -20, 80) : ''));
+  if (p.arms === 'cover') s += arms.map(drawArm).join('');
+  return g(`translate(${x + tr} ${y}) scale(${sc}) rotate(${p.lean || 0})`, s);
+}
+function pixelFace(x, y, s) { let o = ''; const n = 4; for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) o += R(x - s / 2 + i * s / n, y - s / 2 + j * s / n, s / n + 1, s / n + 1, ['#d8d0c0', '#2a2426', '#efe8dc', '#8a8078', '#1a1416'][Math.floor(hash(i * 7 + j * 3) * 5)]); return o; }
+
+// ---------- SCP-173 ----------
+function scp173(x, y, sc, p = {}) {
+  let s = '';
+  // rebar
+  s += L('M-60 -560 L-110 -640', 12, '#6a4a3a') + L('M40 -600 L80 -690', 12, '#6a4a3a') + L('M90 -300 L150 -320', 10, '#6a4a3a');
+  // body (rounded statue)
+  s += P('M-110 0 L-120 -260 C-130 -380 -110 -470 -80 -500 L80 -500 C110 -470 130 -380 120 -260 L110 0Z', 'url(#concrete)', 8);
+  s += P('M-120 -420 C-160 -380 -170 -300 -150 -230 L-120 -240 C-128 -300 -120 -360 -100 -400Z', 'url(#concrete)', 7) + P('M120 -420 C160 -380 170 -300 150 -230 L120 -240 C128 -300 120 -360 100 -400Z', 'url(#concrete)', 7);
+  // head
+  s += P('M-90 -500 C-100 -640 100 -640 90 -500 C70 -470 -70 -470 -90 -500Z', 'url(#concrete)', 8);
+  // spray paint face (red + green blotches) and stripes on body
+  s += `<ellipse cx="-34" cy="-575" rx="22" ry="16" fill="#c22a2a" opacity="0.9"/><ellipse cx="34" cy="-570" rx="20" ry="15" fill="#c22a2a" opacity="0.9"/><circle cx="-34" cy="-575" r="7" fill="#2a8a3a"/><circle cx="34" cy="-570" r="7" fill="#2a8a3a"/>`;
+  s += P('M-40 -525 Q0 -505 40 -527 Q30 -515 0 -512 Q-30 -512 -40 -525Z', '#c22a2a', 3);
+  s += L('M-60 -380 Q-20 -360 10 -390 Q50 -410 70 -380', 9, '#2a8a3a', 'opacity="0.85"') + L('M-50 -200 Q0 -230 60 -190', 9, '#c22a2a', 'opacity="0.8"');
+  for (let i = 0; i < 6; i++) s += L(`M${-90 + i * 34} ${-150 - (i % 2) * 60} l${6} ${18}`, 4, '#8a7c66');
+  if (p.lock) s += g('translate(0 -740)', P('M-36 0 L36 0 L36 56 L-36 56Z', '#ffc83d', 6) + L('M-22 0 L-22 -24 Q0 -50 22 -24 L22 0', 10, '#ffc83d') + L('M-22 0 L-22 -24 Q0 -50 22 -24 L22 0', 4, OL, 'opacity="0"'));
+  return g(`translate(${x} ${y}) scale(${sc}) rotate(${p.rot || 0})`, s);
+}
+// ---------- humans ----------
+function human(x, y, sc, o = {}, t = 0) {
+  const skin = o.skin || '#f0c29f'; const coat = o.coat || '#f2f2f6'; let s = '';
+  const wk = o.walk || 0;
+  for (const [a, dx] of [[Math.sin(wk) * 14 * D, -22], [-Math.sin(wk) * 14 * D, 22]]) { const [fx, fy] = pol(dx, -230, a, 230); s += limb(dx, -230, fx, fy, 30, o.pants || '#3a3d4a') + P(`M${fx - 22} ${fy - 6} l44 0 l6 14 l-56 0Z`, '#1a1a1e', 5); }
+  s += P('M-70 -460 C-80 -380 -80 -300 -84 -200 L84 -200 C80 -300 80 -380 70 -460 C40 -480 -40 -480 -70 -460Z', coat);
+  if (o.coatType === 'lab') s += L('M0 -470 L0 -210', 5, '#c8c8d0') + R(20, -420, 34, 40, '#c8d8f0', 4, `stroke="${OL}" stroke-width="4"`);
+  if (o.coatType === 'guard') s += P('M-30 -470 L0 -430 L30 -470Z', '#f2f2f2', 4) + R(-48, -400, 30, 24, '#ffc83d', 4);
+  const armA = o.arm || [8, -8];
+  for (const [i, sx] of [[0, -74], [1, 74]]) { const [hx, hy] = pol(sx, -450, armA[i] * D, 230); s += limb(sx, -450, hx, hy, 26, coat) + `<circle cx="${hx}" cy="${hy}" r="17" fill="${skin}" stroke="${OL}" stroke-width="5"/>`; }
+  if (o.clip) s += g('translate(64 -300) rotate(-10)', R(-36, -50, 72, 96, '#d8b878', 6, `stroke="${OL}" stroke-width="5"`) + R(-26, -36, 52, 70, '#fff', 3));
+  s += limb(0, -470, 0, -500, 24, skin);
+  const blink = o.eyesClosed ? 1 : 0;
+  s += g('translate(0 -570)', `<circle r="78" fill="${skin}" stroke="${OL}" stroke-width="7"/>` + P('M-80 -10 C-90 -90 90 -90 80 -10 C60 -50 -60 -50 -80 -10Z', o.hair || '#3a2a22', 6) +
+    (o.cap ? P('M-84 -30 C-80 -100 80 -100 84 -30Z', '#1c2a4a', 6) + P('M20 -34 L110 -30 L84 -18 L20 -22Z', '#1c2a4a', 5) : '') +
+    (blink ? L('M-40 10 q14 8 28 0 M12 10 q14 8 28 0', 6) : `<circle cx="-26" cy="8" r="9" fill="${OL}"/><circle cx="26" cy="8" r="9" fill="${OL}"/>`) +
+    (o.glasses ? L('M-50 8 a22 22 0 1 0 44 0 a22 22 0 1 0 -44 0 M6 8 a22 22 0 1 0 44 0 a22 22 0 1 0 -44 0 M-6 8 L6 8', 5) : '') +
+    (o.mouth === 'o' ? `<ellipse cx="0" cy="44" rx="12" ry="16" fill="${OL}"/>` : L('M-16 44 Q0 52 16 44', 6)));
+  return g(`translate(${x} ${y}) scale(${o.flip ? -sc : sc} ${sc})`, s);
+}
+function sciTable(x, y) { return g(`translate(${x} ${y})`, R(-200, -250, 400, 24, '#d8d8de', 4, `stroke="${OL}" stroke-width="6"`) + L('M-180 -226 L-180 0 M180 -226 L180 0', 14, OL)); }
+function monitor(x, y, sc = 1, t = 0, col = '#4ab0ff') { let s = R(-150, -100, 300, 200, '#0f1218', 12, `stroke="#3a3b42" stroke-width="8"`); let d = 'M-120 30'; for (let i = 0; i <= 12; i++) d += ` L${-120 + i * 20} ${30 - 40 * Math.abs(Math.sin(t * 2 + i * 0.9))}`; s += L(d, 6, col); return g(`translate(${x} ${y}) scale(${sc})`, s); }
+function steelDoor(x, y, sc = 1, open = 0) { return g(`translate(${x} ${y}) scale(${sc})`, R(-110, -420, 220, 420, '#15161a', 0) + g(`translate(-110 0) scale(${1 - open * 0.85} 1)`, R(0, -420, 220, 420, '#6a6c74', 6, `stroke="${OL}" stroke-width="8"`) + R(150, -230, 24, 70, '#ffc83d', 4, `stroke="${OL}" stroke-width="4"`) + R(30, -380, 160, 30, '#5a5c64', 4))); }
+function foundationLogo(x, y, r, op = 1) { let s = `<circle r="${r}" fill="none" stroke="#bfc0c8" stroke-width="${r * 0.12}"/><circle r="${r * 0.42}" fill="none" stroke="#bfc0c8" stroke-width="${r * 0.12}"/>`; for (let i = 0; i < 3; i++) s += g(`rotate(${i * 120})`, L(`M0 ${-r * 0.42} L0 ${-r * 0.92}`, r * 0.12, '#bfc0c8') + P(`M${-r * 0.16} ${-r * 0.86} L${r * 0.16} ${-r * 0.86} L0 ${-r * 1.06}Z`, '#bfc0c8', 0)); return g(`translate(${x} ${y})`, `<g opacity="${op}">${s}</g>`); }
+function eyeIcon(x, y, s, open = 1) { return g(`translate(${x} ${y}) scale(${s})`, P(`M-60 0 Q0 ${-50 * open} 60 0 Q0 ${50 * open} -60 0Z`, '#fff', 6) + (open > 0.2 ? `<circle r="${20 * open}" fill="${OL}"/>` : '')); }
