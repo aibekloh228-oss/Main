@@ -15,7 +15,7 @@ def swing(d):  # rotation taking (0,-1,0) to d
     if c<-0.9999: return np.array([[1,0,0],[0,-1,0],[0,0,-1.0]])
     vx=np.array([[0,-v[2],v[1]],[v[2],0,-v[0]],[-v[1],v[0],0]]); return np.eye(3)+vx+vx@vx*(1/(1+c))
 def run(src,out,legs_ok_min=0.5):
-    d=json.load(open(src)); fps=d['fps']; F=d['frames']
+    d=json.load(open(src)); F=d['frames']; TT=np.array([f['t'] for f in F]) if d['fps']=='ts' else np.arange(len(F))/d['fps']
     P=[]; V=[]
     last=None
     for f in F:
@@ -26,12 +26,12 @@ def run(src,out,legs_ok_min=0.5):
     for i in range(first): P[i]=P[first]; V[i]=V[first]
     A=np.stack(P); Vis=np.stack(V)
     # smoothing (centered moving average, window 5)
-    k=np.array([1,2,3,4,3,2,1.0]); k/=k.sum(); As=A.copy()
+    k=np.array([1,2,3,2,1.0]); k/=k.sum(); As=A.copy()
     for j in range(A.shape[1]):
-        for c in range(3): As[:,j,c]=np.convolve(np.pad(A[:,j,c],3,mode='edge'),k,'valid')
-    n=len(As); T=n/fps; out_fr=[]
+        for c in range(3): As[:,j,c]=np.convolve(np.pad(A[:,j,c],2,mode='edge'),k,'valid')
+    n=len(As); T=TT[-1]; out_fr=[]
     for fi in range(int(T*30)):
-        t=fi/30; x=t*fps; i0=min(int(x),n-1); i1=min(i0+1,n-1); a=x-int(x)
+        t=fi/30; i1=int(np.searchsorted(TT,t)); i1=min(max(i1,1),n-1); i0=i1-1; a=float(np.clip((t-TT[i0])/max(1e-6,TT[i1]-TT[i0]),0,1))
         p=As[i0]*(1-a)+As[i1]*a; vis=Vis[i0]
         # sides: person-right landmarks (12,14,16,24,26,28) are at -X when facing camera -> rig "L" (at -x)
         hipR,hipL=p[24],p[23]; shR,shL=p[12],p[11]
@@ -59,4 +59,4 @@ def run(src,out,legs_ok_min=0.5):
         out_fr.append([q(Rp),q(Rtl),q(Rn),q(armL),q(elL),q(armR),q(elR),q(legL),q(knL),q(legR),q(knR),round(float(hy),3)])
     json.dump({'fps':30,'frames':out_fr},open(out,'w'))
     print(out,len(out_fr))
-for s in sys.argv[1:]: run(f'{s}.json',f'{s}_rig.json')
+for s in sys.argv[1:]: run(f't{s}.json',f's{s}_rig.json')

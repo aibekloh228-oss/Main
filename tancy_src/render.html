@@ -6,7 +6,7 @@ import * as Wd from './world.js';
 import { SHOTS, hideAll } from './shots.js';
 const ov=document.getElementById('ov');
 let TL=null; const TRACK={A:1,B:2,D:3,F1:5,F2:5,G:4};
-window.setData=async(tl)=>{TL=tl; await Promise.all(['s5','s2','s3'].map(n=>Wd.loadMocap(n,`./${n}_rig.json`)));};
+window.setData=async(tl)=>{TL=tl; await Promise.all(['s5','s2','s3','s6'].map(n=>Wd.loadMocap(n,`./${n}_rig.json`)));};
 function sub(t){
   for(const L of TL.lines){ for(const w of L.words){ if(t>=w.s-0.02 && t<w.e+0.04){ const k=Wd.clamp((t-w.s)/0.09); const sc=0.7+0.3*Wd.easeOut(k);
     const fs=Math.min(118, 1500/Math.max(4,w.w.length)*0.9);
