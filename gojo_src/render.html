@@ -1,0 +1,20 @@
+<html><head><meta charset="utf-8"><style>body{margin:0;background:#000}svg{display:block}</style></head><body><div id="v"></div>
+<script src="gfx.js"></script><script src="scenes.js"></script>
+<script>
+let TL=null; function setData(tl){TL=tl;}
+function subs(L,t){ let P=null; for(const p of L.pages){ if(t>=p[0].s-0.03) P=p; } if(!P) return '';
+  const pop=easeOut(clamp((t-P[0].s)/0.1)); const txt=P.map((w,i)=>`<tspan fill="${i===P.length-1&&P.length>1?'#ffc83d':'#fff'}">${w.w}</tspan>`).join(' ');
+  const len=P.reduce((a,w)=>a+w.w.length+1,0); const fs=Math.min(84,1000/(len*0.62));
+  return `<g transform="translate(540 1410) scale(${0.85+0.15*pop})" opacity="${pop}"><text x="0" y="0" font-family="Inter" font-weight="900" font-size="${fs}" text-anchor="middle" stroke="${OL}" stroke-width="16" stroke-linejoin="round" paint-order="stroke" xml:space="preserve">${txt}</text></g>`; }
+function frame(t){
+  let si=TL.shots.length-1; for(let i=0;i<TL.shots.length;i++){ if(t<TL.shots[i].end){si=i;break;} }
+  const S=TL.shots[si], L=TL.lines[S.line], lt=t-S.start, dur=S.end-S.start;
+  let body=SC[S.scene]({t,lt,dur,k:clamp(lt/dur)});
+  const punch=1+0.035*(1-easeOut(clamp(lt/0.2)));
+  let svg=`<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920" viewBox="0 0 1080 1920">${DEFS}<g transform="translate(540 960) scale(${punch}) translate(-540 -960)">${body}</g>`+vignette()+topLabel();
+  if(L.chip && S.scene!=='dark' && S.scene!=='free') svg+=chip(L.chip, lt, '#e0322f', 190);
+  if(t<L.start+L.dur+0.25) svg+=subs(L,t);
+  const fo=clamp((t-(TL.total-0.6))/0.5); if(fo>0) svg+=`<rect width="1080" height="1920" fill="#000" opacity="${fo}"/>`;
+  document.getElementById('v').innerHTML=svg+'</svg>';
+}
+</script></body></html>
