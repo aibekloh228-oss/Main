@@ -89,7 +89,7 @@ var USERS0 = [
   { login: 'admin', name: 'Начальник', role: 'admin', h: 'f6cd7ec5a45a1a212488611936d0e53286ea62fc8d19ac11f86f40f587be02eb' },
   { login: 'manager1', name: 'Менеджер 1', role: 'user', h: 'e1d53d03480306be332059b2fe088de736112da513cbec53e10e8c0c4b6c34b5' },
   { login: 'manager2', name: 'Менеджер 2', role: 'user', h: '0260d9d51c8d3974b4f157114eb42c87810705c97b2ff585d9532679debe8257' },
-  { login: 'ceh', name: 'Цех', role: 'user', h: 'ea21325838123113e7f55a33e1c2e6bb3e471e01680bc4293f8fd6a6d67bb36e' }
+  { login: 'manager3', name: 'Менеджер 3', role: 'user', h: '12382582e1dc45f3dba9bf11db295e91ae8553af842c5dd00156f0c002779ccd' }
 ];
 function USERS() { return S.users && S.users.length ? S.users : USERS0; }
 function hp(l, pw) { return sha256(String(l).trim().toLowerCase() + ':' + pw + ':pm-calc'); }
