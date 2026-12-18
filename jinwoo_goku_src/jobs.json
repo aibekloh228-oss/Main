@@ -1,0 +1,128 @@
+[
+{
+"p": "1boy, solo, sung jinwoo \\(solo leveling\\), black hair, glowing purple eyes, black long coat, close-up, cold stare, dark purple aura, looking at viewer",
+"out": "kf/02_jw_face.png",
+"steps": 18,
+"seed": 200
+},
+{
+"p": "2boys, sung jinwoo \\(solo leveling\\), black hair, glowing purple eyes, black long coat, son goku \\(dragon ball\\), spiky black hair, orange dougi, facing each other, wide shot, ruined city street, dusk",
+"out": "kf/01_wide.png",
+"steps": 18,
+"seed": 201
+},
+{
+"p": "1boy, solo, son goku \\(dragon ball\\), spiky black hair, orange dougi, close-up, serious, determined, looking at viewer, blue sky",
+"out": "kf/03_goku_face.png",
+"steps": 18,
+"seed": 202
+},
+{
+"p": "2boys, sung jinwoo \\(solo leveling\\), black hair, glowing purple eyes, black long coat, son goku \\(dragon ball\\), spiky black hair, orange dougi, fist clash, shockwave, purple and golden energy, debris",
+"out": "kf/04_clash.png",
+"steps": 18,
+"seed": 203
+},
+{
+"p": "no humans, giant crater in city street, cracked asphalt, glowing purple cracks, dust, debris",
+"out": "kf/05_crater.png",
+"steps": 18,
+"seed": 204
+},
+{
+"p": "1boy, sung jinwoo \\(solo leveling\\), black hair, glowing purple eyes, black long coat, raising hand, shadow soldiers rising from ground, black armored knights, purple glowing eyes, army",
+"out": "kf/06_arise.png",
+"steps": 18,
+"seed": 205
+},
+{
+"p": "1boy, solo, son goku \\(dragon ball\\), spiky black hair, orange dougi, dodging, afterimage, motion blur, mid-air, speed lines, city",
+"out": "kf/07_dodge.png",
+"steps": 18,
+"seed": 206
+},
+{
+"p": "1boy, solo, son goku \\(dragon ball\\), spiky black hair, orange dougi, kamehameha, charging blue energy ball, cupped hands, glowing blue light",
+"out": "kf/08_kame_charge.png",
+"steps": 18,
+"seed": 207
+},
+{
+"p": "1boy, solo, son goku \\(dragon ball\\), spiky black hair, orange dougi, firing huge blue energy beam, kamehameha, explosion, light rays",
+"out": "kf/09_kame_beam.png",
+"steps": 18,
+"seed": 208
+},
+{
+"p": "1boy, sung jinwoo \\(solo leveling\\), black hair, glowing purple eyes, black long coat, giant black armored knight with red plume blocking blue beam, shield, sparks",
+"out": "kf/10_shadow_shield.png",
+"steps": 18,
+"seed": 209
+},
+{
+"p": "1boy, solo, sung jinwoo \\(solo leveling\\), black hair, glowing purple eyes, black long coat, dual daggers, dashing forward, purple trail, speed lines, intense",
+"out": "kf/11_daggers.png",
+"steps": 18,
+"seed": 210
+},
+{
+"p": "1boy, solo, son goku \\(dragon ball\\), spiky black hair, orange dougi, injured, torn dougi, blocking with arms, purple slashes, struggling",
+"out": "kf/12_goku_hit.png",
+"steps": 18,
+"seed": 211
+},
+{
+"p": "1boy, solo, son goku \\(dragon ball\\), spiky black hair, orange dougi, super saiyan, golden spiky hair, teal eyes, screaming, golden aura, lightning",
+"out": "kf/13_ssj_transform.png",
+"steps": 18,
+"seed": 212
+},
+{
+"p": "1boy, solo, son goku \\(dragon ball\\), spiky black hair, orange dougi, super saiyan, golden hair, teal eyes, close-up, intense glare, sparks",
+"out": "kf/14_ssj_face.png",
+"steps": 18,
+"seed": 213
+},
+{
+"p": "2boys, sung jinwoo \\(solo leveling\\), black hair, glowing purple eyes, black long coat, son goku \\(dragon ball\\), spiky black hair, orange dougi, super saiyan, flying above clouds, fighting in the sky, energy trails",
+"out": "kf/15_sky.png",
+"steps": 18,
+"seed": 214
+},
+{
+"p": "2boys, sung jinwoo \\(solo leveling\\), black hair, glowing purple eyes, black long coat, son goku \\(dragon ball\\), spiky black hair, orange dougi, super saiyan, punching each other, sky, shockwave, lightning",
+"out": "kf/16_sky_clash.png",
+"steps": 18,
+"seed": 215
+},
+{
+"p": "1boy, solo, sung jinwoo \\(solo leveling\\), black hair, glowing purple eyes, black long coat, shadow monarch, black armor, purple flames, dark crown, ominous, floating",
+"out": "kf/17_monarch.png",
+"steps": 18,
+"seed": 216
+},
+{
+"p": "1boy, solo, son goku \\(dragon ball\\), spiky black hair, orange dougi, ultra instinct, silver hair, silver eyes, calm, silver aura, floating",
+"out": "kf/18_ultra_instinct.png",
+"steps": 18,
+"seed": 217
+},
+{
+"p": "1boy, son goku \\(dragon ball\\), spiky black hair, orange dougi, ultra instinct, silver hair, calmly dodging shadow soldiers, sky, sparks",
+"out": "kf/19_ui_dodge.png",
+"steps": 18,
+"seed": 218
+},
+{
+"p": "2boys, sung jinwoo \\(solo leveling\\), black hair, glowing purple eyes, black long coat, son goku \\(dragon ball\\), spiky black hair, orange dougi, ultra instinct, final punch clash, massive white explosion, epic",
+"out": "kf/20_final_clash.png",
+"steps": 18,
+"seed": 219
+},
+{
+"p": "2boys, sung jinwoo \\(solo leveling\\), black hair, glowing purple eyes, black long coat, son goku \\(dragon ball\\), spiky black hair, orange dougi, standing in giant crater, back view, sunset, smoke, destroyed city, wide shot",
+"out": "kf/21_aftermath.png",
+"steps": 18,
+"seed": 220
+}
+]

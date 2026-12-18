@@ -1,0 +1,138 @@
+{
+"bpm": 95.25,
+"shots": [
+{
+"img": "title",
+"beats": 3,
+"fx": "title"
+},
+{
+"img": "01_wide",
+"beats": 4,
+"fx": "pushin"
+},
+{
+"img": "02_jw_face",
+"beats": 2,
+"fx": "zoomfast",
+"tint": "#a040ff"
+},
+{
+"img": "03_goku_face",
+"beats": 2,
+"fx": "zoomfast"
+},
+{
+"img": "04_clash",
+"beats": 4,
+"fx": "impact"
+},
+{
+"img": "05_crater",
+"beats": 2,
+"fx": "shake"
+},
+{
+"img": "06_arise",
+"beats": 4,
+"fx": "pushout",
+"tint": "#a040ff"
+},
+{
+"img": "07_dodge",
+"beats": 2,
+"fx": "action",
+"pan": 1
+},
+{
+"img": "08_kame_charge",
+"beats": 2,
+"fx": "zoomfast",
+"tint": "#40a0ff"
+},
+{
+"img": "09_kame_beam",
+"beats": 4,
+"fx": "impact",
+"tint": "#40a0ff"
+},
+{
+"img": "10_shadow_shield",
+"beats": 2,
+"fx": "shake",
+"tint": "#a040ff"
+},
+{
+"img": "11_daggers",
+"beats": 2,
+"fx": "action",
+"pan": -1,
+"tint": "#a040ff"
+},
+{
+"img": "12_goku_hit",
+"beats": 2,
+"fx": "shake"
+},
+{
+"img": "13_ssj_transform",
+"beats": 4,
+"fx": "impact",
+"tint": "#ffd030"
+},
+{
+"img": "14_ssj_face",
+"beats": 2,
+"fx": "zoomfast",
+"tint": "#ffd030"
+},
+{
+"img": "15_sky",
+"beats": 2,
+"fx": "action",
+"pan": 1
+},
+{
+"img": "16_sky_clash",
+"beats": 4,
+"fx": "impact"
+},
+{
+"img": "17_monarch",
+"beats": 4,
+"fx": "pushin",
+"tint": "#a040ff"
+},
+{
+"img": "18_ultra_instinct",
+"beats": 4,
+"fx": "pushin",
+"tint": "#c0d8ff"
+},
+{
+"img": "19_ui_dodge",
+"beats": 2,
+"fx": "action",
+"pan": -1
+},
+{
+"img": "20_final_clash",
+"beats": 4,
+"fx": "impact"
+},
+{
+"img": "21_aftermath",
+"beats": 6,
+"fx": "pushout"
+},
+{
+"img": "outro",
+"beats": 4,
+"fx": "outro"
+}
+],
+"music": {
+"file": "../songs/s8.wav",
+"start": 1.5488425196850393
+}
+}
