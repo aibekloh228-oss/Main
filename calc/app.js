@@ -86,10 +86,10 @@ function sha256(str) {
 }
 // пароли хранятся только как хэш (логин:пароль:соль). Начальник меняет логины и пароли во вкладке «Сырьё»
 var USERS0 = [
-  { login: 'admin', name: 'Начальник', role: 'admin', h: 'f6cd7ec5a45a1a212488611936d0e53286ea62fc8d19ac11f86f40f587be02eb' },
-  { login: 'manager1', name: 'Менеджер 1', role: 'user', h: 'e1d53d03480306be332059b2fe088de736112da513cbec53e10e8c0c4b6c34b5' },
-  { login: 'manager2', name: 'Менеджер 2', role: 'user', h: '0260d9d51c8d3974b4f157114eb42c87810705c97b2ff585d9532679debe8257' },
-  { login: 'manager3', name: 'Менеджер 3', role: 'user', h: '12382582e1dc45f3dba9bf11db295e91ae8553af842c5dd00156f0c002779ccd' }
+  { login: 'admin', name: 'Начальник', role: 'admin', h: '39b5ecaed854005e83a48ef718268962218e9cf02996a88217d3f06181dad4ec' },
+  { login: 'manager1', name: 'Менеджер 1', role: 'user', h: '963505c657cfea429744d238726ecc98a7b3f0a717bfd9fab6900f3de0c39252' },
+  { login: 'manager2', name: 'Менеджер 2', role: 'user', h: '2cf5dc3310ce8f55a3b94af81476378696717eefc7d2311d553a50f39751ae6a' },
+  { login: 'manager3', name: 'Менеджер 3', role: 'user', h: 'f802ea7acfe79dbd332021274a984197b1dd9709f0a6097c1fc87629ad9534e8' }
 ];
 function USERS() { return S.users && S.users.length ? S.users : USERS0; }
 function hp(l, pw) { return sha256(String(l).trim().toLowerCase() + ':' + pw + ':pm-calc'); }
@@ -101,7 +101,7 @@ function loginGate() {
   if (ME) return;
   var g = document.createElement('div'); g.id = 'login'; g.className = 'login';
   g.innerHTML = '<form class="lgf" autocomplete="on"><div class="lgk">Калькулятор матрасов</div><h2>Вход</h2><label>Логин<input id="lg-l" name="username" autocomplete="username" autocapitalize="none" required></label><label>Пароль<input id="lg-p" name="password" type="password" autocomplete="current-password" required></label><div class="lge" id="lg-e"></div><button class="btn" type="submit">Войти</button></form>';
-  document.body.appendChild(g); document.body.classList.add('locked');
+  document.body.appendChild(g); document.body.classList.add('locked'); eyes(g);
   setTimeout(function () { $('#lg-l').focus(); }, 50);
   $('.lgf', g).onsubmit = function (e) {
     e.preventDefault(); var l = $('#lg-l').value.trim().toLowerCase(), h = hp(l, $('#lg-p').value), u = USERS().filter(function (x) { return x.login === l && x.h === h; })[0];
@@ -110,6 +110,17 @@ function loginGate() {
     g.remove(); document.body.classList.remove('locked'); render(); toast('Здравствуйте, ' + u.name);
   };
 }
+// «глазик» у полей пароля: нажал — пароль видно, ещё раз — скрыт
+function eyes(root) {
+  $$('input[type=password]', root || document).forEach(function (inp) {
+    if (inp.parentNode.classList.contains('pw')) return;
+    var w = document.createElement('span'); w.className = 'pw'; inp.parentNode.insertBefore(w, inp); w.appendChild(inp);
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'eye'; b.setAttribute('aria-label', 'Показать пароль'); b.innerHTML = EYE[0]; w.appendChild(b);
+    b.onclick = function () { var show = inp.type === 'password'; inp.type = show ? 'text' : 'password'; b.innerHTML = EYE[show ? 1 : 0]; b.setAttribute('aria-label', show ? 'Скрыть пароль' : 'Показать пароль'); inp.focus(); };
+  });
+}
+var EYE = ['<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
+  '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 3l18 18M10.6 10.6a3 3 0 004.2 4.2M9.9 5.2A10 10 0 0112 5c6.4 0 10 7 10 7a17 17 0 01-3.2 4.1M6.6 6.6C3.8 8.4 2 12 2 12s3.6 7 10 7c1.8 0 3.4-.5 4.8-1.3"/></svg>'];
 function logout() { try { localStorage.removeItem('pm_auth'); } catch (e) {} ME = null; UNLOCK = false; loginGate(); }
 var P = function (id) { return S.raw[id] ? S.raw[id].price : (rawBy[id] ? rawBy[id].price : 0); };
 var TH = function () { return { fab: S.th.fab != null ? S.th.fab : K.TH.fab, coco: S.th.coco != null ? S.th.coco : K.TH.coco, mem: S.th.mem != null ? S.th.mem : K.TH.mem, lat: S.th.lat != null ? S.th.lat : K.TH.lat, bok: S.th.bok != null ? S.th.bok : K.TH.bok }; };
@@ -623,7 +634,7 @@ function rawTab() {
   });
   if (!canEdit()) h = '<div class="card lockbar"><div><div class="lab">🔒 Сырьё — только просмотр</div><div class="sub">Чтобы менять цены, модели и правила, введите пароль начальника.</div></div><form id="ulk"><input class="in" id="ulk-p" type="password" autocomplete="current-password" placeholder="Пароль начальника"><button class="btn" type="submit">Открыть</button></form></div>' + h;
   else h += usersCard();
-  v.innerHTML = h;
+  v.innerHTML = h; eyes(v);
   if (!canEdit()) {
     $$('input,select,button', v).forEach(function (e) { if (!e.closest('.lockbar')) e.disabled = true; });
     $('#ulk').onsubmit = function (e) { e.preventDefault(); var pw = $('#ulk-p').value, ok = USERS().some(function (u) { return u.role === 'admin' && hp(u.login, pw) === u.h; });

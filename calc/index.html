@@ -490,6 +490,11 @@ body.locked{overflow:hidden}body.locked>*:not(.login):not(.toast){visibility:hid
  .xo{grid-template-columns:76px minmax(0,1fr)}.xo>span{font-size:12px}
  .xo .seg{flex-wrap:wrap;overflow:visible}.xo .sep{display:none}
 }
+/* v9: «глазик» в поле пароля */
+.pw{position:relative;display:block;flex:1;min-width:0}.pw input{width:100%;padding-right:44px!important}
+.eye{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:36px;height:36px;display:grid;place-items:center;border:0;border-radius:9px;background:none;color:var(--mut);cursor:pointer}
+.eye:hover{color:var(--tx);background:rgba(255,255,255,.06)}
+.lockbar form .pw{width:200px;flex:none}@media(max-width:700px){.lockbar form .pw{flex:1;width:auto}}
 </style>
 </head>
 <body>
