@@ -430,6 +430,66 @@ body.on-calc{padding-bottom:0!important}
  body.print-card .ac{border-radius:0;padding:14px 18px 10px}
  body.print-card .ac-p svg{max-height:300px}
 }
+/* v8: прайс-лист — понятные таблицы: цветная шапка модели, ткань отдельной строкой, полосы, рамки */
+.pl{--pc:#1f4e79;--pc2:#ddebf7;--pc3:#f3f8fd;background:#fff;color:#1b2733;border:1px solid #cfdbe7;padding:0;overflow:hidden}
+.pl.pt-ppu{--pc:#13645a;--pc2:#d5efea;--pc3:#f1faf8}.pl.pt-top{--pc:#8a4b12;--pc2:#f8e5cf;--pc3:#fdf6ee}
+.ptt{background:var(--pc);color:#fff;padding:12px 16px;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px}
+.ptt b{font-size:21px;letter-spacing:.01em}.ptt span{font-size:13px;opacity:.85}
+.pl .tbl{margin:0}
+.ptab{font-size:15px;color:#1b2733;border-collapse:collapse}
+.ptab th,.ptab td{border:1px solid #c5d3e2;padding:8px 12px;color:#1b2733}
+.ptab thead th{background:var(--pc2);color:#1b2733;font-weight:800;font-size:14px;text-align:center}
+.ptab thead th:first-child,.ptab td:first-child{text-align:left;font-weight:700}
+.ptab tbody tr:nth-child(even) td{background:var(--pc3)}
+.ptab tr.fb td{background:#fff!important;color:var(--pc);font-size:17px;font-weight:800;text-align:left;padding:10px 12px 6px;border-bottom:2px solid var(--pc)}
+.ptab tr.fb small{font-size:12.5px;font-weight:600;color:#5b6b7a;margin-left:6px}
+.ptab td.na{color:#9aa7b4;text-align:center}
+.ptab td.click:hover{background:#fff3c4!important}
+.xo .xin{gap:10px;align-items:center}
+.xin label{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--mut);white-space:nowrap}
+.xin input{width:72px;padding:5px 8px;border-radius:9px;border:1px solid var(--line2);background:rgba(0,0,0,.2);color:var(--tx);font-size:14px;font-weight:700}
+@media print{
+ .pl,.pl *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ .pl{background:#fff!important;border:1px solid #9fb4cc!important;border-radius:6px;margin-top:12px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ .ptt{padding:7px 10px}.ptt b{font-size:15pt}.ptt span{font-size:9pt}
+ .ptab{font-size:9.5pt}.ptab th,.ptab td{padding:1.5px 8px;border:1px solid #b3c3d6;color:#000;line-height:1.25}
+ .ptab tr.fb td{font-size:11pt;padding:3px 8px 1px}
+ .ptt{padding:5px 10px}.ptt b{font-size:13pt}
+ .pl{margin-top:8px}
+}
+/* v8: вход и замок на «Сырьё» */
+.login{position:fixed;inset:0;z-index:200;display:grid;place-items:center;padding:20px;background:radial-gradient(circle at 30% 20%,#14324a,#070b12 70%)}
+body.locked{overflow:hidden}body.locked>*:not(.login):not(.toast){visibility:hidden}
+.lgf{width:min(380px,100%);background:var(--card);border:1px solid var(--line);border-radius:20px;padding:26px;display:grid;gap:14px;box-shadow:0 30px 80px rgba(0,0,0,.5)}
+.lgk{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--a);font-weight:800}.lgf h2{margin:0;font-size:26px}
+.lgf label{display:grid;gap:6px;font-size:13px;color:var(--mut)}
+.lgf input{padding:12px 14px;border-radius:12px;border:1px solid var(--line2);background:rgba(0,0,0,.25);color:var(--tx);font-size:16px}
+.lgf .btn{padding:13px;font-size:16px}.lge{color:#ff8a8a;font-size:13.5px;min-height:1em}
+.lockbar{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:14px;border-color:#ffb454}
+.lockbar form{display:flex;gap:8px;flex:none}.lockbar .in{width:200px}
+.medit select.in{padding:8px 10px}
+@media(max-width:700px){.lockbar{flex-direction:column;align-items:stretch}.lockbar .in{width:100%;flex:1}}
+/* v8.1: «Расчёт» помещается с блоком ③ */
+@media(min-width:1000px){
+ .one .mcards.all{grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;overflow:visible}
+ .one .mcard{padding:4px 5px}.one .mcard b{font-size:11.5px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.one .mcard span{font-size:10px}
+ .one .mimg,.one .strip{height:clamp(20px,3.4vh,34px);margin-bottom:2px}
+ .one .step.sm{margin:6px 0 4px}
+}
+.xo .xl{flex:none;align-self:center;font-size:13px;margin:0 2px 0 4px}
+.xopts{gap:5px}.xo .opt{padding:4px 9px}
+/* v8.2: телефон — расчёт листается, цена всегда видна внизу */
+@media(max-width:999px){
+ body.on-calc{padding-bottom:calc(160px + env(safe-area-inset-bottom))!important}
+ .calc.one{display:flex!important;flex-direction:column;height:auto!important;gap:8px}
+ .one .pane{overflow:visible;flex:none}
+ .one .stage{flex:none!important;height:230px;min-height:0}
+ .one.pt-open .stage{display:block}
+ .one .panel{flex:none;display:block;max-height:none;overflow:visible}
+ .one .pbar{display:grid!important}
+ .xo{grid-template-columns:76px minmax(0,1fr)}.xo>span{font-size:12px}
+ .xo .seg{flex-wrap:wrap;overflow:visible}.xo .sep{display:none}
+}
 </style>
 </head>
 <body>
@@ -447,7 +507,7 @@ body.on-calc{padding-bottom:0!important}
 <script src="data.js"></script>
 <script src="konstr.js"></script>
 <script src="mattress3d.js"></script>
-<script src="xlsx.mini.min.js"></script>
+<script src="xlsx.style.min.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

@@ -11,7 +11,7 @@
    Цены сырья берутся из листа «Сырьё» (их можно менять в калькуляторе). */
 var KONSTR = (function () {
   // толщины слоёв, см (можно поменять на вкладке «Сырьё» → «Толщины»)
-  var TH = { fab: 1, coco: 1, mem: 4, lat: 2 };   // по карточкам сборки: мемори 4 см, латекс 2 см
+  var TH = { fab: 1, coco: 1, mem: 4, lat: 2, bok: 8 };   // bok — толщина боковины ППУ (еврокаркаса), см   // по карточкам сборки: мемори 4 см, латекс 2 см
   var CATS = { spr: 'Пружинный', ppu: 'Беспружинный', top: 'Топпер' };
   var LIM = {
     W: [40, 250], Wn: [80, 200], L: [70, 250], Ln: [186, 200],   // по доске: длина 70–250, ширина 40–250
@@ -24,9 +24,9 @@ var KONSTR = (function () {
     17: { raw: 'B12', rng: [18, 30], max: 40, note: 'для матрасов 18–30 см, в исключительных случаях до 40 см' }
   };
   var FAB = {
-    syn: { name: 'Синтетика', raw: 'X_FS', d: 'Полностью синтетическая ткань. Практичная, износостойкая, легко чистится, держит форму и цвет.' },
-    jac: { name: 'Жаккард', raw: 'B5', d: 'Самая популярная. 50% хлопок, 50% синтетика: прочность синтетики и приятное на ощупь плетение с узором.' },
-    vis: { name: 'Вискоза', raw: 'X_FV', d: 'Мягкий трикотаж: хлопок с синтетикой. Тянется, дышит и ощущается как одежда. Премиальный вариант.' }
+    syn: { name: 'Синтетика', raw: 'X_FS', raw2: 'X_FS2', d: 'Полностью синтетическая ткань. Практичная, износостойкая, легко чистится, держит форму и цвет.' },
+    jac: { name: 'Жаккард', raw: 'B5', raw2: 'X_FJ2', d: 'Самая популярная. 50% хлопок, 50% синтетика: прочность синтетики и приятное на ощупь плетение с узором.' },
+    vis: { name: 'Вискоза', raw: 'X_FV', raw2: 'X_FV2', d: 'Мягкий трикотаж: хлопок с синтетикой. Тянется, дышит и ощущается как одежда. Премиальный вариант.' }
   };
   var FIRM = ['Низкая', 'Средняя', 'Выше средней', 'Жёсткая'];
   var NAME = { k: 'Кокосовая койра', p: 'ППУ', m: 'Мемори', l: 'Латекс', f: 'Термовойлок', s: 'Пружинный блок', q: 'Ткань чехла' };
@@ -42,7 +42,13 @@ var KONSTR = (function () {
     { id: 'X_MEM', sec: 'Конструктор', name: 'Мемори (память формы) за 1 м³', price: 150000 },
     { id: 'X_LAT', sec: 'Конструктор', name: 'Латекс за 1 м³', price: 100000 },
     { id: 'X_FS', sec: 'Конструктор', name: 'Ткань синтетика за 1 м²', price: 1400 },
-    { id: 'X_FV', sec: 'Конструктор', name: 'Ткань вискоза за 1 м²', price: 2000 }
+    { id: 'X_FV', sec: 'Конструктор', name: 'Ткань вискоза за 1 м²', price: 2000 },
+    // ткань 2 см (стёганая потолще) — цены впишет начальник
+    { id: 'X_FS2', sec: 'Конструктор', name: 'Ткань синтетика 2 см за 1 м²', price: 1400, check: true },
+    { id: 'X_FJ2', sec: 'Конструктор', name: 'Ткань жаккард 2 см за 1 м²', price: 1730, check: true },
+    { id: 'X_FV2', sec: 'Конструктор', name: 'Ткань вискоза 2 см за 1 м²', price: 2000, check: true },
+    // боковина ППУ (еврокаркас) по объёму: периметр × высота пружины × толщина боковины
+    { id: 'X_BOK', sec: 'Конструктор', name: 'ППУ боковина (еврокаркас) за 1 м³', price: 50000, check: true }
   ];
   // модели по карточкам: состав сторон «снаружи внутрь», высота по умолчанию, нагрузка и срок службы
   // модели — по карточкам сборки цеха (01–08) + топперы. top/bot — слои стороны снаружи внутрь; поролон добирает высоту
@@ -72,7 +78,7 @@ var KONSTR = (function () {
   // o: {cat,W,L,H,top[],bot[],spring('auto'|12|14|17),fab,pat,dens(18|20|22)}, P(id) — цена сырья, th — толщины
   function calc(o, P, th) {
     th = th || TH;
-    var cat = o.cat, W = +o.W, L = +o.L, H = +o.H, warn = [], err = '';
+    var cat = o.cat, W = +o.W, L = +o.L, H = +o.H, warn = [], err = '', tf = +o.fabTh === 2 ? 2 : (+o.fabTh === 1 ? 1 : th.fab), bok = th.bok != null ? th.bok : TH.bok;
     var top = (o.top || []).slice(), bot = cat === 'top' ? [] : (o.bot || []).slice();
     if (!(W >= LIM.W[0] && W <= LIM.W[1])) err = 'Ширина: от ' + LIM.W[0] + ' до ' + LIM.W[1] + ' см';
     else if (!(L >= LIM.L[0] && L <= LIM.L[1])) err = 'Длина: от ' + LIM.L[0] + ' до ' + LIM.L[1] + ' см';
@@ -87,15 +93,20 @@ var KONSTR = (function () {
 
     var S = 0, sp = null;
     if (cat === 'spr') {
-      sp = o.spring === 'auto' || !SPR[o.spring] ? autoSpring(H) : +o.spring;
-      var R = SPR[sp], hi = R.max || R.rng[1];
-      if (H < R.rng[0] || H > hi) warn.push('Пружина ' + sp + ' см не подходит для высоты ' + H + ' см: ' + R.note + '.');
-      else if (H > R.rng[1]) warn.push('Пружина ' + sp + ' см на ' + H + ' см — исключительный случай.');
-      if (sp === 12) warn.push('Пружина 12 см — исключение, обычно ставим 14 см.');
+      if (o.spring === 'x') {   // своя пружина для частных заказов: высота и цена за 1 м вписываются вручную
+        sp = +o.sprH; if (!(sp > 0 && sp < H)) return { err: 'Своя пружина: впишите высоту пружины в см (меньше высоты матраса).' };
+        if (!(+o.sprP > 0)) warn.push('Своя пружина: впишите цену за 1 м — пока она не считается.');
+      } else {
+        sp = o.spring === 'auto' || !SPR[o.spring] ? autoSpring(H) : +o.spring;
+        var R = SPR[sp], hi = R.max || R.rng[1];
+        if (H < R.rng[0] || H > hi) warn.push('Пружина ' + sp + ' см не подходит для высоты ' + H + ' см: ' + R.note + '.');
+        else if (H > R.rng[1]) warn.push('Пружина ' + sp + ' см на ' + H + ' см — исключительный случай.');
+        if (sp === 12) warn.push('Пружина 12 см — исключение, обычно ставим 14 см.');
+      }
       S = sp;
     }
     var all = top.concat(bot), nk = cnt(all, 'k'), nm = cnt(all, 'm'), nl = cnt(all, 'l');
-    var fixed = 2 * th.fab + nk * th.coco + nm * th.mem + nl * th.lat + S;
+    var fixed = 2 * tf + nk * th.coco + nm * th.mem + nl * th.lat + S;
     var foam = r1(H - fixed);
     if (foam < -0.05) return { err: 'Не хватает высоты: слои занимают ' + r1(fixed) + ' см, а матрас ' + H + ' см. Уберите кокос, мемори или латекс, возьмите пружину ниже или увеличьте высоту.' };
     foam = Math.max(0, foam);
@@ -109,9 +120,10 @@ var KONSTR = (function () {
     var area = W / 100 * L / 100, per = 2 * (W + L) / 100, kL = L / 200, items = [];
     function add(name, sum, d) { if (sum > 0) items.push({ name: name, sum: sum, d: d || '' }); }
     if (cat === 'spr') {
-      add('Пружинный блок ' + sp + ' см', (W - 16) / 100 * kL * P(SPR[sp].raw), r1((W - 16) / 100 * kL) + ' м');
+      add('Пружинный блок ' + sp + ' см' + (o.spring === 'x' ? ' (своя)' : ''), (W - 16) / 100 * kL * (o.spring === 'x' ? +o.sprP || 0 : P(SPR[sp].raw)), r1((W - 16) / 100 * kL) + ' м');
       add('Термовойлок', 2 * W / 100 * kL * P('B13'), r1(2 * W / 100 * kL) + ' м');
-      add('Еврокаркас (боковина ППУ)', Math.max(3, Math.round(per / 1.85)) * P('B31'), Math.max(3, Math.round(per / 1.85)) + ' шт');
+      var bv = per * S / 100 * bok / 100;   // периметр (м) × высота пружины (м) × толщина боковины (м)
+      add('Еврокаркас (боковина ППУ)', bv * P('X_BOK'), r1(per) + ' м × ' + S + ' см × ' + bok + ' см = ' + (Math.round(bv * 1000) / 1000) + ' м³');
     }
     if (nk) add('Кокос, ' + nk + ' сл.', nk * area / 3.2 * P('B1'), nk + ' × ' + r1(area) + ' м²');
     var dens = +o.dens || (o.firm ? 22 : 20);
@@ -120,7 +132,7 @@ var KONSTR = (function () {
     if (nl) add('Латекс ' + th.lat + ' см × ' + nl, nl * th.lat / 100 * area * P('X_LAT'), (Math.round(nl * th.lat / 100 * area * 1000) / 1000) + ' м³');
     var F = FAB[o.fab] || FAB.jac;
     var fa = 2 * (W + 5) / 100 * (L + 5) / 100;   // ткань считаем за 1 м²: верх и низ чехла, +5 см на шов
-    add('Ткань: ' + F.name.toLowerCase(), fa * P(F.raw), r1(fa) + ' м²');
+    add('Ткань: ' + F.name.toLowerCase() + ' ' + tf + ' см', fa * P(tf === 2 ? F.raw2 : F.raw), r1(fa) + ' м²');
     add('Боковина (ткань)', (per + 0.2) * P('B8') * Math.max(1, H / 25), r1(per + 0.2) + ' м');
     add('Кантик', P('B14'));
     var tp = cat === 'top';
@@ -138,7 +150,7 @@ var KONSTR = (function () {
     else if (core && slot > 0.05) down.push(['p', slot]);
     bot.slice().reverse().forEach(function (t) { down.push([t, thk(t)]); });
     down = down.filter(function (x) { return x[0] === 'f' || x[0] === 's' || x[1] > 0.05; });
-    var Ls = [['q', th.fab]].concat(down.slice().reverse().map(function (x) { return x[0] === 'f' ? ['f', 0.8] : x[0] === 's' ? ['s', S - 1] : x; })).concat([['q', th.fab]]);
+    var Ls = [['q', tf]].concat(down.slice().reverse().map(function (x) { return x[0] === 'f' ? ['f', 0.8] : x[0] === 's' ? ['s', S - 1] : x; })).concat([['q', tf]]);
     return { cost: cost, items: items, warn: warn, foam: foam, spring: sp, layers: Ls, down: down, fixed: fixed, firmTop: cnt(o.top || [], 'k'), firmBot: cnt(o.bot || [], 'k') };
   }
 
