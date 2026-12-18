@@ -100,7 +100,7 @@ function guard(fn) { return function () { if (!canEdit()) { toast('Только 
 function loginGate() {
   if (ME) return;
   var g = document.createElement('div'); g.id = 'login'; g.className = 'login';
-  g.innerHTML = '<form class="lgf" autocomplete="on"><div class="lgk">Калькулятор матрасов</div><h2>Вход</h2><label>Логин<input id="lg-l" name="username" autocomplete="username" autocapitalize="none" required></label><label>Пароль<input id="lg-p" name="password" type="password" autocomplete="current-password" required></label><div class="lge" id="lg-e"></div><button class="btn" type="submit">Войти</button></form>';
+  g.innerHTML = '<form class="lgf" autocomplete="on"><div class="lgk">Калькулятор матрасов' + langSw() + '</div><h2>Вход</h2><label>Логин<input id="lg-l" name="username" autocomplete="username" autocapitalize="none" required></label><label>Пароль<input id="lg-p" name="password" type="password" autocomplete="current-password" required></label><div class="lge" id="lg-e"></div><button class="btn" type="submit">Войти</button></form>';
   document.body.appendChild(g); document.body.classList.add('locked'); eyes(g);
   setTimeout(function () { $('#lg-l').focus(); }, 50);
   $('.lgf', g).onsubmit = function (e) {
@@ -127,6 +127,29 @@ var TH = function () { return { fab: S.th.fab != null ? S.th.fab : K.TH.fab, coc
 var MK = function (cat) { return S.markup[cat === 'top' ? 'top' : 'mat'] || 0; };
 function ftx(n) { return String(n).replace('.', ',') + ' см'; }   // 1.5 → «1,5 см»
 function num(s) { s = String(s).trim().replace(/\s/g, '').replace(/,/g, '.'); if (s === '') return null; if (!/^[\d+\-*/().]+$/.test(s)) return NaN; try { var r = Function('"use strict";return (' + s + ')')(); return isFinite(r) ? r : NaN; } catch (e) { return NaN; } }
+/* ---------- два языка: русский и казахский ----------
+   Тексты в коде — на русском; на экране, при печати и в Excel их подменяет словарь из i18n.js (window.KK). */
+var LANG = (function () { try { return localStorage.getItem('pm_lang') === 'kk' ? 'kk' : 'ru'; } catch (e) { return 'ru'; } })();
+function tr(s) { return LANG === 'kk' && window.KK ? window.KK.tr(String(s)) : s; }
+var TR_ATTR = ['placeholder', 'aria-label', 'title'];
+function trNode(n) {
+  if (n.nodeType === 3) {
+    var pe = n.parentNode; if (!pe || /^(SCRIPT|STYLE|TEXTAREA)$/.test(pe.nodeName)) return;
+    if (n.__kk == null || n.nodeValue !== n.__kk) n.__ru = n.nodeValue;   // текст поменяли — запоминаем новый русский
+    var v = LANG === 'kk' ? tr(n.__ru) : n.__ru; n.__kk = v; if (n.nodeValue !== v) n.nodeValue = v;
+    return;
+  }
+  if (n.nodeType !== 1 || /^(SCRIPT|STYLE)$/.test(n.nodeName)) return;
+  TR_ATTR.forEach(function (a) { if (!n.hasAttribute(a)) return; var cur = n.getAttribute(a), k = 'data-ru-' + a, kk = n['__kk_' + a];
+    if (kk == null || cur !== kk) n.setAttribute(k, cur); var ru = n.getAttribute(k), v = LANG === 'kk' ? tr(ru) : ru; n['__kk_' + a] = v; if (cur !== v) n.setAttribute(a, v); });
+  for (var c = n.firstChild; c; c = c.nextSibling) trNode(c);
+}
+function trAll() { trNode(document.body); document.title = tr('Калькулятор матрасов — для сотрудников'); $$('.lang button').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.lang === LANG); }); }
+try { new MutationObserver(function (ms) { ms.forEach(function (m) { if (m.type === 'characterData') trNode(m.target); else if (m.type === 'attributes') trNode(m.target); else m.addedNodes.forEach(trNode); }); })
+  .observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: TR_ATTR }); } catch (e) {}
+function setLang(l) { LANG = l; try { localStorage.setItem('pm_lang', l); } catch (e) {} trAll(); }
+function langSw() { return '<span class="lang"><button type="button" data-lang="ru" aria-pressed="' + (LANG === 'ru') + '">РУС</button><button type="button" data-lang="kk" aria-pressed="' + (LANG === 'kk') + '">ҚАЗ</button></span>'; }
+document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('.lang button'); if (b) setLang(b.dataset.lang); });
 function toast(t) { var e = $('#toast'); e.textContent = t; e.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(function () { e.style.display = 'none'; }, 1900); }
 function dl(blob, name) { var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500); }
 
@@ -134,6 +157,7 @@ function dl(blob, name) { var a = document.createElement('a'); a.href = URL.crea
 var tab = 'calc', ctl3d = null;
 var TITLES = { help: ['Как пользоваться', 'Коротко о каждой вкладке'], calc: ['Расчёт', 'Себестоимость и оптовая цена любого матраса'], list: ['Прайс-лист', 'Популярные размеры и высоты — распечатать или отправить партнёрам'], raw: ['Сырьё и настройки', 'Цены материалов, наценка, толщины, модели и правила — всё можно менять'], more: ['Ещё', 'Excel, резервная копия, сброс'] };
 $$('nav.tabs button').forEach(function (b) { b.onclick = function () { tab = b.dataset.t; render(); }; });
+(function () { var pill = $('#mkpill'); if (pill && !$('header.top .lang')) pill.insertAdjacentHTML('afterend', langSw()); })();
 function render() {
   $$('nav.tabs button').forEach(function (b) { b.classList.toggle('on', b.dataset.t === tab); });
   $('#ttl').textContent = TITLES[tab][0]; $('#sttl').textContent = TITLES[tab][1];
@@ -427,11 +451,11 @@ function update() {
   $('#cp').onclick = function () {
     var t = name + (q > 1 ? ', ' + q + ' шт' : '') + '\nСлои сверху вниз: ' + r.down.filter(function (x) { return x[0] !== 'f'; }).map(function (x) { return K.NAME[x[0]].toLowerCase() + ' ' + (Math.round(x[1] * 10) / 10) + ' см'; }).join(', ') +
       '\nТкань: ' + K.FAB[C.fab].name.toLowerCase() + ' ' + ftx(C.fabTh || 1) + '\nСебестоимость: ' + fmt(c * q) + '\nОпт: ' + fmt(pr * q) + '\nKaspi не ниже: ' + fmt(k.min * q);
-    (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { toast('Скопировано'); }, function () { prompt('Скопируйте расчёт:', t); });
+    t = tr(t); (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { toast('Скопировано'); }, function () { prompt(tr('Скопируйте расчёт:'), t); });
   };
   $('#xs').onclick = function () {
     try { var wb = XLSX.utils.book_new(), rows = [['Позиция', name], ['Количество', q], [], ['Статья', 'Объём', 'Сумма, ₸']].concat(r.items.map(function (x) { return [x.name, x.d, Math.round(x.sum)]; })).concat([[], ['Себестоимость 1 шт', '', Math.round(c)], ['Наценка, %', '', Math.round(m * 1000) / 10], ['Опт 1 шт', '', pr], ['Kaspi не ниже 1 шт', '', k.min], ['Итого опт', '', pr * q]]);
-      XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(rows), 'Расчёт'); XLSX.writeFile(wb, 'Расчёт_' + C.W + 'x' + C.L + 'x' + C.H + '.xlsx'); toast('Файл выгружен'); } catch (e) { toast('Не удалось выгрузить'); }
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(rows.map(function (r) { return r.map(function (x) { return typeof x === 'string' ? tr(x) : x; }); })), tr('Расчёт')); XLSX.writeFile(wb, 'Расчёт_' + C.W + 'x' + C.L + 'x' + C.H + '.xlsx'); toast('Файл выгружен'); } catch (e) { toast('Не удалось выгрузить'); }
   };
   if (sn) sn.textContent = r.spring ? 'будет ' + r.spring + ' см' : '';
   var Ht = r.layers.reduce(function (s, x) { return s + x[1]; }, 0), key = JSON.stringify([C.W, C.L, C.H, r.layers, C.fab, C.pat]);
@@ -551,6 +575,7 @@ function xsheet(blocks, title, cols) {
     });
     aoa.push([]); R++;
   });
+  aoa = aoa.map(function (r) { return r.map(function (x) { return typeof x === 'string' ? tr(x) : x; }); });
   var ws = XLSX.utils.aoa_to_sheet(aoa);
   Object.keys(st).forEach(function (k) { if (!ws[k]) ws[k] = { t: 's', v: '' }; ws[k].s = st[k]; if (st[k].numFmt && typeof ws[k].v === 'number') ws[k].z = st[k].numFmt; });
   ws['!merges'] = merges; ws['!cols'] = [{ wch: 16 }].concat(Array(cols - 1).fill({ wch: 15 }));
@@ -568,12 +593,12 @@ function priceSheets(wb) {
   [['spr', 'Матрасы'], ['top', 'Топперы']].forEach(function (c) {
     var ms = MODELS().filter(function (p) { return c[0] === 'spr' ? p.cat !== 'top' : p.cat === c[0]; }); if (!ms.length) return;
     var cols = 1 + Math.max.apply(null, ms.map(function (p) { return PL.H[p.cat].length; }));
-    XLSX.utils.book_append_sheet(wb, xsheet(ms.map(modelBlock), head, cols), c[1]);
+    XLSX.utils.book_append_sheet(wb, xsheet(ms.map(modelBlock), head, cols), tr(c[1]));
   });
   var t = TH();
   XLSX.utils.book_append_sheet(wb, xsheet([['X_LAT', 'Латекс ' + t.lat + ' см', t.lat], ['X_MEM', 'Мемори ' + t.mem + ' см', t.mem]].map(function (a) {
     return { cat: 'top', name: a[1], sub: (PL.mode === 'cost' ? 'себестоимость' : 'доплата оптом') + ' за слой', head: ['Размер', 'Одна сторона', 'Две стороны'], groups: [{ rows: PL.sizes.map(function (w) { var x = addon(a[0], a[2], w); return [w + '×200', x, x * 2]; }) }] };
-  }), 'Латекс и мемори — ' + new Date().toLocaleDateString('ru-RU'), 3), 'Латекс и мемори');
+  }), 'Латекс и мемори — ' + new Date().toLocaleDateString('ru-RU'), 3), tr('Латекс и мемори'));
 }
 function exportList() {
   try { var wb = XLSX.utils.book_new(); priceSheets(wb); XLSX.writeFile(wb, 'Прайс-лист_матрасы.xlsx'); toast('Файл выгружен'); } catch (e) { toast('Не удалось выгрузить'); }
@@ -706,7 +731,7 @@ function moreTab() {
   $('#lo').onclick = logout;
   $('#bj').onclick = function () { dl(new Blob([JSON.stringify(S)], { type: 'application/json' }), 'kalkulyator-backup.json'); };
   $('#rj').onclick = guard(function () { $('#fj').click(); });
-  $('#rst').onclick = guard(function () { if (confirm('Сбросить все правки цен, наценок и толщин?')) { S = { v: 1, raw: {}, markup: Object.assign({}, MK_DEF), over: {}, th: {}, mkSet: true }; save(); applyRules(); toast('Сброшено'); render(); } });
+  $('#rst').onclick = guard(function () { if (confirm(tr('Сбросить все правки цен, наценок и толщин?'))) { S = { v: 1, raw: {}, markup: Object.assign({}, MK_DEF), over: {}, th: {}, mkSet: true }; save(); applyRules(); toast('Сброшено'); render(); } });
 }
 var nn = function (s) { return String(s).toLowerCase().replace(/\s+/g, ' ').trim(); };
 $('#fx').onchange = function (e) {
@@ -726,4 +751,5 @@ $('#fj').onchange = function (e) { var f = e.target.files[0]; e.target.value = '
 try { if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(function () {}); } catch (e) {}
 render();
 loginGate();
+trAll();
 })();
