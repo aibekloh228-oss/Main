@@ -30,7 +30,7 @@ intro(c) { const k = clamp(c.lt / 0.5);
   return dark('#0a1220') + `<circle cx="260" cy="1250" r="620" fill="url(#blueglow)" opacity="0.45"/><circle cx="830" cy="1150" r="620" fill="url(#redglow)" opacity="0.4"/>` + L('M600 520 L480 1900', 10, '#fff', 'opacity="0.7"') +
     slime(280, 1900, 1.7, { mouth: 'smile' }, c.t) + scp096(830, FLOOR + 60, 0.95, { arms: 'down', tremble: 2 }, c.t) +
     T(540, 1180, 'VS', 150, '#ffc83d', 900, 'middle', `transform="translate(540 1180) scale(${0.6 + 0.4 * easeOut(k)}) translate(-540 -1180)" stroke="${OL}" stroke-width="12" paint-order="stroke"`) +
-    tiktokComment(540, 400, 'а если римуру посмотрит на 096?', clamp(c.lt / 0.4)); },
+    tiktokComment(540, 400, 'Давай тоже самое только с римуру', clamp(c.lt / 0.4)); },
 rim_intro(c) { const b = Math.abs(Math.sin(c.t * 4)); return SC.town(c) + `<ellipse cx="540" cy="1560" rx="${200 - b * 60}" ry="24" fill="#000" opacity="0.3"/>` + slime(540, 1200 - b * 140, 1.4, { sq: b < 0.15 ? 0.18 : -0.05, mouth: 'smile' }, c.t) + (c.lt > 1.2 ? g('translate(540 620)', `<circle r="90" fill="none" stroke="#e0322f" stroke-width="10"/>` + eyeIcon(0, 0, 0.9) + L('M-64 -64 L64 64', 14, '#e0322f')) : ''); },
 sense(c) { let s = room({ dark: 0.45 }) + sciTable(780, FLOOR) + g('translate(780 1290) rotate(-4)', R(-120, -150, 240, 240, '#f4efe2', 8, `stroke="${OL}" stroke-width="6"`) + R(-96, -126, 192, 160, '#2a2a30') + pixelFace(0, -46, 110));
   for (let i = 0; i < 4; i++) { const p = (c.t * 0.6 + i / 4) % 1; s += `<circle cx="300" cy="1420" r="${80 + p * 900}" fill="none" stroke="#5ec4ff" stroke-width="${8 * (1 - p)}" opacity="${1 - p}"/>`; }
