@@ -1,0 +1,20 @@
+<html><head><meta charset="utf-8"><style>body{margin:0;background:#000}svg{display:block}</style></head><body><div id="v"></div>
+<script src="gfx.js"></script><script src="chars2.js"></script><script src="scenes.js"></script>
+<script>
+let TL=null; function setData(tl){TL=tl;}
+function subs(L,t){ let i=-1; for(let j=0;j<L.pages.length;j++){ if(t>=L.pages[j][0].s-0.03) i=j; } if(i<0) return '';
+  const st=i-(i%2); const P=[L.pages[st],L.pages[st+1]].filter(Boolean).map(p=>p[0]); const pop=easeOut(clamp((t-L.pages[i][0].s)/0.08));
+  const hl=P.reduce((a,w,j)=>w.w.length>P[a].w.length?j:a,0); const txt=P.map((w,j)=>`<tspan fill="${j===hl?'#5cff6a':'#fff'}">${w.w}</tspan>`).join(' ');
+  const len=P.reduce((a,w)=>a+w.w.length+1,0); const fs=Math.min(76,1000/(len*0.62));
+  return `<g transform="translate(540 1420) scale(${0.9+0.1*pop})"><text x="0" y="0" font-family="Inter" font-weight="900" font-size="${fs}" text-anchor="middle" stroke="${OL}" stroke-width="14" stroke-linejoin="round" paint-order="stroke">${txt}</text></g>`; }
+function frame(t){
+  let si=TL.shots.length-1; for(let i=0;i<TL.shots.length;i++){ if(t<TL.shots[i].end){si=i;break;} }
+  const S=TL.shots[si], L=TL.lines[S.line], lt=t-S.start, dur=S.end-S.start;
+  const talk=(t>=L.start&&t<=L.start+L.dur)?L.sp:''; const mi=Math.floor((t-L.start)*30); const mopen=talk&&L.mo?(L.mo[mi]||0):0;
+  let body=SC[S.scene]({t,lt,dur,k:clamp(lt/dur),talk,mopen},S.o||{});
+  const punch=1+0.03*(1-easeOut(clamp(lt/0.18)));
+  let svg=`<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920" viewBox="0 0 1080 1920">${DEFS}<g transform="translate(540 960) scale(${punch}) translate(-540 -960)">${body}</g>`+vignette();
+  if(t<L.start+L.dur+0.15) svg+=subs(L,t);
+  document.getElementById('v').innerHTML=svg+'</svg>';
+}
+</script></body></html>
