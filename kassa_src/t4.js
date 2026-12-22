@@ -1,0 +1,4 @@
+const{chromium}=require('playwright');(async()=>{const b=await chromium.launch(),p=await b.newPage({viewport:{width:1080,height:1920}});p.on('pageerror',e=>console.log(e.message));await p.goto('file://'+__dirname+'/t3.html');
+const Z=[[1,2.75,1080,2.5,1000],[1.45,2.3,1240,2.1,1180]];let n=0;
+for(const[hb,s,y,s2,y2]of Z){const S=[`cam(shelves(2),540,700,1.5)+person({k:'kid',x:540,y:${y},s:${s},legs:1,mood:'sad',mouth:.4,look:[.35,-.5]})`,`cam(shelves(1),540,700,1.5)+person({k:'mom',x:520,y:${y2},s:${s2},legs:1,mood:'happy',mouth:.5,look:[.3,.2],aR:[165,60,'point',0]})`,`cam(shelves(5),540,700,1.4)+person({k:'agai',x:330,y:${y2-60},s:${s2*.82},mood:'angry',mouth:.5,look:[.7,.4]})+person({k:'kid',x:800,y:${y+290},s:${s*.72},mood:'panic',look:[-.7,-.6]})`];
+for(const c of S){await p.evaluate(([c,h])=>{window.HB=h;document.getElementById('s').innerHTML=eval(c)},[c,hb]);await p.screenshot({path:`o${n++}.png`})}}await b.close()})()
