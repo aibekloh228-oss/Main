@@ -1,4 +1,4 @@
 const{chromium}=require('playwright'),fs=require('fs');const[,,dir,n,...a]=process.argv;(async()=>{const b=await chromium.launch({args:['--allow-file-access-from-files']}),p=await b.newPage();p.on('pageerror',e=>console.log('ERR',e.message.slice(0,300)));await p.goto('file://'+__dirname+'/i.html');await p.evaluate(()=>init());fs.mkdirSync(dir,{recursive:true});
 fs.writeFileSync('ev.json',JSON.stringify(await p.evaluate(()=>EV)));
-let L=a[0]=='all'?[...Array(1092).keys()].filter(i=>i%+a[2]==+a[1]&&!fs.existsSync(`${dir}/${String(i).padStart(5,'0')}.jpg`)).map(i=>[i,i/30]):a.map(x=>[Math.round(x*100),+x]);
+let L=a[0]=='all'?[...Array(2184).keys()].filter(i=>i%+a[2]==+a[1]&&!fs.existsSync(`${dir}/${String(i).padStart(5,'0')}.jpg`)).map(i=>[i,i/60]):a.map(x=>[Math.round(x*100),+x]);
 for(const[i,t]of L){const d=await p.evaluate(([t,n])=>shot(t,n),[t,+n]);fs.writeFileSync(`${dir}/${String(i).padStart(5,'0')}.jpg`,Buffer.from(d.split(',')[1],'base64'))}await b.close()})()
